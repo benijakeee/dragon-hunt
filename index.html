@@ -3001,8 +3001,9 @@ var WEAPONS={
   /* gunner armour: half the defence, 1.5x damage taken; light arrows build
      up stagger (poise) slower than the sword, so rapid fire alone does not
      keep it down, but aimed/charged shots still earn downs regularly.
+     Stagger value nerfed to 0.8x (.65 -> .52); damage unchanged.
      Feet sit midway between sword (1.0) and dual blades (1.32): 1.16 */
-  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.65,moveMul:1.16}
+  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.52,moveMul:1.16}
 };
 var weapon="sword";
 
