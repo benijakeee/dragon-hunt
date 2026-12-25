@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>ドラゴンハント｜空の王者を討て</title>
@@ -12,7 +12,13 @@
 <script>window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="読み込みエラー: "+(e.message||"不明")+"（再読み込みしてみてくれ）"}});</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#160d08;font-family:"Noto Sans JP",sans-serif;color:#f5ead2;touch-action:none;overscroll-behavior:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#160d08;font-family:"Noto Sans JP",sans-serif;color:#f5ead2;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  /* keep the browser from ever zooming the stage: double-tap / pinch on the
+     game surface and controls is gameplay input, not a zoom gesture, and
+     once zoomed the fixed stage can't be pinched back (user-scalable=no).
+     Menu panels still scroll vertically (pan-y), nothing more. */
+  #game canvas,.actBtn,#stickBase{touch-action:none}
+  .panel button,.panel textarea{touch-action:pan-y}
   #game{position:fixed;inset:0}
   /* canvas always fills its stage, even between a viewport change and the
      next renderer.setSize — never a leftover strip on one side */
@@ -244,8 +250,11 @@
   .recTable .sub{display:block;font-size:10.5px;color:#cdbb96;margin-top:1px}
   .recTable .none{color:#8a7856}
   .saveNote{margin-top:12px;font-size:11.5px;line-height:1.7;color:#a08c66}
+  /* font-size must stay >=16px: below that, Chrome/Safari auto-zoom the
+     page when the field is focused, and with user-scalable=no the zoom
+     never comes back — the "stuck enlarged" bug */
   .saveCode{width:100%;margin-top:8px;padding:8px;border-radius:6px;border:1px solid rgba(232,197,132,.35);
-    background:rgba(10,6,3,.75);color:#cdbb96;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
+    background:rgba(10,6,3,.75);color:#cdbb96;font-family:ui-monospace,Menlo,monospace;font-size:16px;
     line-height:1.5;word-break:break-all;resize:vertical;min-height:52px}
   .saveCode:focus{outline:1px solid rgba(255,215,106,.7);color:#ffe9c9}
   .codeBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -4478,6 +4487,21 @@ $("btnLock").addEventListener("click",toggleLock);
   },{passive:true});
 })();
 document.addEventListener("contextmenu",function(e){e.preventDefault()});
+/* Browser-zoom guards. The viewport meta alone doesn't stop Chrome /
+   iOS WebKit from zooming on double-tap, pinch, or ctrl+wheel, and once
+   zoomed the fixed stage can't be pinched back. Block the gestures
+   themselves; gameplay input is pointer events and unaffected. The
+   multi-touch guard is scoped to menus so two-finger play (stick +
+   attack) never has its touch stream cancelled mid-fight. */
+document.addEventListener("gesturestart",function(e){e.preventDefault()});
+document.addEventListener("gesturechange",function(e){e.preventDefault()});
+document.addEventListener("dblclick",function(e){e.preventDefault()});
+document.addEventListener("touchmove",function(e){
+  if(e.touches.length>1&&!document.body.classList.contains("playing"))e.preventDefault();
+},{passive:false});
+addEventListener("wheel",function(e){
+  if(e.ctrlKey)e.preventDefault(); /* trackpad pinch arrives as ctrl+wheel */
+},{passive:false});
 
 /* ================= flow ================= */
 function resetGame(){
@@ -4822,7 +4846,9 @@ $("btnWipe").addEventListener("click",function(){
 });
 $("btnCopySave").addEventListener("click",function(){
   var code=encodeSave(SAVE),box=$("saveCode");
-  box.value=code;box.focus();box.select();
+  box.value=code;
+  try{box.focus({preventScroll:true})}catch(err){box.focus()}
+  box.select();
   var done=function(){$("saveMsg").textContent="セーブコードをコピーした。メモなどに控えておくのじゃ。";};
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(code).then(done,function(){
