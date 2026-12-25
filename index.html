@@ -2933,16 +2933,22 @@ function hideApocFx(){
   apocFan.visible=false;apocBeam.visible=false;
   apocEdgeL.g.visible=false;apocEdgeR.g.visible=false;
 }
-/* is the hunter in the shadow of a tall prop, seen from the perch? */
+/* is the hunter in the shadow of a tall prop, seen from the perch?
+   Only a prop the hunter is actually tucked in behind counts: a rim
+   tower or a rock halfway across the courtyard used to shadow the
+   whole radial line behind it, so the beam visibly raked over the
+   hunter in the open and dealt no damage at all. */
 function breathCovered(){
   var ax=D.apocPerch.x,az=D.apocPerch.z;
   var bx=H.pos.x,bz=H.pos.z,dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz||1;
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
     if(!activeCollider(c)||c.h<2.3)continue;
+    var hx=bx-c.x,hz=bz-c.z;
+    if(hx*hx+hz*hz>7.5*7.5)continue; /* cover must be right by the hunter */
     var tt=((c.x-ax)*dx+(c.z-az)*dz)/len2;
     if(tt<.04||tt>.97)continue;
-    var px=ax+dx*tt-c.x,pz=az+dz*tt-c.z,rr=c.r+.55;
+    var px=ax+dx*tt-c.x,pz=az+dz*tt-c.z,rr=c.r+.4;
     if(px*px+pz*pz<rr*rr)return true;
   }
   return false;
@@ -6191,8 +6197,15 @@ function updateDragon(dt){
              9999 swamps every damage reduction in hurtHunter. */
           D.apocHitT-=dt;
           var toH3=Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z);
-          if(D.apocHitT<=0&&distHD()>12&&H.pos.y<2.6&&
-             Math.abs(angDiff(D.breathAngle,toH3))<.145&&!breathCovered()){
+          var distH3=Math.hypot(H.pos.x-D.pos.x,H.pos.z-D.pos.z);
+          /* no minimum range: the perch sits just past the arena rim,
+             so a hunter hugging that edge is only ~10 from the dragon
+             and a range floor made the whole beam harmless there.
+             The angle gets the hunter's own radius on top of the
+             beam's half-width, so grazing the visible edge connects. */
+          if(D.apocHitT<=0&&H.pos.y<2.6&&
+             Math.abs(angDiff(D.breathAngle,toH3))<
+               .145+.55/Math.max(distH3,1)&&!breathCovered()){
             hurtHunter(9999,D.pos,17);
             D.apocHitT=1.25;
           }
