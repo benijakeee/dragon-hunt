@@ -750,6 +750,23 @@ var SFX={
   fire:function(){playNoise(.55,"lowpass",1800,240,.42)},
   boom:function(){playNoise(.7,"lowpass",900,60,.65);playTone(.6,"sine",110,32,.6)},
   powder:function(){playNoise(.8,"bandpass",600,3400,.34);playNoise(.6,"highpass",2400,5200,.14,.08)},
+  /* electrified pounce chain: crackling charge that climbs with each leap,
+     then a thunderclap slam (the last leap lands hardest) */
+  zapCharge:function(i){
+    i=i||0;
+    playNoise(.34,"highpass",2600+i*500,6400,.2);
+    playTone(.34,"sine",880+i*330,1760+i*660,.1);
+    playTone(.16,"square",2340+i*420,1180,.05,.05);
+    playTone(.12,"square",3120+i*380,1560,.04,.16);
+  },
+  zapSlam:function(big){
+    playNoise(big?.85:.65,"lowpass",1100,52,big?.78:.62);
+    playTone(big?.75:.6,"sine",118,30,big?.72:.58);
+    playNoise(.34,"bandpass",4200,700,.4);
+    playTone(.3,"sine",2630,660,.14);
+    playTone(.2,"square",3520,1320,.06,.04);
+    if(big)playNoise(.5,"highpass",1800,5600,.22,.06);
+  },
   novaCharge:function(){playTone(2.5,"sawtooth",88,740,.11);playNoise(2.5,"bandpass",380,3400,.3);playTone(2.5,"sine",176,1480,.07,.1)},
   novaBoom:function(){playNoise(1.5,"lowpass",1500,38,.85);playTone(1.3,"sine",96,23,.85);playNoise(.55,"bandpass",2600,420,.34);playTone(.9,"sawtooth",73,31,.4,.05)},
   roll:function(){playNoise(.22,"lowpass",700,240,.16)},
@@ -1795,6 +1812,7 @@ function buildRaigan(furious){
   });
   refs.wingR=dummyWing(body,1.1,3.7,.4,maneMat);
   refs.wingL=dummyWing(body,-1.1,3.7,.4,maneMat);
+  refs.maneMat=maneMat;   /* pulsed while 帯電 (pounce chain) */
   tailKit(body,refs,2.5,-2.2,[[0,0,-.45,.3],[0,.12,-1.15,.22],[0,.3,-1.8,.15]],[furDark],null,function(tip){
     add(tip,CONE,maneMat,0,.12,-.3,-1.2,0,0,.2,.7,.2);
   });
@@ -2523,16 +2541,16 @@ var MONSTERS=[
   build:buildNargaria},
  {id:"gou",rank:"high",field:"desert",par:175,epi:"激昂の獣王",name:"激昂金獅子ゴウライガン",kind:"牙獣種・雷（激昂）",color:"#ffc21f",diff:5,scale:1.12,rareChance:.7,alwaysEnraged:true,rageLabel:"― 激 昂 状 態 ―",
   target:"◆ 常に怒り続ける、黒毛の獣王",place:"砂漠・岩山の広場（上位）",reward:"36,000 z",
-  desc:"怒りが収まることは、決してない。開幕から激昂状態で、雷撃ブレスは三連、咆哮は衝撃波を伴い、跳躍叩きつけが止まらん。腕を壊して拳の威力を落とすのが生き残る道じゃ。",
+  desc:"怒りが収まることは、決してない。開幕から激昂状態で、雷撃ブレスは三連、咆哮は衝撃波を伴う。そして全身に雷を纏い、連続で跳びかかり続ける。着地点の円から離れ続け、最後の跳躍を凌いだら反撃じゃ。腕を壊して拳の威力を落とすのが生き残る道じゃ。",
   hp:5750,dmg:1.46,spd:1.3,poise:640,parts:{head:680,wing:720,tail:540},
-  partLabels:{head:"頭部",wing:"腕",tail:"尻尾"},fly:false,proj:"thunder",projSpeed:34,leap:true,
+  partLabels:{head:"頭部",wing:"腕",tail:"尻尾"},fly:false,proj:"thunder",projSpeed:34,leap:true,asuka:true,
   headF:4.1,headY:4.1,anchor:{headF:3.7,headY:3.9,tailF:-4.4,tailY:2.9,wingX:2.2,wingY:1.7},
   fog:0xc49a5c,ground:0xf2e2c4,dirt:0xe8d8b8,
   loot:["激昂の黒毛束 ×4","激雷牙片 ×3"],partLoot:{head:"逆立つ激昂角 ×1",wing:"激雷の拳爪 ×1",tail:"激昂の尾束 ×1"},rare:"激昂の心石 ×1",
   build:function(){return buildRaigan(true)}},
  {id:"teo",rank:"high",field:"desert",par:190,epi:"炎王",name:"炎王龍テオリア",kind:"古龍種・爆炎",color:"#e07a2e",diff:5,scale:1.18,rareChance:.7,
   target:"◆ 爆炎の粉塵を纏う、獅子の古龍",place:"砂漠・岩山の広場（上位）",reward:"39,600 z",
-  desc:"爆炎の粉塵を纏い、近づく者を押し戻す炎の皇帝。撒き散らした粉塵は少し遅れて一斉に爆発し、怒れば空へ舞い上がって粉塵を集め、大爆発スーパーノヴァを放つ。爆発範囲の円から離れ、溜め中はフラッシュボムで墜とすのじゃ。角を折れば被ダメージも下がる。",
+  desc:"爆炎の粉塵を纏い、近づく者を押し戻す炎の皇帝。撒き散らした粉塵は少し遅れて一斉に爆発し、怒れば空へ舞い上がって粉塵を集め、大爆発を放つ。爆発範囲の円から離れ、溜め中はフラッシュボムで墜とすのじゃ。角を折れば被ダメージも下がる。",
   hp:6400,dmg:1.42,spd:1.16,poise:680,parts:{head:740,wing:680,tail:660},
   partLabels:{head:"角",wing:"翼",tail:"尻尾"},fly:true,proj:"blast",projSpeed:24,aura:true,auraColor:0xffa860,breath:true,
   powder:true,supernova:true,
@@ -2832,7 +2850,7 @@ function triggerRoarFx(){
   roarFx.mesh.material.color.set(cfg.color);
   roarFx.mesh.position.set(D.pos.x,.18,D.pos.z);
 }
-/* スーパーノヴァ core: powder gathering into one blinding ball overhead */
+/* nova core: powder gathering into one blinding ball overhead */
 var novaGlow=(function(){
   var g=new THREE.Group();g.visible=false;scene.add(g);
   var spr=null;
@@ -2870,6 +2888,12 @@ function updateTelegraphs(dt){
   var st=D.state,prog=D.dur?D.t/D.dur:0;
   if(st==="leap"){
     setTele(teleMain,D.leapTo.x,D.leapTo.z,4.4,clamp(prog*1.5,0,1));
+  }else if(st==="asuka"){
+    /* landing circle for the current pounce; the last one is wider */
+    var aLocal=D.t%ASUKA_PER;
+    setTele(teleMain,D.leapTo.x,D.leapTo.z,
+      D.asukaIdx>=ASUKA_COUNT-1?5.0:4.4,
+      aLocal<.3?.3+.4*(aLocal/.3):clamp((aLocal-.3)/.52,0,1));
   }else if(st==="burrow"&&prog>.14){
     setTele(teleMain,D.pos.x,D.pos.z,4.8,clamp((prog-.14)/.72,0,1));
   }else if(st==="dive"){
@@ -2927,7 +2951,12 @@ var D={pos:new THREE.Vector3(0,0,-12),heading:0,hp:3975,maxHp:3975,
   parts:{head:{hp:520,broken:false},wing:{hp:460,broken:false},tail:{hp:480,broken:false}},
   vel:new THREE.Vector3(),attackDir:new THREE.Vector3(),didHit:false,shots:0,shotT:0,
   flyT:0,hoverAngle:0,dead:false,walkPhase:0,strafeDir:1,flashCrash:false,leapFrom:new THREE.Vector3(),leapTo:new THREE.Vector3(),roarHitDone:false,phase2:false,breathBase:0,breathAngle:0,breathSfx:false,
-  powderCd:5,novaCd:20,powderQueue:[],powderSfx:false,novaSfx:false};
+  powderCd:5,novaCd:20,powderQueue:[],powderSfx:false,novaSfx:false,
+  asukaCd:8,asukaIdx:-1,asukaLock:false,asukaSlam:false};
+/* ゴウライガン's pounce chain: a chain of electrified pounces.
+   Each leap is windup (target tracks, circle shown) -> airborne
+   (target locked) -> slam, then straight into the next charge. */
+var ASUKA_COUNT=4,ASUKA_PER=1.06;
 var projectiles=[];
 /* テオリア's blast-powder clouds: scattered, hang in the air, then burst */
 var powderClouds=[];
@@ -2975,7 +3004,6 @@ function updateHUD(){
   $("timer").className=G.questTime<60?"low":"";
   var st=$("bossStatus");
   if(D.dead){st.textContent="";st.className=""}
-  else if(D.state==="nova"){st.textContent="― スーパーノヴァ ―";st.className="rage"}
   else if(D.state==="powder"){st.textContent="― 粉塵散布 ―";st.className="rage"}
   else if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"){st.textContent="― 飛行中 ―";st.className=""}
   else if(D.phase2){st.textContent=cfg.phase2Label||"― 劫火解放 ―";st.className="rage"}
@@ -3036,6 +3064,8 @@ var WEAPONS={
      up stagger (poise) slower than the sword, so rapid fire alone does not
      keep it down, but aimed/charged shots still earn downs regularly.
      Stagger value nerfed to 0.8x (.65 -> .52); damage unchanged.
+     Separately, the stagger (ダウン) threshold itself is 0.8x while
+     the bow is equipped (see damageDragon); damage unchanged.
      Feet sit midway between sword (1.0) and dual blades (1.32): 1.16 */
   bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.52,moveMul:1.16}
 };
@@ -4101,7 +4131,10 @@ function damageDragon(dmg,part,pos,crit,opts){
      D.state!=="takeoff"&&D.state!=="nova"){
     D.poise+=((opts&&opts.poiseBase!=null)?opts.poiseBase*opts.poiseMul:dmg)*
       (part==="head"?1.5:1)*WEAPONS[weapon].poiseMul;
-    if(D.poise>=D.poiseMax&&D.hp>0){
+    /* bow: the stagger threshold itself is a further 0.8x, on top of
+       the 0.52 poiseMul accumulation rate; damage is untouched */
+    var poiseNeed=D.poiseMax*(weapon==="bow"?.8:1);
+    if(D.poise>=poiseNeed&&D.hp>0){
       D.poise=0;D.poiseMax*=1.35;
       setDragonState("stagger",3.6);
       banner("ダウン！","今が攻め時じゃ",1500);
@@ -4115,7 +4148,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     if(dRefs.enrageVisual)dRefs.enrageVisual();
     dRefs.eyeL.material.emissive.setHex(0xff2200);
     dRefs.eyeR.material.emissive.setHex(0xff2200);
-    /* first スーパーノヴァ comes a little into the rage, not on the roar */
+    /* first nova comes a little into the rage, not on the roar */
     if(cfg.supernova)D.novaCd=Math.max(D.novaCd,13);
     if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
        D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="nova")
@@ -4218,14 +4251,13 @@ function hunterFlash(){
   });
   spawnParticles(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),0xffffff,26,7,.5,.1,2,2);
   var facing=dragonFacingHunter()<1.5;
-  if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"||D.state==="nova"){
-    var wasNova=D.state==="nova";
+  if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"||D.state==="nova"||
+     (D.state==="asuka"&&D.pos.y>1.2)){
     D.flashCrash=true;
     hideNovaGlow();
     dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
     setDragonState("crash",4.2);
-    banner("撃墜！",wasNova?
-      "スーパーノヴァを止めた。閃光に目を焼かれ、墜ちた":"閃光に目を焼かれ、墜ちた",1800);
+    banner("撃墜！","閃光に目を焼かれ、墜ちた",1800);
     SFX.roar();
   }else if(facing&&distHD()<19&&D.state!=="stagger"&&D.state!=="crash"){
     setDragonState("stagger",2.6);
@@ -4268,6 +4300,11 @@ function hurtHunter(dmg,fromPos,knock){
 /* ================= dragon AI ================= */
 function setDragonState(s,dur){
   D.state=s;D.t=0;D.dur=dur;D.didHit=false;D.shots=0;D.shotT=0;
+  /* an interrupted charge (flash / stagger / death mid-pounce-chain
+     or mid-breath) must not leave the mouth glow burning */
+  if(s==="stagger"||s==="crash"||s==="death"){
+    dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
+  }
   if(s==="charge"){
     D.attackDir.copy(H.pos).sub(D.pos);D.attackDir.y=0;D.attackDir.normalize();
     D.heading=Math.atan2(D.attackDir.x,D.attackDir.z);
@@ -4307,8 +4344,15 @@ function setDragonState(s,dur){
   }
   if(s==="nova"){
     D.novaCd=36;D.novaSfx=false;SFX.wing();
-    banner("スーパーノヴァ","粉塵が集まっていく――爆発範囲から離れろ！",1900);
+    banner("粉塵が集まっていく","爆発範囲から離れろ！",1900);
     buzz([45,35,45]);
+  }
+  if(s==="asuka"){
+    /* cooldown is spent up front, so flashing / staggering it out of
+       the chain still buys the full breather */
+    D.asukaCd=16+rand(0,4);D.asukaIdx=-1;D.asukaLock=false;D.asukaSlam=false;
+    D.leapFrom.copy(D.pos);D.leapTo.copy(H.pos);D.leapTo.y=0;
+    buzz([40,30,40]);
   }
   updateHUD();
 }
@@ -4337,10 +4381,15 @@ function dragonDecide(){
     if(r<.8){setDragonState("fireball",D.enraged?2.0:1.5);return}
     setDragonState("takeoff",1.1);return;
   }
-  /* テオリア's signatures: enraged flight into スーパーノヴァ on a long
+  /* テオリア's signatures: enraged flight into the nova on a long
      cooldown, blast-powder scatter whenever the hunter camps close */
   if(cfg.supernova&&D.enraged&&D.novaCd<=0&&d<19&&r<.6){
     setDragonState("nova",4.8);return;
+  }
+  /* ゴウライガン's signature: the electrified pounce chain, from any
+     range it can close in a few leaps */
+  if(cfg.asuka&&D.asukaCd<=0&&d>3.5&&d<23&&r<.62){
+    setDragonState("asuka",ASUKA_COUNT*ASUKA_PER);return;
   }
   if(behind&&d<8){setDragonState(cfg.leap&&r<.4?"leap":"tail",cfg.leap&&r<.4?1.35:1.45);return}
   if(cfg.powder&&D.powderCd<=0&&d<12.5&&r<.42){
@@ -4667,6 +4716,7 @@ function resetGame(){
   D.enraged=!!cfg.alwaysEnraged;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
   D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;
   D.powderCd=5;D.novaCd=20;D.powderQueue.length=0;
+  D.asukaCd=8;D.asukaIdx=-1;D.asukaLock=false;D.asukaSlam=false;
   clearPowder();hideNovaGlow();
   ["head","wing","tail"].forEach(function(part){
     D.parts[part].broken=false;
@@ -5358,7 +5408,9 @@ function dragonTurnToward(targetAngle,rate,dt){
 }
 function updateDragon(dt){
   D.t+=dt;
-  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt}
+  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt;D.asukaCd-=dt}
+  /* 帯電 mane pulse lives only inside the pounce chain */
+  if(D.state!=="asuka"&&dRefs.maneMat)dRefs.maneMat.emissiveIntensity=1;
   var t=G.time,d=distHD();
   var speedMul=Q.spd*(D.enraged?1.36:1)*(D.phase2?1.16:1)*(D.weak&&!D.enraged?.8:1);
   var flying=false,wingFlap=0,neckPitch=0,neckYaw=null,jawOpen=.12,bodyRoll=0,bodyPitch=0,bodyY=0;
@@ -5588,7 +5640,7 @@ function updateDragon(dt){
       break;
     }
     case "nova": {
-      /* 飛行→スーパーノヴァ: rise over the hunter, gather every grain
+      /* flight into nova: rise over the hunter, gather every grain
          of powder into one ball, then the whole circle goes up */
       flying=true;
       var np=D.t/D.dur;
@@ -5773,6 +5825,114 @@ function updateDragon(dt){
         bodyY=-.3*(1-(lp2-.72)/.28);neckPitch=.45;jawOpen=.6;
       }
       if(lp2>=1){D.pos.y=0;D.decideT=rand(.3,.65);setDragonState("stalk",1)}
+      break;
+    }
+    case "asuka": {
+      /* ASUKA_COUNT electrified pounces back to back.
+         Per leap: .30s crouch-charge (landing circle tracks the
+         hunter), .52s airborne (circle locked -- move and it misses),
+         .24s slam recovery already crackling into the next charge.
+         The last leap arcs higher, lands wider and hits harder. */
+      var aIdx=Math.min(ASUKA_COUNT-1,Math.floor(D.t/ASUKA_PER));
+      var aLocal=D.t-aIdx*ASUKA_PER;
+      var aFinal=aIdx>=ASUKA_COUNT-1;
+      if(aIdx!==D.asukaIdx){
+        D.asukaIdx=aIdx;D.asukaLock=false;D.asukaSlam=false;
+        SFX.zapCharge(aIdx);
+        if(aIdx>0)buzz(16);
+      }
+      /* 帯電: sparks crawl over the whole body for the entire chain,
+         the mane flares, and the mouth glow strobes with the charge */
+      if(dRefs.maneMat)
+        dRefs.maneMat.emissiveIntensity=1.7+Math.sin(t*34)*.55+(aFinal?.7:0);
+      dRefs.mouthGlow.scale.setScalar(
+        (aLocal<.3?.35+.75*(aLocal/.3):.95)*(aFinal?1.3:1)*
+        (1+Math.sin(t*40)*.12));
+      dRefs.mouthLight.intensity=(aFinal?72:52)*(1+Math.sin(t*37)*.3);
+      if(Math.random()<.95){
+        var sparkPos=D.pos.clone().add(new THREE.Vector3(
+          rand(-1.7,1.7),rand(.3,3.9),rand(-1.7,1.7)));
+        spawnParticles(sparkPos,
+          Math.random()<.3?0xffffff:Math.random()<.5?0xffe95c:0xffc21f,
+          4,1.5,.42,.09,-1.2,1.2);
+      }
+      if(aLocal<.3){
+        /* crouch and charge: the pounce target tracks the hunter
+           (with a whisper of lead), capped so a far hunter is closed
+           on over several leaps instead of one teleporting jump */
+        var aw=aLocal/.3;
+        bodyY=-Math.sin(aw*Math.PI)*.42;
+        neckPitch=.4;jawOpen=.7;wingFlap=.35;
+        D.pos.y=0;
+        D.leapTo.copy(H.pos).addScaledVector(H.vel,.15);D.leapTo.y=0;
+        var adx=D.leapTo.x-D.pos.x,adz=D.leapTo.z-D.pos.z;
+        var adist=Math.hypot(adx,adz);
+        if(adist>13){D.leapTo.x=D.pos.x+adx/adist*13;D.leapTo.z=D.pos.z+adz/adist*13}
+        var ar=Math.hypot(D.leapTo.x,D.leapTo.z);
+        if(ar>ARENA_R-1.5){
+          D.leapTo.x*=(ARENA_R-1.5)/ar;D.leapTo.z*=(ARENA_R-1.5)/ar;
+        }
+        D.heading=Math.atan2(D.leapTo.x-D.pos.x,D.leapTo.z-D.pos.z);
+        D.leapFrom.copy(D.pos);
+        if(Math.random()<.85)
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(
+            rand(-2,2),.18,rand(-2,2))),0xffe95c,3,2.6,.4,.08,4,2.2);
+      }else if(aLocal<.82){
+        if(!D.asukaLock){
+          D.asukaLock=true;D.leapFrom.copy(D.pos);
+          SFX.wing();
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.4,0)),
+            0xffe95c,18,6,.55,.11,5,3.5);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.3,0)),
+            0xd8b36a,14,4.5,.7,.13,7,3);
+        }
+        var ajp=(aLocal-.3)/.52;
+        D.pos.lerpVectors(D.leapFrom,D.leapTo,ajp);
+        D.pos.y=Math.sin(ajp*Math.PI)*(aFinal?5.8:4.5);
+        bodyPitch=lerp(-.34,.44,ajp);
+        neckPitch=-.28;jawOpen=.92;wingFlap=.7;
+        /* lightning trail streaming off the body mid-flight */
+        spawnParticles(D.pos.clone().add(new THREE.Vector3(
+          rand(-1.3,1.3),rand(.6,3.2),rand(-1.3,1.3))),
+          Math.random()<.35?0xffffff:0xffe95c,3,.8,.5,.1,-.6,.4);
+        if(Math.random()<.7)
+          spawnParticles(new THREE.Vector3(
+            D.pos.x+rand(-1.6,1.6),.2,D.pos.z+rand(-1.6,1.6)),
+            0xffc21f,2,1.6,.38,.08,3,2.6);
+      }else{
+        if(!D.asukaSlam){
+          D.asukaSlam=true;
+          D.pos.x=D.leapTo.x;D.pos.z=D.leapTo.z;D.pos.y=0;
+          G.shake=Math.max(G.shake,aFinal?.88:.68);
+          SFX.zapSlam(aFinal);triggerRoarFx();
+          buzz(aFinal?[55,35,90]:42);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.5,0)),
+            0xd8b36a,aFinal?46:36,9.5,.95,.15,8,4.5);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.9,0)),
+            0xffe95c,aFinal?34:24,8,.65,.11,2.5,4);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,1.3,0)),
+            0xffffff,14,5,.45,.09,1,3);
+          /* a ring of ground sparks racing out to the blast radius */
+          var aRad=aFinal?5.0:4.4;
+          for(var ari=0;ari<14;ari++){
+            var ara=ari/14*Math.PI*2+rand(-.12,.12);
+            spawnParticles(new THREE.Vector3(
+              D.pos.x+Math.cos(ara)*aRad*.72,.3,
+              D.pos.z+Math.sin(ara)*aRad*.72),
+              ari%2?0xffe95c:0xffc21f,2,2.2,.5,.09,4,3.4);
+          }
+          if(Math.hypot(H.pos.x-D.pos.x,H.pos.z-D.pos.z)<aRad)
+            hurtHunter(aFinal?42:31,D.pos,aFinal?17:14);
+        }
+        bodyY=-.36*(1-(aLocal-.82)/.24);
+        neckPitch=.48;jawOpen=.62;wingFlap=.3;
+      }
+      if(D.t>=D.dur){
+        D.pos.y=0;
+        dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
+        /* the chain spent, it pants a beat longer: the opening */
+        D.decideT=rand(.6,.95);setDragonState("stalk",1);
+      }
       break;
     }
     case "burrow": {
