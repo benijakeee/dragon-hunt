@@ -769,6 +769,23 @@ var SFX={
   },
   novaCharge:function(){playTone(2.5,"sawtooth",88,740,.11);playNoise(2.5,"bandpass",380,3400,.3);playTone(2.5,"sine",176,1480,.07,.1)},
   novaBoom:function(){playNoise(1.5,"lowpass",1500,38,.85);playTone(1.3,"sine",96,23,.85);playNoise(.55,"bandpass",2600,420,.34);playTone(.9,"sawtooth",73,31,.4,.05)},
+  /* final-boss event breath: a deep charge tolling up outside the arena,
+     then a long furnace roar for each sweep across the courtyard */
+  apocCharge:function(long){
+    if(long){
+      /* the ~3s charge outside the arena: tolling pulses that climb
+         and quicken toward the breath, over a deep rising drone */
+      playTone(3,"sawtooth",58,392,.09);playTone(3,"sine",116,784,.05,.05);
+      playNoise(3,"bandpass",300,3600,.13);
+      [0,.65,1.25,1.8,2.3,2.7].forEach(function(dl,i){
+        playTone(.7,"sawtooth",73+i*36,110+i*54,.13,dl);
+        playTone(.55,"sine",146+i*72,220+i*108,.07,dl+.04);
+      });
+      return;
+    }
+    playTone(1.7,"sawtooth",58,392,.16);playTone(1.7,"sine",116,784,.09,.05);playNoise(1.7,"bandpass",300,3600,.26)
+  },
+  apocBreath:function(){playNoise(3.3,"lowpass",2600,260,.55);playNoise(3.3,"bandpass",900,240,.34);playTone(3.1,"sawtooth",73,41,.3);playTone(1.2,"sine",49,29,.5)},
   roll:function(){playNoise(.22,"lowpass",700,240,.16)},
   potion:function(){playTone(.16,"sine",660,660,.18);playTone(.16,"sine",880,880,.18,.13);playTone(.3,"sine",1174,1174,.2,.26)},
   flash:function(){playNoise(.4,"highpass",3000,6000,.3);playTone(.5,"sine",2400,3200,.12)},
@@ -2511,9 +2528,10 @@ var MONSTERS=[
   build:buildTigaros},
  {id:"vel",field:"castle",par:225,epi:"終焉を告げる者",name:"黒焔龍ヴェル・ボレス",kind:"古龍種・劫火",color:"#ff3a1a",diff:5,finalBoss:true,scale:1.3,rareChance:.8,
   target:"◆ 焼け落ちた城跡に君臨する、終焉の黒龍",place:"終焉の城跡・中庭",reward:"42,000 z",
-  desc:"全ての狩りを終えた者の前にだけ現れる最終決戦。劫火の火球と薙ぎ払いブレス、咆哮の衝撃波に曲がる突進――あらゆる大技を併せ持つ。体力が減ると胸の劫火核が燃え上がり、さらに速く、さらに重くなる。装備を限界まで鍛えて挑め。",
+  desc:"全ての狩りを終えた者の前にだけ現れる最終決戦。劫火の火球と薙ぎ払いブレス、咆哮の衝撃波に曲がる突進――あらゆる大技を併せ持つ。追い詰めればエリア外へ飛び去り、城跡の外から扇状に広がる劫火ブレスで中庭を焼き尽くす。当たれば一撃必殺じゃが、発動まで五秒ほど間がある。扇の外か岩陰へ逃げるのじゃ。体力が減ると胸の劫火核が燃え上がり、さらに速く、さらに重くなる。装備を限界まで鍛えて挑め。",
   hp:8580 /* base 6600 x1.3 (was x1.5) */,dmg:1.48,spd:1.12,poise:780,parts:{head:760,wing:700,tail:720},
-  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"hellfire",projSpeed:25,roarShock:true,steerCharge:true,
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"hellfire",projSpeed:25,roarShock:true,steerCharge:true,apoc:true,
+  breathColors:[0xff3a1a,0xffa028],
   headF:6.4,headY:5.6,anchor:{headF:5.8,headY:5.2,tailF:-7.6,tailY:3.6,wingX:4.6,wingY:4.4},
   fog:0x46363a,ground:0xffffff,dirt:0xffffff,
   loot:["黒焔の鱗片 ×4","終焉の翼膜 ×2"],partLoot:{head:"終焉の黒角 ×1",wing:"劫火の翼骨 ×1",tail:"黒焔の尾節 ×1"},rare:"終焉の心核 ×1",
@@ -2572,9 +2590,9 @@ var MONSTERS=[
  {id:"origin",rank:"high",field:"castle",par:255,epi:"始原を告げる者",name:"白焔龍ヴェル・オリジン",kind:"古龍種・始原",color:"#fff3e2",diff:5,finalBoss:true,scale:1.38,rareChance:.85,
   phase2Label:"― 始原解放 ―",phase2Banner:"始原解放",phase2Sub:"白焔龍の胸核が紅く燃え上がる",
   target:"◆ 白き始原、紅い雷を纏う龍",place:"終焉の城跡・中庭（上位）",reward:"60,000 z",
-  desc:"上位の全ての狩りを終えた者の前にだけ現れる、白き始原の龍。紅い雷の弾と薙ぎ払いブレス、咆哮の衝撃波に曲がる突進――ヴェル・ボレスを超える全てを併せ持つ。体力が減ると胸核が紅く燃え上がり、さらに速く、さらに重くなる。装備を限界まで鍛えて挑め。",
+  desc:"上位の全ての狩りを終えた者の前にだけ現れる、白き始原の龍。紅い雷の弾と薙ぎ払いブレス、咆哮の衝撃波に曲がる突進――ヴェル・ボレスを超える全てを併せ持つ。追い詰めればエリア外へ飛び去り、ヴェル・ボレスより広い扇のブレスで中庭を往復して焼く。当たれば一撃必殺じゃが、発動まで五秒ほど間がある。扇の外か岩陰へ逃げるのじゃ。体力が減ると胸核が紅く燃え上がり、さらに速く、さらに重くなる。装備を限界まで鍛えて挑め。",
   hp:10600,dmg:1.58,spd:1.18,poise:900,parts:{head:880,wing:820,tail:840},
-  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"origin",projSpeed:27,roarShock:true,steerCharge:true,
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"origin",projSpeed:27,roarShock:true,steerCharge:true,apoc:true,
   breathColors:[0xff5a6a,0xffffff],
   headF:6.8,headY:5.9,anchor:{headF:6.2,headY:5.5,tailF:-8.0,tailY:3.9,wingX:4.9,wingY:4.7},
   fog:0xa89aa8,ground:0xffffff,dirt:0xffffff,
@@ -2870,6 +2888,65 @@ function hideNovaGlow(){
   if(novaGlow.spr)novaGlow.spr.material.opacity=0;
   novaGlow.core.material.opacity=0;
 }
+/* ================= final-boss event breath （エリア外ブレス） =================
+   The dragon leaves the arena, hovers beyond the boundary rocks and
+   rakes a huge fan of breath across the whole courtyard, there and
+   back. The faint fan on the ground is the full danger sector, the
+   brighter narrow sector is the beam itself; outside the fan, or in
+   the shadow of a rock / pillar / wall, is safe. The breath itself is a
+   one-hit kill, so the wind-up gives time to escape: about 5 seconds
+   from flying out (2s flight + 3s charge) before the first sweep fires, giving
+   the hunter time to reach a safe pocket. Timeline (seconds):
+   fly out -> charge -> sweep -> pause -> sweep back -> return -> pant. */
+var APOC={fly:2.0,charge:3.0,sweep:3.2,pause:.55,sweep2:2.9,ret:1.7,pant:1.0};
+APOC.dur=APOC.fly+APOC.charge+APOC.sweep+APOC.pause+APOC.sweep2+APOC.ret+APOC.pant;
+APOC.tCharge=APOC.fly;
+APOC.tSweep=APOC.tCharge+APOC.charge;
+APOC.tPause=APOC.tSweep+APOC.sweep;
+APOC.tSweep2=APOC.tPause+APOC.pause;
+APOC.tRet=APOC.tSweep2+APOC.sweep2;
+APOC.tPant=APOC.tRet+APOC.ret;
+function makeSector(half,color,opacity){
+  /* ground sector centred on heading 0 (+z), apex at the origin;
+     rotation.y then aims it. CircleGeometry theta is measured in the
+     XY plane, which the flat rotation maps to heading theta+PI/2. */
+  var geo=new THREE.CircleGeometry(96,40,-Math.PI/2-half,half*2);
+  var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:color,
+    transparent:true,opacity:opacity,depthWrite:false,side:THREE.DoubleSide}));
+  m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=.09;m.renderOrder=2;m.visible=false;scene.add(m);
+  return m;
+}
+var apocFan=makeSector(.47,0xff4a26,.2);
+var apocBeam=makeSector(.145,0xff7a3a,.34);apocBeam.renderOrder=3;
+/* bright strips along the fan's edges, so the safe pockets read at a glance */
+function makeFanEdge(){
+  var g=new THREE.Group();
+  var geo=new THREE.PlaneGeometry(.6,96);geo.translate(0,48,0);
+  var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffc23a,
+    transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}));
+  m.renderOrder=4;m.rotation.x=Math.PI/2;m.position.y=.12;g.add(m);
+  g.visible=false;scene.add(g);
+  return {g:g,m:m};
+}
+var apocEdgeL=makeFanEdge(),apocEdgeR=makeFanEdge();
+function hideApocFx(){
+  apocFan.visible=false;apocBeam.visible=false;
+  apocEdgeL.g.visible=false;apocEdgeR.g.visible=false;
+}
+/* is the hunter in the shadow of a tall prop, seen from the perch? */
+function breathCovered(){
+  var ax=D.apocPerch.x,az=D.apocPerch.z;
+  var bx=H.pos.x,bz=H.pos.z,dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz||1;
+  for(var i=0;i<colliders.length;i++){
+    var c=colliders[i];
+    if(!activeCollider(c)||c.h<2.3)continue;
+    var tt=((c.x-ax)*dx+(c.z-az)*dz)/len2;
+    if(tt<.04||tt>.97)continue;
+    var px=ax+dx*tt-c.x,pz=az+dz*tt-c.z,rr=c.r+.55;
+    if(px*px+pz*pz<rr*rr)return true;
+  }
+  return false;
+}
 function updateTelegraphs(dt){
   /* roar ring expands regardless of mode */
   if(roarFx.t<1.1){
@@ -2882,6 +2959,7 @@ function updateTelegraphs(dt){
   }
   if(G.mode!=="fight"||D.dead){
     hideTele(teleMain);hideTele(teleRoar);chargeLane.visible=false;
+    hideApocFx();
     teleProj.forEach(hideTele);return;
   }
   hideTele(teleMain);hideTele(teleRoar);chargeLane.visible=false;
@@ -2906,6 +2984,38 @@ function updateTelegraphs(dt){
       prog<.19?.22:clamp((prog-.19)/.53,0,1));
     teleMain.disc.material.opacity+=.14;
   }
+  if(st==="apoc"){
+    /* the fan appears while it is still flying out, so the safe
+       pockets can be read before the charge even starts */
+    var showFan=D.t>.45&&D.t<APOC.tRet;
+    apocFan.visible=showFan;
+    if(showFan){
+      apocFan.position.set(D.apocPerch.x,.09,D.apocPerch.z);
+      apocFan.rotation.z=0;apocFan.rotation.y=D.apocBase;
+      var fanPulse=.2+.06*Math.sin(G.time*6)+
+        (D.t>APOC.tCharge&&D.t<APOC.tSweep?.07:0);
+      apocFan.material.opacity=fanPulse;
+      apocEdgeL.g.visible=true;apocEdgeR.g.visible=true;
+      apocEdgeL.g.position.set(D.apocPerch.x,0,D.apocPerch.z);
+      apocEdgeR.g.position.set(D.apocPerch.x,0,D.apocPerch.z);
+      apocEdgeL.g.rotation.y=D.apocBase-D.apocFan;
+      apocEdgeR.g.rotation.y=D.apocBase+D.apocFan;
+    }else{apocEdgeL.g.visible=false;apocEdgeR.g.visible=false}
+    var showBeam=D.t>=APOC.tCharge&&D.t<APOC.tRet;
+    apocBeam.visible=showBeam;
+    if(showBeam){
+      apocBeam.position.set(D.apocPerch.x,.11,D.apocPerch.z);
+      apocBeam.rotation.y=D.breathAngle;
+      apocBeam.material.opacity=
+        (D.t>=APOC.tSweep&&D.t<APOC.tPause)||D.t>=APOC.tSweep2
+          ?.44+.1*Math.sin(G.time*16):.3+.1*Math.sin(G.time*10);
+    }
+    if(D.t>=APOC.tRet&&D.t<APOC.tPant){
+      /* landing circle for the return slam */
+      setTele(teleMain,D.apocLand.x,D.apocLand.z,5.2,
+        clamp((D.t-APOC.tRet)/APOC.ret,0,1));
+    }
+  }else hideApocFx();
   if(st==="roar"&&(cfg.roarShock||(cfg.leap&&D.enraged))){
     setTele(teleRoar,D.pos.x,D.pos.z,8.5,clamp(prog*1.8,0,1));
   }
@@ -2952,7 +3062,10 @@ var D={pos:new THREE.Vector3(0,0,-12),heading:0,hp:3975,maxHp:3975,
   vel:new THREE.Vector3(),attackDir:new THREE.Vector3(),didHit:false,shots:0,shotT:0,
   flyT:0,hoverAngle:0,dead:false,walkPhase:0,strafeDir:1,flashCrash:false,leapFrom:new THREE.Vector3(),leapTo:new THREE.Vector3(),roarHitDone:false,phase2:false,breathBase:0,breathAngle:0,breathSfx:false,
   powderCd:5,novaCd:20,powderQueue:[],powderSfx:false,novaSfx:false,
-  asukaCd:8,asukaIdx:-1,asukaLock:false,asukaSlam:false};
+  asukaCd:8,asukaIdx:-1,asukaLock:false,asukaSlam:false,
+  apocStage:0,apocPending:false,apocCd:0,apocSfx:0,apocHitT:0,apocSlam:false,
+  apocBase:0,apocFan:.47,apocSign:1,
+  apocFrom:new THREE.Vector3(),apocPerch:new THREE.Vector3(),apocLand:new THREE.Vector3()};
 /* ゴウライガン's pounce chain: a chain of electrified pounces.
    Each leap is windup (target tracks, circle shown) -> airborne
    (target locked) -> slam, then straight into the next charge. */
@@ -3005,6 +3118,7 @@ function updateHUD(){
   var st=$("bossStatus");
   if(D.dead){st.textContent="";st.className=""}
   else if(D.state==="powder"){st.textContent="― 粉塵散布 ―";st.className="rage"}
+  else if(D.state==="apoc"){st.textContent="― エリア外 ―";st.className="rage"}
   else if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"){st.textContent="― 飛行中 ―";st.className=""}
   else if(D.phase2){st.textContent=cfg.phase2Label||"― 劫火解放 ―";st.className="rage"}
   else if(D.enraged){st.textContent=cfg.rageLabel||"― 怒り状態 ―";st.className="rage"}
@@ -3063,11 +3177,12 @@ var WEAPONS={
   /* gunner armour: half the defence, 1.5x damage taken; light arrows build
      up stagger (poise) slower than the sword, so rapid fire alone does not
      keep it down, but aimed/charged shots still earn downs regularly.
-     Stagger value nerfed to 0.8x (.65 -> .52); damage unchanged.
+     Stagger value nerfed to 0.8x (.65 -> .52), then a further 5% down
+     (.52 x .95 = .494); damage unchanged by the stagger nerfs.
      Separately, the stagger (ダウン) threshold itself is 0.8x while
      the bow is equipped (see damageDragon); damage unchanged.
      Feet sit midway between sword (1.0) and dual blades (1.32): 1.16 */
-  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.52,moveMul:1.16}
+  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.494,moveMul:1.16}
 };
 var weapon="sword";
 
@@ -3919,8 +4034,8 @@ function fireArrows(lvl){
   }
   var shots=lvl>=.85?[-1,0,1]:[0];
   shots.forEach(function(off){
-    /* charged shots deal 0.9x damage; a tap shot (lvl 0) stays 34 */
-    var base=(lvl>=.85?(off===0?140:70):34+lvl*90)*(lvl>0?.9:1);
+    /* charged shots deal 0.85x damage; a tap shot (lvl 0) stays 34 */
+    var base=(lvl>=.85?(off===0?140:70):34+lvl*90)*(lvl>0?.85:1);
     spawnArrow(origin,target,off*.05,base,lvl);
   });
   if(lvl>=.85){
@@ -4128,11 +4243,11 @@ function damageDragon(dmg,part,pos,crit,opts){
   }
   /* poise -> stagger (bow arrows accumulate it at poiseMul rate) */
   if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&D.state!=="dive"&&
-     D.state!=="takeoff"&&D.state!=="nova"){
+     D.state!=="takeoff"&&D.state!=="nova"&&D.state!=="apoc"){
     D.poise+=((opts&&opts.poiseBase!=null)?opts.poiseBase*opts.poiseMul:dmg)*
       (part==="head"?1.5:1)*WEAPONS[weapon].poiseMul;
     /* bow: the stagger threshold itself is a further 0.8x, on top of
-       the 0.52 poiseMul accumulation rate; damage is untouched */
+       the 0.494 poiseMul accumulation rate; damage is untouched */
     var poiseNeed=D.poiseMax*(weapon==="bow"?.8:1);
     if(D.poise>=poiseNeed&&D.hp>0){
       D.poise=0;D.poiseMax*=1.35;
@@ -4151,7 +4266,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     /* first nova comes a little into the rage, not on the roar */
     if(cfg.supernova)D.novaCd=Math.max(D.novaCd,13);
     if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
-       D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="nova")
+       D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="nova"&&D.state!=="apoc")
       setDragonState("roar",1.5);
   }
   if(!D.weak&&D.hp<D.maxHp*.2&&D.hp>0){
@@ -4170,7 +4285,16 @@ function damageDragon(dmg,part,pos,crit,opts){
     spawnParticles(D.pos.clone().add(new THREE.Vector3(0,3,0)),
       cfg.id==="origin"?0xff5a6a:0xff6a26,42,7,.9,.15,-2,3);
     if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
-       D.state!=="dive"&&D.state!=="takeoff")setDragonState("roar",1.8);
+       D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="apoc")
+      setDragonState("roar",1.8);
+  }
+  /* final-boss event breath: guaranteed at HP thresholds, queued so it
+     starts from the next decision instead of interrupting a stagger */
+  if(cfg.apoc&&D.hp>0){
+    var apocThr=[.68,.28];
+    while(D.apocStage<apocThr.length&&D.hp<=D.maxHp*apocThr[D.apocStage]){
+      D.apocStage++;D.apocPending=true;
+    }
   }
   if(D.hp<=0){
     D.hp=0;D.dead=true;
@@ -4251,10 +4375,13 @@ function hunterFlash(){
   });
   spawnParticles(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),0xffffff,26,7,.5,.1,2,2);
   var facing=dragonFacingHunter()<1.5;
-  if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"||D.state==="nova"||
-     (D.state==="asuka"&&D.pos.y>1.2)){
+  if(D.state==="apoc"&&D.t>=.7){
+    /* already beyond the boundary: the flash cannot reach it */
+    banner("エリア外だ","フラッシュは届かない。扇の外か岩陰へ！",1600);
+  }else if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"||D.state==="nova"||
+     (D.state==="asuka"&&D.pos.y>1.2)||(D.state==="apoc"&&D.t<.7)){
     D.flashCrash=true;
-    hideNovaGlow();
+    hideNovaGlow();hideApocFx();
     dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
     setDragonState("crash",4.2);
     banner("撃墜！","閃光に目を焼かれ、墜ちた",1800);
@@ -4304,6 +4431,7 @@ function setDragonState(s,dur){
      or mid-breath) must not leave the mouth glow burning */
   if(s==="stagger"||s==="crash"||s==="death"){
     dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
+    hideApocFx();
   }
   if(s==="charge"){
     D.attackDir.copy(H.pos).sub(D.pos);D.attackDir.y=0;D.attackDir.normalize();
@@ -4347,6 +4475,36 @@ function setDragonState(s,dur){
     banner("粉塵が集まっていく","爆発範囲から離れろ！",1900);
     buzz([45,35,45]);
   }
+  if(s==="apoc"){
+    /* fly out beyond the hunter's side of the arena, then rake the
+       courtyard from outside. The perch side follows the hunter, so
+       the safe pockets at the fan's edges are always reachable. */
+    D.apocPending=false;D.apocCd=24;D.apocSfx=0;D.apocHitT=0;D.apocSlam=false;
+    var hr=Math.hypot(H.pos.x,H.pos.z),dirx,dirz;
+    if(hr>9){dirx=H.pos.x/hr;dirz=H.pos.z/hr}
+    else{
+      var ddx=H.pos.x-D.pos.x,ddz=H.pos.z-D.pos.z,ddl=Math.hypot(ddx,ddz)||1;
+      dirx=ddx/ddl;dirz=ddz/ddl;
+    }
+    D.apocFrom.copy(D.pos);
+    D.apocPerch.set(dirx*(ARENA_R+10),11.5,dirz*(ARENA_R+10));
+    D.apocLand.set(dirx*13,0,dirz*13);
+    D.apocBase=Math.atan2(-dirx,-dirz);
+    D.apocFan=cfg.id==="origin"?.56:.47;
+    D.apocSign=Math.random()<.5?-1:1;
+    D.breathBase=D.apocBase;
+    D.breathAngle=D.apocBase+D.apocSign*D.apocFan;
+    var bc0=(cfg.breathColors||[0xff5a26,0xffc23a]);
+    apocFan.geometry.dispose();
+    apocFan.geometry=new THREE.CircleGeometry(96,40,
+      -Math.PI/2-D.apocFan,D.apocFan*2);
+    apocFan.material.color.setHex(bc0[0]);
+    apocBeam.material.color.setHex(bc0[0]);
+    apocEdgeL.m.material.color.setHex(bc0[1]);
+    apocEdgeR.m.material.color.setHex(bc0[1]);
+    SFX.wing();SFX.roar();buzz([55,40,55]);
+    banner("エリア外へ飛び去った","当たれば一撃じゃ！扇の外か、岩陰へ逃げろ！",2500);
+  }
   if(s==="asuka"){
     /* cooldown is spent up front, so flashing / staggering it out of
        the chain still buys the full breather */
@@ -4360,6 +4518,10 @@ function dragonDecide(){
   var d=distHD();
   var behind=dragonFacingHunter()>2.2;
   var r=Math.random();
+  /* the queued event breath outranks every ordinary decision */
+  if(cfg.apoc&&D.apocPending&&D.apocCd<=0){
+    setDragonState("apoc",APOC.dur);return;
+  }
   if(cfg.finalBoss&&!behind){
     /* the black dragon mixes every big move, breath included */
     if(d<5.6){
@@ -4717,7 +4879,8 @@ function resetGame(){
   D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;
   D.powderCd=5;D.novaCd=20;D.powderQueue.length=0;
   D.asukaCd=8;D.asukaIdx=-1;D.asukaLock=false;D.asukaSlam=false;
-  clearPowder();hideNovaGlow();
+  D.apocStage=0;D.apocPending=false;D.apocCd=0;D.apocSfx=0;D.apocSlam=false;
+  clearPowder();hideNovaGlow();hideApocFx();
   ["head","wing","tail"].forEach(function(part){
     D.parts[part].broken=false;
     D.parts[part].hp=Q.parts[part];
@@ -5408,7 +5571,7 @@ function dragonTurnToward(targetAngle,rate,dt){
 }
 function updateDragon(dt){
   D.t+=dt;
-  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt;D.asukaCd-=dt}
+  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt;D.asukaCd-=dt;D.apocCd-=dt}
   /* 帯電 mane pulse lives only inside the pounce chain */
   if(D.state!=="asuka"&&dRefs.maneMat)dRefs.maneMat.emissiveIntensity=1;
   var t=G.time,d=distHD();
@@ -5935,6 +6098,143 @@ function updateDragon(dt){
       }
       break;
     }
+    case "apoc": {
+      /* event breath: fly out beyond the boundary, charge, rake the
+         fan there and back, then return and pant -- the opening */
+      flying=true;
+      var at=D.t,bc=cfg.breathColors||[0xff5a26,0xffc23a];
+      if(at<APOC.tCharge){
+        var fp3=clamp(at/APOC.fly,0,1),fe=fp3*fp3*(3-2*fp3);
+        D.pos.lerpVectors(D.apocFrom,D.apocPerch,fe);
+        D.pos.y+=Math.sin(fp3*Math.PI)*3.2;
+        dragonTurnToward(Math.atan2(D.apocPerch.x-D.apocFrom.x,
+          D.apocPerch.z-D.apocFrom.z),3,dt);
+        wingFlap=Math.sin(t*9)*.95;
+        bodyPitch=-.34*Math.sin(fp3*Math.PI);
+        neckPitch=-.3;jawOpen=.75;
+        if(at<.55&&Math.random()<.85)
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(
+            rand(-3,3),.3-D.pos.y+rand(0,.6),rand(-3,3))),
+            0xb09a72,3,4.5,.7,.13,4,1.2);
+      }else if(at<APOC.tSweep){
+        if(D.apocSfx<1){D.apocSfx=1;SFX.roar();SFX.apocCharge(true);buzz([40,30,40])}
+        var cp3=(at-APOC.tCharge)/APOC.charge;
+        D.pos.copy(D.apocPerch);
+        D.pos.y+=Math.sin(t*2.2)*.35;
+        dragonTurnToward(D.apocBase,2.6,dt);
+        neckYaw=clamp(angDiff(D.heading,D.breathAngle),-.72,.72);
+        neckPitch=lerp(-.55,.3,cp3);jawOpen=.35+.65*cp3;
+        wingFlap=Math.sin(t*5.2)*.7+.2;bodyPitch=.14;
+        dRefs.mouthGlow.scale.setScalar(.3+cp3*.78);
+        dRefs.mouthLight.intensity=40+105*cp3;
+        var hp3=dragonHeadWorld();
+        for(var ci=0;ci<3;ci++)
+          spawnParticles(hp3.clone().add(new THREE.Vector3(
+            rand(-3.4,3.4),rand(-2.2,2.2),rand(-3.4,3.4))),
+            ci%2?bc[1]:bc[0],2,1.2,.6,.15,-3.4,2.2);
+        G.shake=Math.max(G.shake,.08+cp3*.2);
+      }else if(at<APOC.tRet){
+        var pausePhase=at>=APOC.tPause&&at<APOC.tSweep2;
+        if(at>=APOC.tSweep&&D.apocSfx<2){
+          D.apocSfx=2;SFX.apocBreath();G.shake=Math.max(G.shake,.55);buzz(70);
+        }
+        if(pausePhase&&D.apocSfx<3){D.apocSfx=3;SFX.apocCharge()}
+        if(at>=APOC.tSweep2&&D.apocSfx<4){
+          D.apocSfx=4;SFX.apocBreath();D.apocHitT=0;
+          G.shake=Math.max(G.shake,.55);buzz(70);
+        }
+        if(at<APOC.tPause){
+          var sp3=(at-APOC.tSweep)/APOC.sweep;
+          D.breathAngle=D.apocBase+D.apocSign*D.apocFan*(1-2*sp3);
+        }else if(pausePhase){
+          D.breathAngle=D.apocBase-D.apocSign*D.apocFan;
+        }else{
+          var sp4=(at-APOC.tSweep2)/APOC.sweep2;
+          D.breathAngle=D.apocBase+D.apocSign*D.apocFan*(2*sp4-1);
+        }
+        D.pos.copy(D.apocPerch);
+        D.pos.y+=Math.sin(t*2.2)*.35;
+        dragonTurnToward(D.apocBase,1.6,dt);
+        neckYaw=clamp(angDiff(D.heading,D.breathAngle),-.72,.72);
+        neckPitch=.38;jawOpen=pausePhase?.55:.98;
+        wingFlap=Math.sin(t*4.6)*.6+.25;bodyPitch=.2;
+        if(pausePhase){
+          dRefs.mouthGlow.scale.setScalar(1.0);
+          dRefs.mouthLight.intensity=95;
+        }else{
+          dRefs.mouthGlow.scale.setScalar(1.2);
+          dRefs.mouthLight.intensity=130;
+          G.shake=Math.max(G.shake,.2);
+          var bdir2=new THREE.Vector3(Math.sin(D.breathAngle),0,
+            Math.cos(D.breathAngle));
+          var bperp=new THREE.Vector3(bdir2.z,0,-bdir2.x);
+          for(var bi=0;bi<15;bi++){
+            var bs=rand(7,90);
+            var bpos2=new THREE.Vector3(D.apocPerch.x,0,D.apocPerch.z)
+              .addScaledVector(bdir2,bs)
+              .addScaledVector(bperp,rand(-1,1)*(.6+bs*.125));
+            var streamY=Math.max(.4,16*(1-bs/52));
+            bpos2.y=.35+Math.pow(Math.random(),1.6)*streamY;
+            spawnParticles(bpos2,bi%3?bc[0]:bc[1],2,1.9,.52,.3,-1.4,.9);
+          }
+          if(Math.random()<.85){
+            var gs2=rand(10,88);
+            var gpos2=new THREE.Vector3(D.apocPerch.x,.3,D.apocPerch.z)
+              .addScaledVector(bdir2,gs2)
+              .addScaledVector(bperp,rand(-1,1)*gs2*.12);
+            spawnParticles(gpos2,0x554433,3,2.8,.9,.17,4.5,2.6);
+            spawnParticles(gpos2,bc[0],2,3.4,.6,.15,3,3.4);
+          }
+          /* one solid hit per pass: the attempt timer means a timed
+             roll through the beam genuinely dodges it. Caught in the
+             open, though, it is a one-hit kill whatever the armor --
+             9999 swamps every damage reduction in hurtHunter. */
+          D.apocHitT-=dt;
+          var toH3=Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z);
+          if(D.apocHitT<=0&&distHD()>12&&H.pos.y<2.6&&
+             Math.abs(angDiff(D.breathAngle,toH3))<.145&&!breathCovered()){
+            hurtHunter(9999,D.pos,17);
+            D.apocHitT=1.25;
+          }
+        }
+      }else if(at<APOC.tPant){
+        flying=true;
+        var rp3=clamp((at-APOC.tRet)/APOC.ret,0,1),re=rp3*rp3*(3-2*rp3);
+        D.pos.lerpVectors(D.apocPerch,D.apocLand,re);
+        D.pos.y=lerp(D.apocPerch.y,0,re)+Math.sin(rp3*Math.PI)*2.4;
+        dragonTurnToward(D.apocBase,2.4,dt);
+        wingFlap=Math.sin(t*8.4)*.9;
+        bodyPitch=lerp(.2,-.18,Math.sin(rp3*Math.PI));
+        neckPitch=.25;jawOpen=.6;
+        dRefs.mouthGlow.scale.multiplyScalar(Math.pow(.02,dt));
+        dRefs.mouthLight.intensity*=Math.pow(.02,dt);
+        if(rp3>.86&&Math.random()<.8)
+          spawnParticles(new THREE.Vector3(
+            D.apocLand.x+rand(-3.4,3.4),.3,D.apocLand.z+rand(-3.4,3.4)),
+            0xb09a72,3,4,.65,.13,4,1.4);
+      }else{
+        flying=false;
+        if(!D.apocSlam){
+          D.apocSlam=true;D.pos.copy(D.apocLand);D.pos.y=0;
+          G.shake=Math.max(G.shake,.8);SFX.boom();buzz([60,40,100]);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.6,0)),
+            0xb09a72,42,9,1.05,.16,8,5);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,1,0)),
+            bc[0],20,6.5,.7,.14,3,3.6);
+          if(Math.hypot(H.pos.x-D.pos.x,H.pos.z-D.pos.z)<5.2)
+            hurtHunter(30,D.pos,15);
+        }
+        D.pos.y=0;
+        dragonTurnToward(Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z),.8,dt);
+        bodyY=-.22;neckPitch=.42;jawOpen=.72;wingFlap=.12;
+        dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
+      }
+      if(at>=APOC.dur){
+        D.pos.y=0;hideApocFx();
+        D.decideT=rand(.7,1.1);setDragonState("stalk",1);
+      }
+      break;
+    }
     case "burrow": {
       var bp2=D.t/D.dur;
       if(bp2<.2){
@@ -5990,8 +6290,8 @@ function updateDragon(dt){
   }
   /* arena clamp + rock / pillar / prop collision */
   var dr=Math.hypot(D.pos.x,D.pos.z);
-  if(dr>ARENA_R){D.pos.x*=ARENA_R/dr;D.pos.z*=ARENA_R/dr}
-  if(!D.dead&&D.pos.y<2.5&&D.state!=="burrow"&&D.state!=="crash"&&D.state!=="stagger"){
+  if(dr>ARENA_R&&D.state!=="apoc"&&!D.dead){D.pos.x*=ARENA_R/dr;D.pos.z*=ARENA_R/dr}
+  if(!D.dead&&D.pos.y<2.5&&D.state!=="burrow"&&D.state!=="crash"&&D.state!=="stagger"&&D.state!=="apoc"){
     var colHit=resolveCollisions(D.pos,2.05);
     if(colHit&&D.state==="charge"){
       var cpNow=D.dur?D.t/D.dur:0;
@@ -6076,10 +6376,11 @@ function updateCamera(dt){
     var desired=Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z);
     G.camYaw=angLerp(G.camYaw,desired,dt*2.6);
   }
-  var dist=G.camDist;
-  var cx2=H.pos.x+Math.sin(G.camYaw)*Math.cos(G.camPitch)*dist;
-  var cz2=H.pos.z+Math.cos(G.camYaw)*Math.cos(G.camPitch)*dist;
-  var cy=H.pos.y+Math.sin(G.camPitch)*dist+1.6;
+  var dist=G.camDist,pitch=G.camPitch;
+  if(D.state==="apoc"&&!D.dead){dist=Math.max(dist,20);pitch=Math.max(pitch,.44)}
+  var cx2=H.pos.x+Math.sin(G.camYaw)*Math.cos(pitch)*dist;
+  var cz2=H.pos.z+Math.cos(G.camYaw)*Math.cos(pitch)*dist;
+  var cy=H.pos.y+Math.sin(pitch)*dist+1.6;
   camera.position.x=lerp(camera.position.x,cx2,1-Math.pow(.0001,dt));
   camera.position.y=lerp(camera.position.y,cy,1-Math.pow(.0001,dt));
   camera.position.z=lerp(camera.position.z,cz2,1-Math.pow(.0001,dt));
@@ -6087,7 +6388,7 @@ function updateCamera(dt){
   var look=H.pos.clone().add(new THREE.Vector3(0,2.1,0));
   if(G.lockOn){
     var dLook=D.pos.clone().add(new THREE.Vector3(0,2.6,0));
-    look.lerp(dLook,.34);
+    look.lerp(dLook,D.state==="apoc"?.5:.34);
   }
   if(G.shake>0){
     var shakeAmt=G.shake*(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?.25:1);
