@@ -3919,8 +3919,8 @@ function fireArrows(lvl){
   }
   var shots=lvl>=.85?[-1,0,1]:[0];
   shots.forEach(function(off){
-    /* charged shots deal full (1.0x) damage; a tap shot stays 34 */
-    var base=lvl>=.85?(off===0?140:70):34+lvl*90;
+    /* charged shots deal 0.9x damage; a tap shot (lvl 0) stays 34 */
+    var base=(lvl>=.85?(off===0?140:70):34+lvl*90)*(lvl>0?.9:1);
     spawnArrow(origin,target,off*.05,base,lvl);
   });
   if(lvl>=.85){
