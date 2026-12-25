@@ -172,6 +172,24 @@
   .monCard.locked .mName{color:#d8c9c2;letter-spacing:.16em;font-size:16px}
   #bossHint{margin-top:8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#e8c584;text-shadow:0 1px 4px #000}
   #bossHint b{color:#ff9a6a}
+  /* ---------- high rank （上位） board switch / unlock ---------- */
+  #btnHighRank{display:none;width:100%;margin-top:9px;min-height:50px;border-radius:6px;
+    border:1px solid #ffe2a0;color:#fff3d6;font-family:"Shippori Mincho B1",serif;
+    font-size:19px;font-weight:800;letter-spacing:.3em;text-indent:.3em;
+    background:linear-gradient(180deg,#7a4a12,#4a2a08);
+    box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+  #btnHighRank.show{display:block}
+  #btnHighRank.unlock{background:linear-gradient(180deg,#d8541e,#8c1e10);
+    animation:hrPulse .8s infinite alternate}
+  #btnHighRank:active{transform:translateY(2px)}
+  @keyframes hrPulse{from{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 8px rgba(255,160,40,.35)}
+    to{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 26px rgba(255,190,60,.95)}}
+  @media (prefers-reduced-motion:reduce){#btnHighRank.unlock{animation:none}}
+  .monCard.origin{border-color:rgba(255,240,220,.95);
+    background:linear-gradient(180deg,rgba(122,110,118,.97),rgba(62,52,62,.98))}
+  .monCard.origin .mName{color:#fff8ec}
+  .monCard.origin .mDiff{color:#ffd76a}
+  body.highRank .questTag{background:#6e1420;border-color:#ffd76a}
   .bigBtn:disabled{opacity:.5;filter:grayscale(.65);cursor:default}
   /* ---------- weapon select ---------- */
   #weaponGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:9px}
@@ -194,20 +212,29 @@
   .wallet b{color:#ffd76a}
   .workSec{margin-top:16px}
   .workSec h3{margin:0 0 8px;font-family:"Shippori Mincho B1",serif;font-size:16px;letter-spacing:.22em;color:#ffe9c9}
-  .upRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(232,197,132,.3);
+  .upRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border:1px solid rgba(232,197,132,.3);
     border-radius:6px;background:rgba(255,233,201,.05);margin-bottom:7px}
   .upRow .upName{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:17px;letter-spacing:.1em;color:#ffe9c9;white-space:nowrap}
   .upRow .upLv{color:#ffd76a;font-weight:900;white-space:nowrap}
-  .upRow .upInfo{flex:1;min-width:0;font-size:12px;line-height:1.55;color:#cdbb96}
+  .upRow .upLv.limit{color:#ffb03a;text-shadow:0 0 8px rgba(255,140,40,.55)}
+  .upRow .upInfo{flex:1;min-width:128px;font-size:12px;line-height:1.55;color:#cdbb96}
   .upBtn{min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid #ffe2a0;white-space:nowrap;
-    background:linear-gradient(180deg,#c94a1e,#8c2b16);color:#fff3d6;font-weight:900;font-size:13px;line-height:1.4}
+    background:linear-gradient(180deg,#c94a1e,#8c2b16);color:#fff3d6;font-weight:900;font-size:13px;line-height:1.4;text-align:left}
+  .upBtn.limit{background:linear-gradient(180deg,#e08a1e,#9c3a10);border-color:#ffd76a;
+    box-shadow:0 0 14px rgba(255,160,40,.4),inset 0 1px 0 rgba(255,255,255,.35)}
   .upBtn small{display:block;font-size:10.5px;font-weight:700;color:#ffe2a0}
-  .upBtn:disabled{background:rgba(60,44,28,.85);border-color:rgba(232,197,132,.35);color:#a08c66;cursor:default}
+  .upBtn small.miss{color:#ff9a7a}
+  .upBtn:disabled{background:rgba(60,44,28,.85);border-color:rgba(232,197,132,.35);color:#a08c66;cursor:default;box-shadow:none}
   .upBtn:disabled small{color:#8a7856}
+  .upBtn:disabled small.miss{color:#ff8a66}
   .upBtn:active:not(:disabled){transform:translateY(1px)}
   .matList{display:flex;flex-wrap:wrap;gap:6px}
   .matChip{font-size:12.5px;background:rgba(10,6,3,.66);border:1px solid rgba(232,197,132,.4);border-radius:4px;padding:3px 10px;color:#e6d7b8}
   .matChip b{color:#ffd76a}
+  .matChip.vel{border-color:rgba(255,215,106,.9);color:#ffe9c9}
+  .matChip.high{border-color:rgba(255,122,74,.75)}
+  .matChip.rare{border-color:#ffd76a;color:#ffd76a;font-weight:700}
+  .matNote{margin-top:7px;font-size:11px;line-height:1.6;color:#a08c66}
   .matEmpty{font-size:13px;color:#cdbb96;line-height:1.7}
   .recTable{width:100%;border-collapse:collapse;font-size:12.5px}
   .recTable th,.recTable td{border:1px solid rgba(232,197,132,.28);padding:6px 4px;text-align:center;background:rgba(10,6,3,.45)}
@@ -276,6 +303,7 @@
     .btnRow{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px}
     .btnRow .bigBtn,.btnRow .ghostBtn{margin-top:9px;min-height:48px}
     .btnRow .ghostBtn{font-size:13px;letter-spacing:.1em;text-indent:.1em}
+    #btnHighRank{min-height:42px;font-size:16px;margin-top:7px}
     #vitals{width:min(34vw,300px)}
     #bossPlate{top:calc(56px + env(safe-area-inset-top,0px));max-width:48vw}
     #bossStatus{min-height:12px;font-size:10px}
@@ -387,6 +415,7 @@
   body.forceLand .weapCard .wName{font-size:20px}
   body.forceLand .weapCard .wStat{font-size:12px}
   body.forceLand .weapCard .wDesc{display:none}
+  body.forceLand #btnHighRank{min-height:42px;font-size:16px;margin-top:7px}
   body.forceLand .btnRow{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px}
   body.forceLand .btnRow .bigBtn,body.forceLand .btnRow .ghostBtn{margin-top:9px;min-height:48px}
   body.forceLand .btnRow .ghostBtn{font-size:13px;letter-spacing:.1em;text-indent:.1em}
@@ -464,13 +493,14 @@
   <div class="panel">
     <div class="menuHead">
       <div>
-        <span class="questTag">討伐クエスト</span>
+        <span class="questTag" id="questTag">討伐クエスト</span>
         <h1>ドラゴン<br>ハント</h1>
       </div>
       <div class="subTitle" id="menuSub">狩る獲物を選べ ― 全5種討伐で終焉の黒龍が解放</div>
     </div>
     <div id="monsterGrid" role="listbox" aria-label="モンスター選択"></div>
     <div id="bossHint" role="status"></div>
+    <button id="btnHighRank" aria-label="上位クエスト">★★★ 上位クエスト解放</button>
     <div id="weaponGrid" role="listbox" aria-label="武器選択">
       <button class="weapCard sel" id="weapSword" aria-pressed="true">
         <span class="wName">大剣</span>
@@ -534,6 +564,7 @@
       <div id="recordNote"></div>
     </div>
     <button class="bigBtn" id="btnRetry">もう一度狩る</button>
+    <button class="bigBtn" id="btnResultHighRank" style="display:none">★★★ 上位クエスト解放</button>
     <button class="ghostBtn" id="btnResultWorkshop">⚒ 工房で強化する</button>
     <button class="ghostBtn" id="btnToMenu">クエストボードへ戻る</button>
   </div>
@@ -543,7 +574,7 @@
   <div class="panel">
     <div class="questCard" style="margin-top:0">
       <h2>⚒ 工房・狩猟記録</h2>
-      <div class="target">◆ 討伐で得た素材と報酬金で、武器と防具を強化できる</div>
+      <div class="target">◆ 武器・防具は最大Lv10。Lv5→6は上限突破（ヴェル・ボレスの素材がたくさん必要）、Lv6以降は上位モンスターの素材で強化できる</div>
       <div class="wallet" id="walletRow"></div>
       <div class="workSec">
         <h3>武器強化</h3>
@@ -556,6 +587,7 @@
       <div class="workSec">
         <h3>所持素材</h3>
         <div class="matList" id="matList"></div>
+        <div class="matNote">金枠＝ヴェル・ボレス素材（上限突破用）／赤枠＝上位素材（Lv7以降）／★＝上位レア素材（Lv9・10で必要）。下位素材はLv5までの強化に使う。</div>
       </div>
       <div class="workSec">
         <h3 id="recordHead">記録 ― モンスター × 武器</h3>
@@ -674,6 +706,28 @@ var SFX={
       playTone(1.8,"sine",196,190,.12,.12);playTone(1.5,"sine",294,286,.07,.3);
       playNoise(1.9,"lowpass",640,110,.62);playNoise(1.2,"bandpass",1500,4200,.2,.25);
       playTone(.9,"sawtooth",73,38,.44,.62);playNoise(.8,"lowpass",520,120,.46);
+    }else if(id==="narga"){ /* panther screech over a low growl */
+      playTone(1.0,"sawtooth",330,98,.36);playTone(.7,"sine",1560,520,.18,.04);
+      playTone(.5,"sine",2340,880,.1,.18);
+      playNoise(1.0,"bandpass",3200,900,.42);playNoise(.9,"lowpass",700,160,.4);
+    }else if(id==="gou"){ /* furious: deeper, denser raigan */
+      playTone(1.3,"sawtooth",147,49,.5);playTone(1.15,"square",220,66,.24,.03);
+      playTone(.6,"sine",2200,380,.18,.05);playTone(.45,"sine",3100,760,.12,.24);
+      playNoise(1.25,"bandpass",2800,700,.46);playNoise(1.05,"lowpass",900,160,.48);
+    }else if(id==="teo"){ /* lion emperor: chesty roar, crackling powder */
+      playTone(1.7,"sawtooth",82,38,.58);playTone(1.6,"sawtooth",123,55,.4,.03);
+      playTone(1.5,"sine",55,29,.62);
+      playNoise(1.6,"lowpass",820,140,.58);playNoise(1.1,"bandpass",1800,4200,.18,.2);
+    }else if(id==="joe"){ /* devouring brute: wet, grinding bellow */
+      playTone(1.8,"sawtooth",66,30,.62);playTone(1.7,"sawtooth",99,44,.44,.04);
+      playTone(1.5,"square",132,58,.2,.07);
+      playNoise(1.6,"lowpass",560,110,.6);playNoise(.9,"bandpass",700,2400,.22,.3);
+    }else if(id==="origin"){ /* white origin: vel's toll, higher and colder */
+      playTone(2.2,"sine",55,30,.72);playTone(2.1,"sawtooth",73,38,.5);
+      playTone(2.0,"sawtooth",110,55,.34,.04);playTone(1.8,"sawtooth",165,82,.2,.08);
+      playTone(1.9,"sine",262,256,.12,.12);playTone(1.6,"sine",392,384,.07,.3);
+      playNoise(2.0,"lowpass",720,120,.6);playNoise(1.3,"bandpass",2200,5600,.22,.25);
+      playTone(.95,"sawtooth",82,42,.44,.62);playNoise(.85,"lowpass",580,130,.46);
     }else if(id==="tig"){ /* the loudest: layered shockwave, double pulse */
       playTone(1.6,"sawtooth",82,40,.55);playTone(1.6,"sawtooth",123,58,.4,.02);
       playTone(1.4,"sawtooth",164,76,.26,.04);playTone(1.5,"sine",55,30,.6);
@@ -709,7 +763,7 @@ function buzz(pattern){
    the monster enrages. Root note / colour shifts per monster. */
 var bgmGain=null;
 var BGM={step:0,next:0,timer:null};
-var BGM_ROOTS={vol:146.83,rai:164.81,kush:220.0,dia:130.81,tig:155.56,vel:98.0};
+var BGM_ROOTS={vol:146.83,rai:164.81,kush:220.0,dia:130.81,tig:155.56,vel:98.0,vol2:155.56,narga:110.0,gou:123.47,teo:130.81,joe:103.83,origin:87.31};
 var BGM_SCALE=[0,3,5,7,10,12,15,17];
 var BGM_MELODY=[7,-1,5,-1,7,-1,10,-1, 7,-1,5,3,5,-1,-1,-1,
                 7,-1,10,-1,12,-1,10,7, 5,-1,3,-1,5,-1,-1,-1];
@@ -758,7 +812,7 @@ function bgmSchedule(){
   var tempo=mode==="paused"?66:enraged?132:fighting?(weak?104:116):72;
   var stepDur=60/tempo/2;
   var root=BGM_ROOTS[(typeof cfg!=="undefined"&&cfg)?cfg.id:"vol"]||146.83;
-  var bell=(typeof cfg!=="undefined"&&cfg&&cfg.id==="kush");
+  var bell=(typeof cfg!=="undefined"&&cfg&&(cfg.id==="kush"||cfg.id==="origin"));
   bgmGain.gain.value=mode==="paused"?.35:1;
   if(BGM.next<AC.currentTime+.04)BGM.next=AC.currentTime+.06;
   while(BGM.next<AC.currentTime+.22){
@@ -1442,11 +1496,16 @@ var SPH=new THREE.SphereGeometry(1,12,10);
 var CONE=new THREE.ConeGeometry(1,1,8);
 
 /* ================= monsters ================= */
-function buildVolreus(){
-  var matRed=M(0xa8321f,.72),matRedDark=M(0x7c2114,.78),matRedLight=M(0xc24a28,.68),
-      matBelly=M(0xd9bd8a,.9),matHorn=M(0xe6dcc2,.55),matClaw=M(0x2b2118,.5),
+function buildVolreus(sub){
+  /* subspecies: azure hide, pale-gold wing membrane, brighter crest */
+  var P=sub?{main:0x2a5a8c,dark:0x1c3d63,light:0x3d7ab0,belly:0xe3d3a4,
+             horn:0xf0e2b8,mem:0xe8cf8a,memEm:0x5a4a14,memBroken:0xa8945e,headBroken:0x24486e}
+           :{main:0xa8321f,dark:0x7c2114,light:0xc24a28,belly:0xd9bd8a,
+             horn:0xe6dcc2,mem:0xe09a5c,memEm:0x662a0c,memBroken:0x9a5a38,headBroken:0x8c2b1c};
+  var matRed=M(P.main,.72),matRedDark=M(P.dark,.78),matRedLight=M(P.light,.68),
+      matBelly=M(P.belly,.9),matHorn=M(P.horn,.55),matClaw=M(0x2b2118,.5),
       matTeeth=M(0xf5eedd,.4);
-  var group=new THREE.Group();group.scale.setScalar(1.12);
+  var group=new THREE.Group();group.scale.setScalar(sub?1.15:1.12);
   var body=new THREE.Group();group.add(body);
   var refs={};
   /* torso */
@@ -1472,7 +1531,7 @@ function buildVolreus(){
   add(neck,SPH,matBelly,0,.02,.6,-.6,0,0,.46,.3,.8);
   for(var n=0;n<3;n++)add(neck,CONE,matRedDark,0,.95+n*.32,.15+n*.5,-.7,0,0,.15,.55,.15);
   var head=new THREE.Group();head.position.set(0,1.08,2.05);neck.add(head);refs.head=head;
-  var headMat=M(0xa8321f,.72);refs.headMat=headMat;
+  var headMat=M(P.main,.72);refs.headMat=headMat;
   add(head,SPH,headMat,0,.1,-.15,0,0,0,.58,.5,.8);                    /* skull */
   add(head,new THREE.BoxGeometry(.66,.42,1.6),headMat,0,-.04,.82,-.05,0,0); /* snout */
   add(head,new THREE.BoxGeometry(.52,.24,.7),matRedDark,0,.24,1.05,-.22,0,0);   /* nose ridge */
@@ -1521,7 +1580,7 @@ function buildVolreus(){
   /* wings */
   function wing(side){
     var w=new THREE.Group();w.position.set(side*1.05,3.25,.55);body.add(w);
-    var memMat=new THREE.MeshStandardMaterial({color:0xe09a5c,emissive:0x662a0c,emissiveIntensity:.5,roughness:.85,flatShading:true,
+    var memMat=new THREE.MeshStandardMaterial({color:P.mem,emissive:P.memEm,emissiveIntensity:.5,roughness:.85,flatShading:true,
       side:THREE.DoubleSide,transparent:true,opacity:.96});
     /* membrane shape (x out, z back) */
     var pts=[[0,0,.9],[1.9,.55,1.15],[3.9,.75,.75],[5.5,.45,-.5],[4.6,-.25,-1.9],
@@ -1578,13 +1637,13 @@ function buildVolreus(){
   var stump=add(tail,SPH,matBelly,0,.58,-4.05,0,0,0,.34,.3,.18);
   stump.visible=false;refs.tailStump=stump;
   refs.onBreak=function(part){
-    if(part==="head"){refs.hornR.visible=false;refs.headMat.color.setHex(0x8c2b1c)}
-    if(part==="wing"){refs.wingR.memMat.color.setHex(0x9a5a38);refs.wingL.memMat.color.setHex(0x9a5a38)}
+    if(part==="head"){refs.hornR.visible=false;refs.headMat.color.setHex(P.headBroken)}
+    if(part==="wing"){refs.wingR.memMat.color.setHex(P.memBroken);refs.wingL.memMat.color.setHex(P.memBroken)}
     if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
   };
   refs.resetVisual=function(){
-    refs.hornR.visible=true;refs.headMat.color.setHex(0xa8321f);
-    refs.wingR.memMat.color.setHex(0xe09a5c);refs.wingL.memMat.color.setHex(0xe09a5c);
+    refs.hornR.visible=true;refs.headMat.color.setHex(P.main);
+    refs.wingR.memMat.color.setHex(P.mem);refs.wingL.memMat.color.setHex(P.mem);
     refs.tailTip.visible=true;refs.tailStump.visible=false;
   };
   return {group:group,body:body,refs:refs};
@@ -1659,15 +1718,21 @@ function jawKit(head,refs,y,z,w,len,mat,teethMat){
 }
 
 /* ---------- ライガン (Rajang motif): knuckle-walking golden ape ---------- */
-function buildRaigan(){
-  var fur=M(0x8a6a3a,.95),furDark=M(0x5d4526,.95),face=M(0x3a2c1e,.85),
-      maneMat=M(0xd8b36a,.9),horn=M(0xe6dcc2,.5),claw=M(0x241a10,.5),teeth=M(0xf5eedd,.4);
-  var group=new THREE.Group();group.scale.setScalar(1.08);
+function buildRaigan(furious){
+  /* 激昂個体: near-black fur under a permanently blazing golden mane */
+  var P=furious?{fur:0x2e2622,furDark:0x1d1714,face:0x14100e,belly:0x4a3a30,
+                 mane:0xffc21f,maneEm:0x8a5200,furEnraged:0x3d2c20,head:0x1d1714}
+               :{fur:0x8a6a3a,furDark:0x5d4526,face:0x3a2c1e,belly:0xc9a876,
+                 mane:0xd8b36a,maneEm:0x000000,furEnraged:0xa87f42,head:0x5d4526};
+  var fur=M(P.fur,.95),furDark=M(P.furDark,.95),face=M(P.face,.85),
+      maneMat=M(P.mane,.9),horn=M(0xe6dcc2,.5),claw=M(0x241a10,.5),teeth=M(0xf5eedd,.4);
+  maneMat.emissive=new THREE.Color(P.maneEm);
+  var group=new THREE.Group();group.scale.setScalar(furious?1.12:1.08);
   var body=new THREE.Group();group.add(body);
   var refs={};
   add(body,SPH,fur,0,2.55,-.55,.35,0,0,1.42,1.3,1.95);                 /* torso, hunched */
   add(body,SPH,furDark,0,2.85,.65,.2,0,0,1.35,1.22,1.25);              /* chest/shoulders */
-  add(body,SPH,M(0xc9a876,.95),0,2.05,.45,.4,0,0,.95,.8,.95);           /* belly */
+  add(body,SPH,M(P.belly,.95),0,2.05,.45,.4,0,0,.95,.8,.95);           /* belly */
   /* mane ring */
   for(var i=0;i<14;i++){
     var a=i/14*Math.PI*2;
@@ -1678,7 +1743,7 @@ function buildRaigan(){
   var neck=new THREE.Group();neck.position.set(0,3.25,1.55);body.add(neck);refs.neck=neck;
   add(neck,SPH,furDark,0,.12,.35,0,0,0,.72,.62,.8);
   var head=new THREE.Group();head.position.set(0,.5,1.15);neck.add(head);refs.head=head;
-  var headMat=M(0x5d4526,.9);refs.headMat=headMat;
+  var headMat=M(P.head,.9);refs.headMat=headMat;
   add(head,SPH,headMat,0,.08,-.1,0,0,0,.6,.56,.62);
   add(head,new THREE.BoxGeometry(.78,.3,.55),face,0,.34,.28,.18,0,0);   /* heavy brow */
   add(head,new THREE.BoxGeometry(.62,.44,.72),face,0,-.16,.48,0,0,0);   /* muzzle */
@@ -1727,15 +1792,15 @@ function buildRaigan(){
     if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
   };
   refs.enrageVisual=function(){
-    maneMat.color.setHex(0xffc21f);maneMat.emissive=new THREE.Color(0x8a5200);
-    fur.color.setHex(0xa87f42);
+    maneMat.color.setHex(0xffd76a);maneMat.emissive=new THREE.Color(0xa86a00);
+    fur.color.setHex(P.furEnraged);
   };
   refs.resetVisual=function(){
     if(refs.hornR)refs.hornR.visible=true;
     if(refs.fistR){refs.fistR.material=face;refs.fistR.scale.set(.5,.42,.58)}
     refs.tailTip.visible=true;refs.tailStump.visible=false;
-    maneMat.color.setHex(0xd8b36a);maneMat.emissive=new THREE.Color(0x000000);
-    fur.color.setHex(0x8a6a3a);headMat.color.setHex(0x5d4526);
+    maneMat.color.setHex(P.mane);maneMat.emissive=new THREE.Color(P.maneEm);
+    fur.color.setHex(P.fur);headMat.color.setHex(P.head);
   };
   return {group:group,body:body,refs:refs};
 }
@@ -1984,11 +2049,24 @@ function buildTigaros(){
    Unlocked only after clearing all five monsters. Bigger than the rest,
    crimson wing membranes, a hellfire core in its chest that flares when
    it enters its second phase. */
-function buildVelBores(){
-  var hide=M(0x4e4554,.62,{metalness:.22}),hideDark=M(0x332c3a,.7,{metalness:.18}),
-      plate=M(0x8a7a84,.5,{metalness:.35}),belly=M(0xd0b490,.9),
-      horn=M(0xf0e4c8,.5),claw=M(0x453a42,.45),teeth=M(0xf5eedd,.4);
-  var group=new THREE.Group();group.scale.setScalar(1.3);
+function buildVelBores(origin){
+  /* ヴェル・オリジン: the same silhouette in white scales, pale plates,
+     a crimson core and blood-red wing membranes veined with light */
+  var P=origin?{hide:0xffffff,hideDark:0xd9d2ca,plate:0xffffff,belly:0xffffff,
+                horn:0xe2d2ae,claw:0x9a8a80,core:0xff2a3a,coreEm:0xcc0e22,
+                coreLight:0xff4a5a,mem:0xffffff,memEm:0x5c1c26,
+                memEnraged:0xfff2ee,memEmEnraged:0xa81e2e,memBroken:0xd8c4be,
+                headBroken:0xe0d4cc,eye:0xff3a4a,eyeEm:0xcc0e22,mouth:0xff5a6a}
+              :{hide:0x4e4554,hideDark:0x332c3a,plate:0x8a7a84,belly:0xd0b490,
+                horn:0xf0e4c8,claw:0x453a42,core:0xff5a26,coreEm:0xff3a0e,
+                coreLight:0xff7a36,mem:0xc24428,memEm:0x7c2410,
+                memEnraged:0xe85a30,memEmEnraged:0xa83a14,memBroken:0x9a4a38,
+                headBroken:0x6a4a4a,eye:0xffb03a,eyeEm:0xdd5500,mouth:0xff6a26};
+  var hide=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.22}),
+      hideDark=M(P.hideDark,.7,origin?{metalness:.08,emissive:0x4c4742}:{metalness:.18}),
+      plate=M(P.plate,.5,{metalness:.35}),belly=M(P.belly,.9),
+      horn=M(P.horn,.5),claw=M(P.claw,.45),teeth=M(0xf5eedd,.4);
+  var group=new THREE.Group();group.scale.setScalar(origin?1.38:1.3);
   var body=new THREE.Group();group.add(body);
   var refs={};
   add(body,SPH,hide,0,2.55,-.3,0,0,0,1.42,1.3,2.95);
@@ -1999,11 +2077,11 @@ function buildVelBores(){
     add(body,SPH,belly,0,1.86-Math.sin(t*Math.PI)*.18,1.85-i*.78,.35,0,0,1.0,.38,.42);
   }
   /* hellfire core in the chest */
-  var coreMat=new THREE.MeshStandardMaterial({color:0xff5a26,emissive:0xff3a0e,
+  var coreMat=new THREE.MeshStandardMaterial({color:P.core,emissive:P.coreEm,
     emissiveIntensity:1.15,roughness:.35,flatShading:true});
   var core=add(body,SPH,coreMat,0,2.35,2.28,.25,0,0,.42,.52,.3);
   core.castShadow=false;refs.coreMat=coreMat;
-  var coreLight=new THREE.PointLight(0xff7a36,26,16,1.4);
+  var coreLight=new THREE.PointLight(P.coreLight,26,16,1.4);
   coreLight.position.set(0,2.4,2.9);body.add(coreLight);refs.coreLight=coreLight;
   /* jagged back plates */
   for(var s2=0;s2<9;s2++){
@@ -2019,14 +2097,14 @@ function buildVelBores(){
   add(neck,SPH,belly,0,.02,.7,-.6,0,0,.5,.32,.9);
   for(var n=0;n<4;n++)add(neck,CONE,plate,0,1.0+n*.3,.1+n*.55,-.75,0,0,.17,.72,.1);
   var head=new THREE.Group();head.position.set(0,1.22,2.3);neck.add(head);refs.head=head;
-  var headMat=M(0x4e4554,.62,{metalness:.22});refs.headMat=headMat;
+  var headMat=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.22});refs.headMat=headMat;
   add(head,SPH,headMat,0,.12,-.18,0,0,0,.66,.56,.92);
   add(head,new THREE.BoxGeometry(.74,.46,1.85),headMat,0,-.05,.95,-.05,0,0);
   add(head,new THREE.BoxGeometry(.56,.26,.85),plate,0,.28,1.2,-.22,0,0);
   add(head,CONE,plate,0,.46,1.55,-.55,0,0,.1,.42,.1);
   add(head,SPH,claw,.18,.16,1.82,0,0,0,.085);
   add(head,SPH,claw,-.18,.16,1.82,0,0,0,.085);
-  eyePair(head,refs,0xffb03a,0xdd5500,.5,.24,.62,.12);
+  eyePair(head,refs,P.eye,P.eyeEm,.5,.24,.62,.12);
   [1,-1].forEach(function(sd){
     add(head,new THREE.BoxGeometry(.46,.2,.85),plate,sd*.44,.42,.5,.12,sd*.3,sd*-.42);
     var hornM=add(head,CONE,horn,sd*.42,.62,-.62,-1.3,0,sd*.32,.15,2.15,.15);
@@ -2043,10 +2121,10 @@ function buildVelBores(){
   add(head,CONE,teeth,.27,-.45,1.72,Math.PI,0,0,.075,.48,.075);
   add(head,CONE,teeth,-.27,-.45,1.72,Math.PI,0,0,.075,.48,.075);
   jawKit(head,refs,-.4,-.28,.62,1.9,hideDark,teeth);
-  mouthKit(head,refs,0xff6a26,0,-.2,1.15);
+  mouthKit(head,refs,P.mouth,0,-.2,1.15);
   /* vast crimson wings */
-  refs.wingR=makeWing(body,1,{x:1.2,y:3.6,z:.5,scale:1.38,mem:0xc24428,memEm:0x7c2410,bone:hide,boneDark:hideDark,claw:horn});
-  refs.wingL=makeWing(body,-1,{x:1.2,y:3.6,z:.5,scale:1.38,mem:0xc24428,memEm:0x7c2410,bone:hide,boneDark:hideDark,claw:horn});
+  refs.wingR=makeWing(body,1,{x:1.2,y:3.6,z:.5,scale:1.38,mem:P.mem,memEm:P.memEm,bone:hide,boneDark:hideDark,claw:horn});
+  refs.wingL=makeWing(body,-1,{x:1.2,y:3.6,z:.5,scale:1.38,mem:P.mem,memEm:P.memEm,bone:hide,boneDark:hideDark,claw:horn});
   function leg(side,z,front){
     var l=new THREE.Group();l.position.set(side*1.0,2.15,z);body.add(l);
     add(l,SPH,hide,side*.16,-.42,.05,0,0,side*.14,.62,.92,.72);
@@ -2071,20 +2149,285 @@ function buildVelBores(){
     });
   refs.enrageVisual=function(){
     coreMat.emissiveIntensity=2.6;coreLight.intensity=42;
-    refs.wingR.memMat.color.setHex(0xe85a30);refs.wingL.memMat.color.setHex(0xe85a30);
-    refs.wingR.memMat.emissive.setHex(0xa83a14);refs.wingL.memMat.emissive.setHex(0xa83a14);
+    refs.wingR.memMat.color.setHex(P.memEnraged);refs.wingL.memMat.color.setHex(P.memEnraged);
+    refs.wingR.memMat.emissive.setHex(P.memEmEnraged);refs.wingL.memMat.emissive.setHex(P.memEmEnraged);
   };
   refs.onBreak=function(part){
-    if(part==="head"){refs.hornR.visible=false;refs.headMat.color.setHex(0x6a4a4a)}
-    if(part==="wing"){refs.wingR.memMat.color.setHex(0x9a4a38);refs.wingL.memMat.color.setHex(0x9a4a38)}
+    if(part==="head"){refs.hornR.visible=false;refs.headMat.color.setHex(P.headBroken)}
+    if(part==="wing"){refs.wingR.memMat.color.setHex(P.memBroken);refs.wingL.memMat.color.setHex(P.memBroken)}
     if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
   };
   refs.resetVisual=function(){
-    refs.hornR.visible=true;refs.headMat.color.setHex(0x4e4554);
-    refs.wingR.memMat.color.setHex(0xc24428);refs.wingL.memMat.color.setHex(0xc24428);
-    refs.wingR.memMat.emissive.setHex(0x7c2410);refs.wingL.memMat.emissive.setHex(0x7c2410);
+    refs.hornR.visible=true;refs.headMat.color.setHex(P.hide);
+    refs.wingR.memMat.color.setHex(P.mem);refs.wingL.memMat.color.setHex(P.mem);
+    refs.wingR.memMat.emissive.setHex(P.memEm);refs.wingL.memMat.emissive.setHex(P.memEm);
     coreMat.emissiveIntensity=1.15;coreLight.intensity=26;
     refs.tailTip.visible=true;refs.tailStump.visible=false;
+  };
+  return {group:group,body:body,refs:refs};
+}
+
+/* ---------- ナルガリア (Nargacuga motif): black panther wyvern ----------
+   Low-slung quadruped, blade-edged wing arms, a tail clubbed with
+   spikes it can fling, and eyes that burn red when enraged. */
+function buildNargaria(){
+  var fur=M(0x2b2f38,.92),furDark=M(0x1a1d24,.94),belly=M(0x8a8f9a,.9),
+      blade=M(0xd8dee8,.32,{metalness:.72}),claw=M(0x12141a,.45),teeth=M(0xf5eedd,.4);
+  var group=new THREE.Group();group.scale.setScalar(1.05);
+  var body=new THREE.Group();group.add(body);
+  var refs={};
+  add(body,SPH,fur,0,2.25,-.5,0,0,0,1.22,1.08,2.5);
+  add(body,SPH,fur,0,2.5,.95,0,0,0,1.24,1.14,1.3);                     /* shoulders */
+  add(body,SPH,furDark,0,2.05,-1.85,0,0,0,1.02,.96,1.25);
+  for(var i=0;i<5;i++)add(body,SPH,belly,0,1.5,1.3-i*.66,.35,0,0,.86,.32,.38);
+  /* back blade-scales */
+  for(var s2=0;s2<7;s2++){
+    add(body,CONE,blade,0,3.35-Math.abs(s2-2)*.17,1.25-s2*.66,-.62,0,0,.3,.78,.07);
+    add(body,CONE,furDark,.5,3.05-Math.abs(s2-2)*.17,1.05-s2*.66,-.55,0,-.6,.12,.5,.12);
+    add(body,CONE,furDark,-.5,3.05-Math.abs(s2-2)*.17,1.05-s2*.66,-.55,0,.6,.12,.5,.12);
+  }
+  var neck=new THREE.Group();neck.position.set(0,2.7,1.85);body.add(neck);refs.neck=neck;
+  add(neck,SPH,fur,0,.1,.45,-.4,0,0,.74,.66,.95);
+  var head=new THREE.Group();head.position.set(0,.36,1.6);neck.add(head);refs.head=head;
+  var headMat=M(0x2b2f38,.92);refs.headMat=headMat;
+  add(head,SPH,headMat,0,.08,-.15,0,0,0,.64,.54,.8);
+  add(head,new THREE.BoxGeometry(.78,.44,1.2),headMat,0,-.1,.68,-.05,0,0);
+  add(head,SPH,claw,0,.08,1.28,0,0,0,.16,.11,.1);                       /* nose */
+  eyePair(head,refs,0xffd76a,0xcc8800,.46,.26,.42,.1);
+  [1,-1].forEach(function(sd){
+    add(head,new THREE.BoxGeometry(.4,.16,.68),furDark,sd*.42,.42,.36,.14,sd*.3,sd*-.5);
+    var ear=add(head,CONE,furDark,sd*.48,.72,-.42,-.55,0,sd*-.42,.16,.85,.09); /* tall ears */
+    if(sd>0)refs.hornR=ear;
+    add(head,CONE,belly,sd*.48,.66,-.34,-.55,0,sd*-.42,.08,.5,.05);
+    var fang=add(head,CONE,teeth,sd*.3,-.44,1.12,Math.PI,0,0,.07,.52,.07);
+    for(var t3=0;t3<5;t3++)add(head,CONE,teeth,sd*.35,-.38,.3+t3*.19,Math.PI,0,0,.045,.24,.045);
+    /* whisker spikes */
+    add(head,CONE,blade,sd*.66,-.08,.55,0,0,sd*-1.85,.05,.62,.05);
+    add(head,CONE,blade,sd*.62,-.28,.42,0,0,sd*-2.05,.04,.5,.04);
+  });
+  jawKit(head,refs,-.4,-.22,.68,1.45,furDark,teeth);
+  mouthKit(head,refs,0xd8dee8,0,-.2,.9);
+  /* forelegs carrying blade wings */
+  function foreleg(side){
+    var l=new THREE.Group();l.position.set(side*1.12,2.45,1.0);body.add(l);
+    add(l,SPH,fur,side*.13,-.48,0,0,0,side*.14,.58,.92,.64);
+    bone(l,side*.2,-.9,.05,side*.28,-1.9,.14,.28,furDark);
+    add(l,new THREE.BoxGeometry(.58,.32,.95),furDark,side*.28,-2.26,.26);
+    [-.22,0,.22].forEach(function(off){
+      var c=add(l,CONE,claw,side*.28+off,-2.34,.86,1.9,off*1.3,0,.11,.64,.11);
+      if(side>0&&off===0)refs.clawR=c;
+    });
+    /* the wing blade: a steel-edged membrane sweeping back from the forearm */
+    var memMat=new THREE.MeshStandardMaterial({color:0x3d434f,emissive:0x14181f,emissiveIntensity:.5,
+      roughness:.8,flatShading:true,side:THREE.DoubleSide,transparent:true,opacity:.97});
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute([
+      side*.28,-.55,-.25, side*2.5,-.85,-2.5, side*1.7,-1.55,-2.15,
+      side*.34,-2.0,-1.3],3));
+    geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+    var mem=new THREE.Mesh(geo,memMat);mem.castShadow=true;l.add(mem);
+    bone(l,side*.28,-.55,-.25,side*2.5,-.85,-2.5,.09,blade);
+    bone(l,side*2.5,-.85,-2.5,side*1.7,-1.55,-2.15,.06,blade);
+    if(side>0)refs.finMatR=memMat;else refs.finMatL=memMat;
+    return l;
+  }
+  refs.legR=foreleg(1);refs.legL=foreleg(-1);
+  [1,-1].forEach(function(sd){
+    add(body,SPH,fur,sd*.88,1.5,-1.8,0,0,sd*.18,.54,.8,.7);
+    bone(body,sd*.96,0.98,-1.85,sd*1.0,.36,-1.52,.22,furDark);
+    add(body,new THREE.BoxGeometry(.5,.27,.88),furDark,sd*1.0,.16,-1.32);
+    [-.18,0,.18].forEach(function(off){
+      add(body,CONE,claw,sd*1.0+off,.13,-.8,1.9,off,0,.09,.44,.09);
+    });
+  });
+  refs.wingR=dummyWing(body,1.15,3.3,.6,fur);
+  refs.wingL=dummyWing(body,-1.15,3.3,.6,fur);
+  tailKit(body,refs,2.3,-2.5,[[0,0,-.55,.6],[0,.08,-1.6,.46],[0,.24,-2.6,.34],[0,.44,-3.45,.25]],
+    [fur,furDark],blade,function(tip){
+      add(tip,SPH,furDark,0,.04,-.45,0,0,0,.46,.4,.8);                 /* spike club */
+      for(var k=0;k<9;k++){
+        var ka=k/9*Math.PI*2;
+        add(tip,CONE,blade,Math.cos(ka)*.42,Math.sin(ka)*.37,-.6,-1.3,0,ka+Math.PI/2,.08,.72,.08);
+      }
+      add(tip,CONE,blade,0,.05,-1.15,-Math.PI/2,0,0,.11,.85,.11);
+    });
+  refs.onBreak=function(part){
+    if(part==="head"&&refs.hornR)refs.hornR.visible=false;
+    if(part==="wing"){
+      if(refs.clawR)refs.clawR.visible=false;
+      if(refs.finMatR)refs.finMatR.color.setHex(0x272c35);
+      if(refs.finMatL)refs.finMatL.color.setHex(0x272c35);
+    }
+    if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
+  };
+  refs.enrageVisual=function(){fur.color.setHex(0x1e2129)};
+  refs.resetVisual=function(){
+    if(refs.hornR)refs.hornR.visible=true;
+    if(refs.clawR)refs.clawR.visible=true;
+    if(refs.finMatR)refs.finMatR.color.setHex(0x3d434f);
+    if(refs.finMatL)refs.finMatL.color.setHex(0x3d434f);
+    refs.tailTip.visible=true;refs.tailStump.visible=false;
+    fur.color.setHex(0x2b2f38);headMat.color.setHex(0x2b2f38);
+  };
+  return {group:group,body:body,refs:refs};
+}
+
+/* ---------- テオリア (Teostra motif): flame emperor elder dragon ----------
+   Leonine mane, great horns, wings; it sheds blast powder that hangs
+   in the air around it and breathes sweeping fire. */
+function buildTeoria(){
+  var hide=M(0xb0512e,.8),hideDark=M(0x7d3620,.85),maneMat=M(0xe0cfa8,.92),
+      belly=M(0xe3cfa4,.92),horn=M(0xe8dcc0,.5),claw=M(0x2b2118,.5),teeth=M(0xf5eedd,.4);
+  var group=new THREE.Group();group.scale.setScalar(1.18);
+  var body=new THREE.Group();group.add(body);
+  var refs={};
+  add(body,SPH,hide,0,2.55,-.3,0,0,0,1.3,1.18,2.7);
+  add(body,SPH,hide,0,2.8,1.0,0,0,0,1.18,1.08,1.45);
+  add(body,SPH,hideDark,0,2.3,-1.9,0,0,0,1.12,1.04,1.35);
+  for(var i=0;i<6;i++){
+    var t=i/5;
+    add(body,SPH,belly,0,1.82-Math.sin(t*Math.PI)*.16,1.7-i*.72,.35,0,0,.92,.34,.4);
+  }
+  for(var s2=0;s2<7;s2++)add(body,CONE,hideDark,0,3.68-Math.abs(s2-2)*.14,1.4-s2*.62,-.55,0,0,.18,.72,.18);
+  /* lion mane ring around the shoulders */
+  for(var m2=0;m2<16;m2++){
+    var ma=m2/16*Math.PI*2;
+    add(body,CONE,maneMat,Math.cos(ma)*1.28,3.15+Math.sin(ma)*1.1,1.15,
+      Math.sin(ma)*.95,0,-Math.cos(ma)*.95,.19,.92,.19);
+  }
+  var neck=new THREE.Group();neck.position.set(0,3.0,2.0);body.add(neck);refs.neck=neck;
+  add(neck,SPH,hide,0,.26,.5,-.5,0,0,.66,.62,1.05);
+  add(neck,SPH,maneMat,0,.5,.25,0,0,0,.78,.74,.6);
+  var head=new THREE.Group();head.position.set(0,1.02,1.95);neck.add(head);refs.head=head;
+  var headMat=M(0xb0512e,.8);refs.headMat=headMat;
+  add(head,SPH,headMat,0,.1,-.15,0,0,0,.6,.54,.8);
+  add(head,new THREE.BoxGeometry(.7,.44,1.35),headMat,0,-.06,.78,-.05,0,0);
+  add(head,SPH,claw,0,.12,1.45,0,0,0,.15,.11,.1);
+  eyePair(head,refs,0xffc21f,0xcc7a00,.46,.24,.5,.105);
+  [1,-1].forEach(function(sd){
+    add(head,new THREE.BoxGeometry(.4,.18,.72),hideDark,sd*.4,.4,.42,.12,sd*.3,sd*-.42);
+    var h=add(head,CONE,horn,sd*.4,.6,-.45,-1.05,0,sd*-.62,.16,1.9,.16); /* great horns */
+    if(sd>0)refs.hornR=h;
+    add(head,CONE,horn,sd*.95,1.05,-.95,-1.6,0,sd*-.2,.1,.85,.1);
+    add(head,SPH,maneMat,sd*.58,-.28,-.3,0,0,0,.3,.42,.3);              /* cheek mane */
+    add(head,CONE,teeth,sd*.27,-.42,1.32,Math.PI,0,0,.065,.44,.065);
+    for(var t3=0;t3<5;t3++)add(head,CONE,teeth,sd*.31,-.36,.4+t3*.2,Math.PI,0,0,.048,.25,.048);
+  });
+  add(head,CONE,maneMat,0,-.62,.35,Math.PI,0,0,.2,.75,.2);              /* beard */
+  jawKit(head,refs,-.38,-.24,.58,1.65,hideDark,teeth);
+  mouthKit(head,refs,0xffa028,0,-.18,1.0);
+  refs.wingR=makeWing(body,1,{x:1.1,y:3.5,z:.45,scale:1.22,mem:0xe8a86a,memEm:0x6e3410,bone:hide,boneDark:hideDark,claw:claw});
+  refs.wingL=makeWing(body,-1,{x:1.1,y:3.5,z:.45,scale:1.22,mem:0xe8a86a,memEm:0x6e3410,bone:hide,boneDark:hideDark,claw:claw});
+  function leg(side,z){
+    var l=new THREE.Group();l.position.set(side*.92,2.1,z);body.add(l);
+    add(l,SPH,hide,side*.13,-.4,.03,0,0,side*.13,.52,.82,.6);
+    bone(l,side*.2,-.82,.05,side*.26,-1.68,-.12,.24,hideDark);
+    add(l,new THREE.BoxGeometry(.58,.3,1.0),hideDark,side*.26,-1.9,.12);
+    [-.21,0,.21].forEach(function(off){
+      add(l,CONE,claw,side*.26+off,-1.95,.74,1.95,off*1.35,0,.1,.55,.1);
+    });
+    return l;
+  }
+  refs.legR=leg(1,1.0);refs.legL=leg(-1,1.0);
+  leg(1,-1.75);leg(-1,-1.75);
+  tailKit(body,refs,2.5,-2.6,[[0,0,-.55,.68],[0,.08,-1.65,.52],[0,.24,-2.7,.38]],
+    [hide,hideDark],hideDark,function(tip){
+      add(tip,CONE,maneMat,0,.16,-.5,-1.15,0,0,.3,1.05,.3);            /* tail tuft */
+      add(tip,CONE,maneMat,.2,.02,-.45,-1.3,0,.5,.17,.75,.17);
+      add(tip,CONE,maneMat,-.2,.02,-.45,-1.3,0,-.5,.17,.75,.17);
+    });
+  refs.onBreak=function(part){
+    if(part==="head"&&refs.hornR)refs.hornR.visible=false;
+    if(part==="wing"){refs.wingR.memMat.color.setHex(0xa8764c);refs.wingL.memMat.color.setHex(0xa8764c)}
+    if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
+  };
+  refs.enrageVisual=function(){
+    maneMat.color.setHex(0xffd76a);maneMat.emissive=new THREE.Color(0x7a4a00);
+  };
+  refs.resetVisual=function(){
+    if(refs.hornR)refs.hornR.visible=true;
+    refs.wingR.memMat.color.setHex(0xe8a86a);refs.wingL.memMat.color.setHex(0xe8a86a);
+    refs.tailTip.visible=true;refs.tailStump.visible=false;
+    maneMat.color.setHex(0xe0cfa8);maneMat.emissive=new THREE.Color(0x000000);
+    headMat.color.setHex(0xb0512e);
+  };
+  return {group:group,body:body,refs:refs};
+}
+
+/* ---------- ジョーガル (Deviljho motif): devouring brute wyvern ----------
+   A walking jaw: huge head, rows of fangs, tiny arms, dragon-element
+   breath. It never stops coming forward. */
+function buildJoegal(){
+  var hide=M(0x4a5a3a,.88),hideDark=M(0x2e3a26,.9),scar=M(0x8a4a3a,.85),
+      belly=M(0xc9b88a,.92),claw=M(0x1e1a12,.5),teeth=M(0xf5eedd,.4);
+  var group=new THREE.Group();group.scale.setScalar(1.28);
+  var body=new THREE.Group();group.add(body);
+  var refs={};
+  add(body,SPH,hide,0,2.7,-.55,.18,0,0,1.5,1.42,2.5);                  /* barrel torso */
+  add(body,SPH,hide,0,3.05,.75,.12,0,0,1.38,1.3,1.4);
+  add(body,SPH,hideDark,0,2.4,-1.95,0,0,0,1.24,1.16,1.35);
+  for(var i=0;i<5;i++)add(body,SPH,belly,0,1.78,1.35-i*.7,.35,0,0,1.05,.4,.42);
+  /* scarred back ridges */
+  for(var s2=0;s2<7;s2++){
+    add(body,CONE,s2%2?scar:hideDark,0,4.05-Math.abs(s2-2)*.18,1.3-s2*.6,-.5,0,0,.2,.7,.2);
+    add(body,CONE,hideDark,.58,3.7-Math.abs(s2-2)*.18,1.1-s2*.6,-.5,0,-.55,.13,.46,.13);
+    add(body,CONE,hideDark,-.58,3.7-Math.abs(s2-2)*.18,1.1-s2*.6,-.5,0,.55,.13,.46,.13);
+  }
+  /* tiny arms */
+  [1,-1].forEach(function(sd){
+    bone(body,sd*1.22,2.5,1.15,sd*1.42,1.95,1.42,.14,hideDark);
+    add(body,CONE,claw,sd*1.44,1.82,1.58,1.6,0,0,.08,.36,.08);
+  });
+  var neck=new THREE.Group();neck.position.set(0,3.25,1.95);body.add(neck);refs.neck=neck;
+  add(neck,SPH,hide,0,.18,.5,-.35,0,0,.95,.86,1.15);
+  add(neck,SPH,scar,0,.55,.15,0,0,0,.8,.6,.7);
+  var head=new THREE.Group();head.position.set(0,.62,1.8);neck.add(head);refs.head=head;
+  var headMat=M(0x4a5a3a,.88);refs.headMat=headMat;
+  add(head,SPH,headMat,0,.14,-.2,0,0,0,.82,.68,.95);
+  add(head,new THREE.BoxGeometry(1.02,.56,1.7),headMat,0,-.08,.85,-.04,0,0); /* the jaw block */
+  add(head,new THREE.BoxGeometry(.8,.24,.95),hideDark,0,.34,1.05,-.18,0,0);
+  add(head,SPH,claw,.22,.16,1.68,0,0,0,.1);
+  add(head,SPH,claw,-.22,.16,1.68,0,0,0,.1);
+  eyePair(head,refs,0xff5a3a,0xaa1a08,.58,.32,.5,.1);
+  [1,-1].forEach(function(sd){
+    add(head,new THREE.BoxGeometry(.48,.2,.8),scar,sd*.52,.52,.42,.12,sd*.3,sd*-.42);
+    var fang=add(head,CONE,teeth,sd*.42,-.52,1.55,Math.PI,0,0,.09,.72,.09);
+    if(sd>0)refs.hornR=fang;
+    for(var t3=0;t3<6;t3++)add(head,CONE,teeth,sd*.46,-.46,.35+t3*.22,Math.PI,0,0,.058,.36,.058);
+    add(head,CONE,hideDark,sd*.78,-.2,-.4,0,0,sd*-1.9,.12,.62,.12);
+  });
+  jawKit(head,refs,-.5,-.28,.86,1.95,hideDark,teeth);
+  mouthKit(head,refs,0xd83a4a,0,-.24,1.15);
+  refs.wingR=dummyWing(body,1.3,3.8,.5,hide);
+  refs.wingL=dummyWing(body,-1.3,3.8,.5,hide);
+  function leg(side){
+    var l=new THREE.Group();l.position.set(side*1.02,2.05,-.75);body.add(l);
+    add(l,SPH,hide,side*.16,-.38,.05,0,0,side*.15,.68,.95,.8);
+    bone(l,side*.26,-.85,.1,side*.32,-1.55,-.14,.29,hideDark);
+    add(l,new THREE.BoxGeometry(.7,.33,1.12),hideDark,side*.32,-1.78,.13);
+    [-.25,0,.25].forEach(function(off){
+      add(l,CONE,claw,side*.32+off,-1.84,.82,1.95,off*1.4,0,.115,.6,.115);
+    });
+    return l;
+  }
+  refs.legR=leg(1);refs.legL=leg(-1);
+  tailKit(body,refs,2.55,-2.55,[[0,0,-.55,.8],[0,.06,-1.65,.62],[0,.2,-2.7,.46],[0,.38,-3.6,.3]],
+    [hide,hideDark],hideDark,function(tip){
+      add(tip,CONE,hideDark,0,.04,-.6,-Math.PI/2,0,0,.24,.95,.24);
+    });
+  refs.onBreak=function(part){
+    if(part==="head"&&refs.hornR)refs.hornR.visible=false;
+    if(part==="wing")headMat.color.setHex(0x3d4c30);
+    if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
+  };
+  refs.enrageVisual=function(){
+    hide.color.setHex(0x5d2e2a);scar.emissive=new THREE.Color(0x5a0e08);
+  };
+  refs.resetVisual=function(){
+    if(refs.hornR)refs.hornR.visible=true;
+    refs.tailTip.visible=true;refs.tailStump.visible=false;
+    hide.color.setHex(0x4a5a3a);scar.emissive=new THREE.Color(0x000000);
+    headMat.color.setHex(0x4a5a3a);
   };
   return {group:group,body:body,refs:refs};
 }
@@ -2144,7 +2487,68 @@ var MONSTERS=[
   headF:6.4,headY:5.6,anchor:{headF:5.8,headY:5.2,tailF:-7.6,tailY:3.6,wingX:4.6,wingY:4.4},
   fog:0x46363a,ground:0xffffff,dirt:0xffffff,
   loot:["黒焔の鱗片 ×4","終焉の翼膜 ×2"],partLoot:{head:"終焉の黒角 ×1",wing:"劫火の翼骨 ×1",tail:"黒焔の尾節 ×1"},rare:"終焉の心核 ×1",
-  build:buildVelBores}
+  build:buildVelBores},
+ /* ================= 上位クエスト =================
+    解放条件: 黒焔龍ヴェル・ボレス討伐。最後の白い龍は上位5種を
+    全て討伐した者だけが挑める。 */
+ {id:"vol2",rank:"high",field:"forest",par:165,epi:"蒼天の王者",name:"蒼翼火竜ヴォルレウス亜種",kind:"飛竜種・炎（亜種）",color:"#3d7ab0",diff:5,scale:1.15,rareChance:.65,
+  target:"◆ 蒼い翼で空を制する、ヴォルレウスの亜種",place:"古代林・頂の広場（上位）",reward:"30,000 z",
+  desc:"上位の空に君臨する蒼翼の亜種。通常種より一回り速く、火球も急降下も間合いを詰めるのが早い。翼を壊して機動力を落とし、フラッシュボムで叩き落として一気に畳みかけるのじゃ。",
+  hp:5850,dmg:1.34,spd:1.22,poise:600,parts:{head:720,wing:640,tail:680},
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"fire",projSpeed:26,
+  headF:4.9,headY:4.1,anchor:{headF:4.5,headY:3.9,tailF:-5.9,tailY:3.1,wingX:3.8,wingY:3.5},
+  fog:0x8aa4c4,ground:0xffffff,dirt:0xffffff,
+  loot:["蒼翼の鱗片 ×4","蒼焔の甲板 ×2"],partLoot:{head:"蒼冠の頭骨 ×1",wing:"蒼翼の翼片 ×2",tail:"蒼毒棘の尾節 ×1"},rare:"蒼焔髄の結晶 ×1",
+  build:function(){return buildVolreus(true)}},
+ {id:"narga",rank:"high",field:"forest",par:170,epi:"夜の迅影",name:"迅影竜ナルガリア",kind:"飛竜種・迅",color:"#8a93a8",diff:5,scale:1.05,rareChance:.65,
+  target:"◆ 影から跳びかかる、刃翼の迅竜",place:"古代林・頂の広場（上位）",reward:"33,600 z",
+  desc:"黒豹のごとき迅竜。跳躍叩きつけと曲がる突進、尻尾から放つ棘弾で獲物を追い詰める。怒ると眼が赤く燃え、さらに速くなる。前脚の刃翼を壊せば転倒を狙いやすくなるぞい。",
+  hp:5450,dmg:1.4,spd:1.38,poise:560,parts:{head:660,wing:700,tail:640},
+  partLabels:{head:"頭部",wing:"刃翼",tail:"尻尾"},fly:false,proj:"spike",projSpeed:34,leap:true,steerCharge:true,
+  headF:4.7,headY:3.4,anchor:{headF:4.3,headY:3.2,tailF:-5.8,tailY:2.7,wingX:2.3,wingY:1.7},
+  fog:0x5a6274,ground:0xd8dce4,dirt:0xc4c9d4,
+  loot:["迅影の黒毛束 ×4","刃翼片 ×2"],partLoot:{head:"迅影の耳飾り ×1",wing:"鋼刃の翼骨 ×1",tail:"棘尾の節 ×1"},rare:"迅核の黒玉 ×1",
+  build:buildNargaria},
+ {id:"gou",rank:"high",field:"desert",par:175,epi:"激昂の獣王",name:"激昂金獅子ゴウライガン",kind:"牙獣種・雷（激昂）",color:"#ffc21f",diff:5,scale:1.12,rareChance:.7,alwaysEnraged:true,rageLabel:"― 激 昂 状 態 ―",
+  target:"◆ 常に怒り続ける、黒毛の獣王",place:"砂漠・岩山の広場（上位）",reward:"36,000 z",
+  desc:"怒りが収まることは、決してない。開幕から激昂状態で、雷撃ブレスは三連、咆哮は衝撃波を伴い、跳躍叩きつけが止まらん。腕を壊して拳の威力を落とすのが生き残る道じゃ。",
+  hp:5750,dmg:1.46,spd:1.3,poise:640,parts:{head:680,wing:720,tail:540},
+  partLabels:{head:"頭部",wing:"腕",tail:"尻尾"},fly:false,proj:"thunder",projSpeed:34,leap:true,
+  headF:4.1,headY:4.1,anchor:{headF:3.7,headY:3.9,tailF:-4.4,tailY:2.9,wingX:2.2,wingY:1.7},
+  fog:0xc49a5c,ground:0xf2e2c4,dirt:0xe8d8b8,
+  loot:["激昂の黒毛束 ×4","激雷牙片 ×3"],partLoot:{head:"逆立つ激昂角 ×1",wing:"激雷の拳爪 ×1",tail:"激昂の尾束 ×1"},rare:"激昂の心石 ×1",
+  build:function(){return buildRaigan(true)}},
+ {id:"teo",rank:"high",field:"desert",par:190,epi:"炎王",name:"炎王龍テオリア",kind:"古龍種・爆炎",color:"#e07a2e",diff:5,scale:1.18,rareChance:.7,
+  target:"◆ 爆炎の粉塵を纏う、獅子の古龍",place:"砂漠・岩山の広場（上位）",reward:"39,600 z",
+  desc:"爆炎の粉塵を纏い、近づく者を押し戻す炎の皇帝。薙ぎ払う火炎ブレスと飛行からの急降下、怒れば火球は三連になる。角を折り、フラッシュボムで墜として、ダウン中に斬り込むのじゃ。",
+  hp:6400,dmg:1.42,spd:1.16,poise:680,parts:{head:740,wing:680,tail:660},
+  partLabels:{head:"角",wing:"翼",tail:"尻尾"},fly:true,proj:"blast",projSpeed:24,aura:true,auraColor:0xffa860,breath:true,
+  breathColors:[0xff7a26,0xffc23a],
+  headF:5.4,headY:4.6,anchor:{headF:4.9,headY:4.3,tailF:-6.4,tailY:3.2,wingX:4.2,wingY:3.9},
+  fog:0xd89a68,ground:0xf0dcae,dirt:0xe8cf9e,
+  loot:["炎王の殻片 ×4","爆炎の粉塵 ×3"],partLoot:{head:"炎王の捻角 ×1",wing:"炎翼の骨 ×1",tail:"炎尾の房 ×1"},rare:"炎核の紅玉 ×1",
+  build:buildTeoria},
+ {id:"joe",rank:"high",field:"forest",par:195,epi:"恐暴の貪食者",name:"恐暴竜ジョーガル",kind:"獣竜種・龍",color:"#7a9a4a",diff:5,scale:1.28,rareChance:.72,
+  target:"◆ 全てを喰らう、歩く顎",place:"古代林・頂の広場（上位）",reward:"42,000 z",
+  desc:"獲物を見れば、決して止まらん。巨顎の噛みつきと曲がる突進、龍属性のブレスが襲う。怒ると全身が赤黒く染まり、さらに重く、さらに速くなる。頭部を壊して顎の威力を削ぐのじゃ。",
+  hp:6850,dmg:1.5,spd:1.14,poise:760,parts:{head:820,wing:620,tail:720},
+  partLabels:{head:"頭部",wing:"背",tail:"尻尾"},fly:false,proj:null,steerCharge:true,breath:true,
+  breathColors:[0xd83a4a,0x8a2a6e],
+  headF:6.0,headY:4.8,anchor:{headF:5.5,headY:4.5,tailF:-6.8,tailY:3.3,wingX:2.6,wingY:3.8},
+  fog:0x6a7a52,ground:0xe2e8d4,dirt:0xd0d8bc,
+  loot:["恐暴の鱗片 ×4","貪食の牙片 ×3"],partLoot:{head:"恐暴の巨顎骨 ×1",wing:"傷だらけの背板 ×1",tail:"恐尾の節 ×1"},rare:"貪核の緑玉 ×1",
+  build:buildJoegal},
+ {id:"origin",rank:"high",field:"castle",par:255,epi:"始原を告げる者",name:"白焔龍ヴェル・オリジン",kind:"古龍種・始原",color:"#fff3e2",diff:5,finalBoss:true,scale:1.38,rareChance:.85,
+  phase2Label:"― 始原解放 ―",phase2Banner:"始原解放",phase2Sub:"白焔龍の胸核が紅く燃え上がる",
+  target:"◆ 白き始原、紅い雷を纏う龍",place:"終焉の城跡・中庭（上位）",reward:"60,000 z",
+  desc:"上位の全ての狩りを終えた者の前にだけ現れる、白き始原の龍。紅い雷の弾と薙ぎ払いブレス、咆哮の衝撃波に曲がる突進――ヴェル・ボレスを超える全てを併せ持つ。体力が減ると胸核が紅く燃え上がり、さらに速く、さらに重くなる。装備を限界まで鍛えて挑め。",
+  hp:10600,dmg:1.58,spd:1.18,poise:900,parts:{head:880,wing:820,tail:840},
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"origin",projSpeed:27,roarShock:true,steerCharge:true,
+  breathColors:[0xff5a6a,0xffffff],
+  headF:6.8,headY:5.9,anchor:{headF:6.2,headY:5.5,tailF:-8.0,tailY:3.9,wingX:4.9,wingY:4.7},
+  fog:0xa89aa8,ground:0xffffff,dirt:0xffffff,
+  loot:["白焔の鱗片 ×5","始原の翼膜 ×3"],partLoot:{head:"始原の白角 ×1",wing:"紅雷の翼骨 ×1",tail:"白焔の尾節 ×1"},rare:"始原の心核 ×1",
+  build:function(){return buildVelBores(true)}}
 ];
 var cfg=MONSTERS[0];
 MONSTERS.forEach(function(m){
@@ -2161,10 +2565,19 @@ var cfgIdx=0;
 var Q=null;
 function computeQ(){
   var rewardNum=parseInt(String(cfg.reward).replace(/[^0-9]/g,""),10)||0;
+  /* 上位補正: high-rank monsters hit 1.3x harder, take damage through
+     1.3x defence (damageDragon divides by Q.def) and carry 1.5x HP,
+     part HP included so breaks land at the same point in the hunt.
+     Par stretches a little less than the raw toughness, because the
+     Lv6-10 gear this unlocks claws most of the defence back. */
+  var high=cfg.rank==="high";
   Q={
-    hp:cfg.hp,dmg:cfg.dmg,spd:cfg.spd,poise:cfg.poise,
-    parts:{head:cfg.parts.head,wing:cfg.parts.wing,tail:cfg.parts.tail},
-    par:cfg.par,rewardNum:rewardNum,
+    hp:Math.round(cfg.hp*(high?1.5:1)),dmg:cfg.dmg*(high?1.3:1),
+    def:high?1.3:1,spd:cfg.spd,poise:cfg.poise,
+    parts:{head:Math.round(cfg.parts.head*(high?1.5:1)),
+           wing:Math.round(cfg.parts.wing*(high?1.5:1)),
+           tail:Math.round(cfg.parts.tail*(high?1.5:1))},
+    par:high?Math.round(cfg.par*1.14/5)*5:cfg.par,rewardNum:rewardNum,
     rewardStr:rewardNum.toLocaleString()+" z",
     diff:cfg.diff,rare:cfg.rareChance==null?.55:cfg.rareChance,
     scale:cfg.scale||1,proj:1
@@ -2522,8 +2935,8 @@ function updateHUD(){
   var st=$("bossStatus");
   if(D.dead){st.textContent="";st.className=""}
   else if(D.state==="fly"||D.state==="dive"){st.textContent="― 飛行中 ―";st.className=""}
-  else if(D.phase2){st.textContent="― 劫火解放 ―";st.className="rage"}
-  else if(D.enraged){st.textContent="― 怒り状態 ―";st.className="rage"}
+  else if(D.phase2){st.textContent=cfg.phase2Label||"― 劫火解放 ―";st.className="rage"}
+  else if(D.enraged){st.textContent=cfg.rageLabel||"― 怒り状態 ―";st.className="rage"}
   else if(D.weak){st.textContent="― 弱っている ―";st.className="weak"}
   else{st.textContent="";st.className=""}
 }
@@ -2595,12 +3008,38 @@ var weapon="sword";
 var SAVE_KEY="doragonhanto_save_v1";
 var SAVE_COOKIE="doragonhanto_save";
 var SAVE_PREFIX="DH1.";
-var MAX_LV=5;
-var UP_COST={2:{mats:5,z:3000},3:{mats:8,z:6000},4:{mats:12,z:10000},5:{mats:18,z:16000}};
+var MAX_LV=10;
+/* Upgrade costs, keyed by the level reached:
+   Lv2-5  generic 下位 materials (any low-rank monster's loot)
+   Lv6    上限突破 (limit break): a pile of ヴェル・ボレス materials
+   Lv7-10 generic 上位 materials, plus 上位 rare drops at Lv9-10.
+   Generic pools never eat the reserved stock: ヴェル・ボレス materials
+   are kept for the limit break and 上位 rares for Lv9-10. */
+var UP_COST={
+  2:{low:5,z:3000},3:{low:8,z:6000},4:{low:12,z:10000},5:{low:18,z:16000},
+  6:{limit:true,z:20000,items:{"黒焔の鱗片":10,"終焉の翼膜":5,"終焉の心核":2}},
+  7:{high:10,z:26000},8:{high:14,z:34000},
+  9:{high:18,rare:1,z:44000},10:{high:24,rare:2,z:58000}
+};
+/* Which pool each material belongs to, derived from the roster's loot
+   tables so a new monster's drops classify themselves. Unknown names
+   (legacy stock) count as 下位 so they stay spendable. */
+var MAT_RANK={},MAT_RARE={};
+MONSTERS.forEach(function(m){
+  var rank=m.id==="vel"?"vel":(m.rank==="high"?"high":"low");
+  m.loot.concat([m.partLoot.head,m.partLoot.wing,m.partLoot.tail,m.rare])
+    .forEach(function(s){
+      var mm=/^(.*) ×(\d+)$/.exec(s);
+      if(mm)MAT_RANK[mm[1]]=rank;
+    });
+  var rm=/^(.*) ×(\d+)$/.exec(m.rare);
+  if(rm&&rank==="high")MAT_RARE[rm[1]]=true;
+});
+function matRank(name){return MAT_RANK[name]||"low"}
 var saveOK=false;        /* at least one durable store verified */
 var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
-  return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1},armor:1,records:{},tut:false};
+  return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1},armor:1,records:{},tut:false,hr:false};
 }
 function normalizeSave(d){
   var f=freshSave();
@@ -2632,6 +3071,7 @@ function normalizeSave(d){
     Object.keys(f.records).forEach(function(k){pastHunts+=f.records[k].hunts||0});
     f.tut=pastHunts>0;
   }else f.tut=!!d.tut;
+  f.hr=!!d.hr;
   return f;
 }
 /* rough progress amount: breaks ties between same-timestamp copies
@@ -2668,6 +3108,7 @@ function mergeSaves(a,b){
   f.zenny=Math.max(a.zenny,b.zenny);
   f.armor=Math.max(a.armor,b.armor);
   f.tut=!!(a.tut||b.tut);
+  f.hr=!!(a.hr||b.hr);
   ["sword","dual","bow"].forEach(function(id){
     f.weapons[id]=Math.max(a.weapons[id],b.weapons[id]);
   });
@@ -2689,7 +3130,7 @@ function mergeSaves(a,b){
 }
 var RANK_ORDER_SAVE={S:4,A:3,B:2,C:1};
 function saveHasProgress(f){
-  return !!(f&&(f.zenny>0||f.armor>1||Object.keys(f.mats).length||
+  return !!(f&&(f.hr||f.zenny>0||f.armor>1||Object.keys(f.mats).length||
     Object.keys(f.records).length||
     ["sword","dual","bow"].some(function(id){return f.weapons[id]>1})));
 }
@@ -2960,12 +3401,38 @@ document.addEventListener("visibilitychange",function(){
 addEventListener("pagehide",function(){persist(true)});
 
 function weaponLv(id){return SAVE.weapons[id||weapon]||1}
-function atkMul(){return 1+(weaponLv()-1)*.08}
-function armorDefBonus(){return (SAVE.armor-1)*12}
+/* Stat growth: Lv2-5 climb gently (+8% attack / -6% damage taken per
+   level, as before); the Lv6 limit break jumps (+24% attack, -10%
+   damage taken) and Lv7-10 keep climbing hard, so maxed gear roughly
+   cancels the 上位補正 (attack x1.3, defence x1.3, HP x1.5). */
+function atkPct(lv){
+  lv=lv||weaponLv();
+  return lv<=5?(lv-1)*8:56+(lv-6)*16;   /* Lv6 +56% ... Lv10 +120% */
+}
+function atkMul(){return 1+atkPct()/100}
+function armorCutPct(lv){
+  lv=lv||SAVE.armor;
+  return lv<=5?(lv-1)*6:34+(lv-6)*6;    /* Lv6 -34% ... Lv10 -58% */
+}
+function armorDefBonus(lv){
+  lv=lv||SAVE.armor;
+  return lv<=5?(lv-1)*12:72+(lv-6)*18;  /* Lv6 +72 ... Lv10 +144 */
+}
 function defOf(id){return WEAPONS[id].def+armorDefBonus()}
-function armorMul(){return 1-(SAVE.armor-1)*.06}
-function totalMats(){
-  return Object.keys(SAVE.mats).reduce(function(a,k){return a+SAVE.mats[k]},0);
+function armorMul(){return 1-armorCutPct()/100}
+/* Materials held in one pool ("low" / "vel" / "high"); excludeRare
+   keeps 上位 rare drops out of the generic 上位 pool. */
+function matsOfRank(rank,excludeRare){
+  return Object.keys(SAVE.mats).reduce(function(a,k){
+    if(matRank(k)!==rank)return a;
+    if(excludeRare&&MAT_RARE[k])return a;
+    return a+SAVE.mats[k];
+  },0);
+}
+function highRareCount(){
+  return Object.keys(SAVE.mats).reduce(function(a,k){
+    return a+(MAT_RARE[k]?SAVE.mats[k]:0);
+  },0);
 }
 function recKey(monId,weapId){return monId+"|"+weapId}
 function recOf(monId,weapId){
@@ -2978,17 +3445,39 @@ function clearedMon(monId){
     return (k.indexOf(monId+"|")===0||k.indexOf(monId+"@")===0)&&SAVE.records[k].wins>0;
   });
 }
-function baseMonsters(){return MONSTERS.filter(function(m){return !m.finalBoss})}
+function baseMonsters(){return MONSTERS.filter(function(m){return !m.finalBoss&&m.rank!=="high"})}
+function highBaseMonsters(){return MONSTERS.filter(function(m){return !m.finalBoss&&m.rank==="high"})}
 function clearedCount(){
   return baseMonsters().filter(function(m){return clearedMon(m.id)}).length;
 }
-/* The final boss unlocks once every other monster has been cleared. */
+function highClearedCount(){
+  return highBaseMonsters().filter(function(m){return clearedMon(m.id)}).length;
+}
+/* ヴェル・ボレス unlocks once every 下位 monster has been cleared;
+   上位 quests unlock once ヴェル・ボレス itself falls, and the white
+   ヴェル・オリジン once every 上位 monster has been cleared. */
 function bossUnlocked(){return clearedCount()>=baseMonsters().length}
-function bossLocked(m){return !!(m&&m.finalBoss)&&!bossUnlocked()}
-/* Spend materials from the largest stacks first, so rare one-offs are
-   the last to be eaten by a generic upgrade cost. */
-function spendMats(n){
-  var keys=Object.keys(SAVE.mats).sort(function(a,b){return SAVE.mats[b]-SAVE.mats[a]});
+function highUnlocked(){return clearedMon("vel")}
+function originUnlocked(){return highClearedCount()>=highBaseMonsters().length}
+function bossLocked(m){
+  if(!m)return false;
+  if(m.id==="vel")return !bossUnlocked();
+  if(m.id==="origin")return !originUnlocked();
+  if(m.rank==="high")return !highUnlocked();
+  return false;
+}
+/* which quest board is showing: "low" （下位） or "high" （上位） */
+var boardRank="low";
+function boardMonsters(){
+  return MONSTERS.filter(function(m){return (m.rank||"low")===boardRank});
+}
+/* Spend n materials from one pool, largest stacks first, so rare
+   one-offs are the last to be eaten by a generic upgrade cost. The
+   generic 上位 pool excludes rare drops (kept for Lv9-10). */
+function spendMats(n,rank,excludeRare){
+  var keys=Object.keys(SAVE.mats).filter(function(k){
+    return matRank(k)===rank&&!(excludeRare&&MAT_RARE[k]);
+  }).sort(function(a,b){return SAVE.mats[b]-SAVE.mats[a]});
   for(var i=0;i<keys.length&&n>0;i++){
     var take=Math.min(n,SAVE.mats[keys[i]]);
     SAVE.mats[keys[i]]-=take;n-=take;
@@ -2996,12 +3485,46 @@ function spendMats(n){
   }
   return n===0;
 }
+function spendNamed(name,n){
+  SAVE.mats[name]=(SAVE.mats[name]||0)-n;
+  if(SAVE.mats[name]<=0)delete SAVE.mats[name];
+}
+function spendRare(n){
+  var keys=Object.keys(SAVE.mats).filter(function(k){return MAT_RARE[k]})
+    .sort(function(a,b){return SAVE.mats[b]-SAVE.mats[a]});
+  for(var i=0;i<keys.length&&n>0;i++){
+    var take=Math.min(n,SAVE.mats[keys[i]]);
+    spendNamed(keys[i],take);n-=take;
+  }
+  return n===0;
+}
+/* Every requirement of a cost as {label,have,need} rows, shared by the
+   affordability check and the workshop button so they cannot disagree. */
+function costReqs(cost){
+  var reqs=[];
+  if(cost.items)Object.keys(cost.items).forEach(function(name){
+    reqs.push({label:name,have:SAVE.mats[name]||0,need:cost.items[name]});
+  });
+  if(cost.low)reqs.push({label:"下位素材",have:matsOfRank("low"),need:cost.low});
+  if(cost.high)reqs.push({label:"上位素材",have:matsOfRank("high",true),need:cost.high});
+  if(cost.rare)reqs.push({label:"上位レア素材★",have:highRareCount(),need:cost.rare});
+  reqs.push({label:"報酬金",have:SAVE.zenny,need:cost.z,zenny:true});
+  return reqs;
+}
+function canAfford(cost){
+  return costReqs(cost).every(function(r){return r.have>=r.need});
+}
 function tryUpgrade(kind,id){
   var lv=kind==="armor"?SAVE.armor:weaponLv(id);
   if(lv>=MAX_LV)return false;
   var cost=UP_COST[lv+1];
-  if(totalMats()<cost.mats||SAVE.zenny<cost.z)return false;
-  spendMats(cost.mats);
+  if(!cost||!canAfford(cost))return false;
+  if(cost.items)Object.keys(cost.items).forEach(function(name){
+    spendNamed(name,cost.items[name]);
+  });
+  if(cost.low)spendMats(cost.low,"low");
+  if(cost.high)spendMats(cost.high,"high",true);
+  if(cost.rare)spendRare(cost.rare);
   SAVE.zenny-=cost.z;
   if(kind==="armor")SAVE.armor=lv+1;else SAVE.weapons[id]=lv+1;
   persist();
@@ -3021,7 +3544,7 @@ var RANK_ORDER={S:4,A:3,B:2,C:1};
 function recordQuest(won,rank,elapsed){
   var key=recKey(cfg.id,weapon);
   var r=SAVE.records[key]||(SAVE.records[key]={hunts:0,wins:0,best:null,rank:null});
-  var bossWas=bossUnlocked();
+  var bossWas=bossUnlocked(),highWas=highUnlocked(),originWas=originUnlocked();
   r.hunts++;
   var note="";
   if(won){
@@ -3034,8 +3557,14 @@ function recordQuest(won,rank,elapsed){
     note=first?"★ 初討伐！記録に刻まれた":
       newBest?"★ NEW RECORD！最速タイム更新":
       rankUp?"★ 最高ランク更新！":"記録を保存した（討伐 "+r.wins+" 回目）";
-    /* announce the final-boss unlock, or how close it is */
-    if(cfg.finalBoss&&first)note="★★★ 終焉を討ち果たした！黒焔龍ヴェル・ボレス討伐";
+    /* announce unlocks, or how close the next one is */
+    if(cfg.id==="origin"&&first)note="★★★★ 始原を討ち果たした！白焔龍ヴェル・オリジン討伐";
+    else if(cfg.id==="vel"&&first&&!highWas)
+      note="★★★ 終焉を討ち果たした！／ ★★★ 上位クエスト解放ボタンが現れたぞい／ 工房でLv5→6上限突破もできる（ヴェル・ボレス素材を集めよ）";
+    else if(!originWas&&originUnlocked())
+      note+=" ／ ★★★★ 白焔龍ヴェル・オリジン解放！上位クエストボードで挑めるぞい";
+    else if(cfg.rank==="high"&&!originUnlocked())
+      note+=" ／ ヴェル・オリジン解放まであと"+(highBaseMonsters().length-highClearedCount())+"種";
     else if(!bossWas&&bossUnlocked())
       note+=" ／ ★★★ 終焉の黒龍ヴェル・ボレス解放！クエストボードで挑めるぞい";
     else if(!bossUnlocked())
@@ -3059,30 +3588,63 @@ function refreshMetaUI(){
   var chip=$("weaponChip");
   chip.textContent=WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon)+(weapon==="dual"?"・高速":"");
   chip.classList.toggle("lowDef",weapon==="bow");
+  document.body.classList.toggle("highRank",boardRank==="high");
+  $("questTag").textContent=boardRank==="high"?"上位討伐クエスト":"討伐クエスト";
   var cards=$("monsterGrid").children;
-  MONSTERS.forEach(function(m,i){
+  boardMonsters().forEach(function(m,i){
     if(!cards[i])return;
     var r=recOf(m.id,weapon),kind=cards[i].children[3];
     var locked=bossLocked(m);
     cards[i].classList.toggle("locked",locked);
-    cards[i].children[0].textContent=locked?"終焉の気配":m.epi;
+    cards[i].classList.toggle("sel",m===cfg);
+    cards[i].children[0].textContent=locked?(m.id==="origin"?"始原の気配":"終焉の気配"):m.epi;
     cards[i].children[1].textContent=locked?"？？？？？？":m.name;
-    cards[i].children[2].textContent=m.finalBoss?"危険度★★★★★＋":
-      "危険度 "+"★★★★★".slice(0,m.diff);
+    cards[i].children[2].textContent=(m.rank==="high"?"上位・危険度":"危険度")+
+      (m.finalBoss?"★★★★★＋":" "+"★★★★★".slice(0,m.diff));
     kind.textContent=locked
-      ?"🔒 全"+baseMonsters().length+"種討伐で解放"
+      ?(m.id==="origin"
+        ?"🔒 上位全"+highBaseMonsters().length+"種討伐で解放"
+        :"🔒 全"+baseMonsters().length+"種討伐で解放")
       :m.kind+(r.wins>0
         ?"｜"+(r.rank||"")+" "+fmtTime(r.best)+"・討伐"+r.wins
         :r.hunts>0?"｜挑戦"+r.hunts+"回・未討伐":"｜未討伐");
   });
-  var unlocked=bossUnlocked(),left=baseMonsters().length-clearedCount();
-  $("menuSub").textContent=unlocked
-    ?"狩る獲物を選べ ― 終焉の黒龍、解放済み"
-    :"狩る獲物を選べ ― 全"+baseMonsters().length+"種討伐で終焉の黒龍が解放";
-  $("bossHint").innerHTML=unlocked
-    ?"<b>★★★ 終焉の黒龍ヴェル・ボレス解放済み。</b>最終決戦じゃ、装備を鍛えて挑め。"
-    :"🔒 <b>終焉の黒龍</b>は全"+baseMonsters().length+"種のモンスターを討伐すると解放される（討伐済 "+
-      clearedCount()+"/"+baseMonsters().length+"・あと"+left+"種）";
+  if(boardRank==="high"){
+    var oUnlocked=originUnlocked(),oLeft=highBaseMonsters().length-highClearedCount();
+    $("menuSub").textContent=oUnlocked
+      ?"上位の獲物を選べ ― 白焔の始原、解放済み"
+      :"上位の獲物を選べ ― 上位全"+highBaseMonsters().length+"種討伐で白焔の始原が解放";
+    $("bossHint").innerHTML=(oUnlocked
+      ?"<b>★★★★ 白焔龍ヴェル・オリジン解放済み。</b>始原との決戦じゃ、装備を限界まで鍛えて挑め。"
+      :"🔒 <b>白焔の始原</b>は上位全"+highBaseMonsters().length+
+        "種のモンスターを討伐すると解放される（討伐済 "+
+        highClearedCount()+"/"+highBaseMonsters().length+"・あと"+oLeft+"種）")+
+      "<br>上位は<b>攻撃力×1.3・防御力×1.3・体力×1.5</b>。工房でLv5→6上限突破（ヴェル・ボレス素材）し、上位素材でLv10まで鍛えられるぞい。";
+  }else{
+    var unlocked=bossUnlocked(),left=baseMonsters().length-clearedCount();
+    $("menuSub").textContent=highUnlocked()
+      ?(SAVE.hr?"狩る獲物を選べ ― 上位クエスト解放済み"
+               :"狩る獲物を選べ ― 上位クエスト解放ボタン出現")
+      :unlocked
+      ?"狩る獲物を選べ ― 終焉の黒龍、解放済み"
+      :"狩る獲物を選べ ― 全"+baseMonsters().length+"種討伐で終焉の黒龍が解放";
+    $("bossHint").innerHTML=highUnlocked()
+      ?"<b>★★★ 終焉を討ち果たした。</b>"+
+        (SAVE.hr?"上位クエストで、さらに強い獲物が待っておるぞい。"
+                :"下のボタンで<b>上位クエスト</b>を解放できるぞい。")
+      :unlocked
+      ?"<b>★★★ 終焉の黒龍ヴェル・ボレス解放済み。</b>最終決戦じゃ、装備を鍛えて挑め。"
+      :"🔒 <b>終焉の黒龍</b>は全"+baseMonsters().length+"種のモンスターを討伐すると解放される（討伐済 "+
+        clearedCount()+"/"+baseMonsters().length+"・あと"+left+"種）";
+  }
+  /* the 上位 button only appears once ヴェル・ボレス has fallen;
+     before the first press it is the unlock button, after that it
+     switches between the 下位 and 上位 boards */
+  var hrBtn=$("btnHighRank"),hrShow=highUnlocked();
+  hrBtn.classList.toggle("show",hrShow);
+  hrBtn.classList.toggle("unlock",hrShow&&!SAVE.hr);
+  hrBtn.textContent=!SAVE.hr?"★★★ 上位クエスト解放"
+    :boardRank==="high"?"◀ 下位クエストへ":"上位クエストへ ▶";
   var startBtn=$("btnStart"),lockedSel=bossLocked(cfg);
   startBtn.disabled=lockedSel;
   startBtn.textContent=lockedSel?"🔒 未解放":"出発する";
@@ -3093,19 +3655,34 @@ var workReturn="start",wipeArmed=false;
 function upRow(name,lv,info,kind,id){
   var row=document.createElement("div");row.className="upRow";
   var nm=document.createElement("span");nm.className="upName";nm.textContent=name;
-  var lvEl=document.createElement("span");lvEl.className="upLv";lvEl.textContent="Lv"+lv;
+  var lvEl=document.createElement("span");
+  lvEl.className="upLv"+(lv>=6?" limit":"");
+  lvEl.textContent="Lv"+lv+(lv>=6?" ★":"");
   var inf=document.createElement("span");inf.className="upInfo";inf.textContent=info;
   var btn=document.createElement("button");btn.className="upBtn";
   if(lv>=MAX_LV){
-    btn.disabled=true;btn.textContent="MAX";
+    btn.disabled=true;btn.textContent="MAX Lv"+MAX_LV;
   }else{
     var cost=UP_COST[lv+1];
-    btn.innerHTML="強化する<small>素材 ×"+cost.mats+"・"+cost.z.toLocaleString()+" z</small>";
-    btn.disabled=totalMats()<cost.mats||SAVE.zenny<cost.z;
+    if(cost.limit)btn.classList.add("limit");
+    var head=document.createElement("span");
+    head.textContent=cost.limit?"★ 上限突破！ Lv"+lv+"→"+(lv+1)
+      :"強化する Lv"+lv+"→"+(lv+1);
+    btn.appendChild(head);
+    costReqs(cost).forEach(function(r){
+      var s=document.createElement("small");
+      s.textContent=r.zenny
+        ?r.need.toLocaleString()+" z（所持 "+r.have.toLocaleString()+"）"
+        :r.label+" ×"+r.need+"（所持 "+r.have+"）";
+      if(r.have<r.need)s.className="miss";
+      btn.appendChild(s);
+    });
+    btn.disabled=!canAfford(cost);
     btn.addEventListener("click",function(){
       initAudio();
       if(tryUpgrade(kind,id)){
         SFX.ping();SFX.breakPart();
+        if(cost.limit){SFX.roar();buzz([45,35,45,35,110])}
         renderWorkshop();refreshMetaUI();
       }
     });
@@ -3116,7 +3693,9 @@ function upRow(name,lv,info,kind,id){
 function renderWorkshop(){
   var wallet=$("walletRow");wallet.innerHTML="";
   [["所持金","<b>"+SAVE.zenny.toLocaleString()+" z</b>"],
-   ["素材","<b>×"+totalMats()+"</b>"],
+   ["下位素材","<b>×"+matsOfRank("low")+"</b>"],
+   ["ヴェル素材","<b>×"+matsOfRank("vel")+"</b>"],
+   ["上位素材","<b>×"+(matsOfRank("high",true)+highRareCount())+"</b>"],
    ["防具","<b>Lv"+SAVE.armor+"</b>"]].forEach(function(pair){
     var c=document.createElement("span");c.className="itemChip";
     c.innerHTML=pair[0]+" "+pair[1];wallet.appendChild(c);
@@ -3125,12 +3704,18 @@ function renderWorkshop(){
   ["sword","dual","bow"].forEach(function(id){
     var lv=weaponLv(id);
     uw.appendChild(upRow(WEAPONS[id].name,lv,
-      "攻撃力 +"+((lv-1)*8)+"%"+(lv<MAX_LV?" → +"+(lv*8)+"%":""),"weapon",id));
+      "攻撃力 +"+atkPct(lv)+"%"+
+      (lv<MAX_LV?" → +"+atkPct(lv+1)+"%"+(lv===5?"（上限突破で大きく伸びる）":""):""),
+      "weapon",id));
   });
   var ua=$("upArmor");ua.innerHTML="";
   ua.appendChild(upRow("防具",SAVE.armor,
-    "防御力 +"+armorDefBonus()+"・被ダメージ -"+((SAVE.armor-1)*6)+"%"+
-    (SAVE.armor<MAX_LV?" → 防御力 +"+(armorDefBonus()+12)+"・被ダメージ -"+(SAVE.armor*6)+"%":""),
+    "防御力 +"+armorDefBonus()+"・被ダメージ -"+armorCutPct()+"%"+
+    (SAVE.armor<MAX_LV
+      ?" → 防御力 +"+armorDefBonus(SAVE.armor+1)+
+       "・被ダメージ -"+armorCutPct(SAVE.armor+1)+"%"+
+       (SAVE.armor===5?"（上限突破で大きく伸びる）":"")
+      :""),
     "armor",null));
   var ml=$("matList");ml.innerHTML="";
   var names=Object.keys(SAVE.mats).sort(function(a,b){return SAVE.mats[b]-SAVE.mats[a]});
@@ -3140,8 +3725,9 @@ function renderWorkshop(){
     ml.appendChild(e);
   }
   names.forEach(function(n){
-    var c=document.createElement("span");c.className="matChip";
-    c.textContent=n+" ";var b=document.createElement("b");
+    var c=document.createElement("span");
+    c.className="matChip "+matRank(n)+(MAT_RARE[n]?" rare":"");
+    c.textContent=(MAT_RARE[n]?"★":"")+n+" ";var b=document.createElement("b");
     b.textContent="×"+SAVE.mats[n];c.appendChild(b);ml.appendChild(c);
   });
   $("recordHead").textContent="記録 ― モンスター × 武器";
@@ -3152,7 +3738,17 @@ function renderWorkshop(){
     var th=document.createElement("th");th.textContent=t;head.appendChild(th);
   });
   table.appendChild(head);
+  var lastRank=null;
   MONSTERS.forEach(function(m){
+    var rk=m.rank||"low";
+    if(rk!==lastRank){
+      lastRank=rk;
+      var gr=document.createElement("tr");
+      var gtd=document.createElement("td");
+      gtd.colSpan=4;gtd.className="mon";
+      gtd.textContent=rk==="high"?"◆ 上位クエスト":"◆ 下位クエスト";
+      gr.appendChild(gtd);table.appendChild(gr);
+    }
     var tr=document.createElement("tr");
     var td=document.createElement("td");td.className="mon";
     td.textContent=bossLocked(m)?"？？？？？？（未解放）":m.name;
@@ -3421,7 +4017,8 @@ function resolveHunterHit(rollHit){
 }
 function damageDragon(dmg,part,pos,crit,opts){
   if(D.dead)return;
-  dmg=Math.max(1,Math.round(dmg*atkMul()));
+  /* Q.def is the 上位 defence correction (x1.3 on high rank, x1 below) */
+  dmg=Math.max(1,Math.round(dmg*atkMul()/((Q&&Q.def)||1)));
   D.hp-=dmg;G.stats.dmg+=dmg;
   /* dual blades: every landed hit fills the combo gauge; at MAX the hunter
      enters 鬼人化 (attack up, faster feet, cheaper stamina) until it drains */
@@ -3483,12 +4080,13 @@ function damageDragon(dmg,part,pos,crit,opts){
      faster and heavier from here to the end */
   if(cfg.finalBoss&&!D.phase2&&D.hp<D.maxHp*.35&&D.hp>0){
     D.phase2=true;
-    banner("劫火解放","黒焔龍の胸核が燃え上がる",2100);
+    banner(cfg.phase2Banner||"劫火解放",cfg.phase2Sub||"黒焔龍の胸核が燃え上がる",2100);
     if(dRefs.enrageVisual)dRefs.enrageVisual();
     dRefs.eyeL.material.emissive.setHex(0xff2200);
     dRefs.eyeR.material.emissive.setHex(0xff2200);
     G.shake=Math.max(G.shake,.6);buzz([60,40,60,40,120]);
-    spawnParticles(D.pos.clone().add(new THREE.Vector3(0,3,0)),0xff6a26,42,7,.9,.15,-2,3);
+    spawnParticles(D.pos.clone().add(new THREE.Vector3(0,3,0)),
+      cfg.id==="origin"?0xff5a6a:0xff6a26,42,7,.9,.15,-2,3);
     if(D.state!=="stagger"&&D.state!=="crash")setDragonState("roar",1.8);
   }
   if(D.hp<=0){
@@ -3585,7 +4183,9 @@ function hunterFlash(){
 }
 function hurtHunter(dmg,fromPos,knock){
   if(G.mode!=="fight"||H.dead||H.iframes>0)return false;
-  dmg=Math.round(dmg*Q.dmg*(D.phase2?1.12:1)*WEAPONS[weapon].dmgTaken*armorMul()*(D.parts.wing.broken&&cfg.id==="rai"?.82:1)*(D.parts.head.broken&&cfg.id==="dia"?.85:1));
+  dmg=Math.round(dmg*Q.dmg*(D.phase2?1.12:1)*WEAPONS[weapon].dmgTaken*armorMul()*
+    (D.parts.wing.broken&&(cfg.id==="rai"||cfg.id==="gou"||cfg.id==="narga")?.82:1)*
+    (D.parts.head.broken&&(cfg.id==="dia"||cfg.id==="joe"||cfg.id==="teo")?.85:1));
   H.hp-=dmg;G.stats.hitsTaken++;H.atkHeld=false;
   if(weapon==="sword")setTrueChargeReady(false);
   H.iframes=.78;H.hurtT=.4;
@@ -3660,13 +4260,15 @@ function dragonDecide(){
   }
   if(behind&&d<8){setDragonState(cfg.leap&&r<.4?"leap":"tail",cfg.leap&&r<.4?1.35:1.45);return}
   if(d<5.6){
-    if(cfg.leap&&r<.3)setDragonState("leap",1.35);
+    if(cfg.breath&&r<.2)setDragonState("breath",2.6);
+    else if(cfg.leap&&r<.3)setDragonState("leap",1.35);
     else if(r<.58)setDragonState("bite",1.2);
     else if(r<.8)setDragonState("tail",1.45);
     else if(cfg.proj)setDragonState("backhop",1.45);
     else setDragonState("roar",1.45);
   }else if(d<12){
-    if(cfg.burrow&&r<.34)setDragonState("burrow",2.6);
+    if(cfg.breath&&r<.26)setDragonState("breath",2.6);
+    else if(cfg.burrow&&r<.34)setDragonState("burrow",2.6);
     else if(cfg.leap&&r<.3)setDragonState("leap",1.35);
     else if(cfg.proj&&r<.52)setDragonState("fireball",D.enraged?2.0:1.45);
     else if(r<.74)setDragonState("charge",1.95);
@@ -3674,7 +4276,8 @@ function dragonDecide(){
     else if(r<.95)setDragonState("bite",1.2);
     else setDragonState("roar",1.45);
   }else{
-    if(cfg.burrow&&r<.42)setDragonState("burrow",2.8);
+    if(cfg.breath&&r<.3)setDragonState("breath",2.6);
+    else if(cfg.burrow&&r<.42)setDragonState("burrow",2.8);
     else if(cfg.leap&&r<.36)setDragonState("leap",1.4);
     else if(r<.62)setDragonState("charge",1.95);
     else if(cfg.proj&&r<.86)setDragonState("fireball",D.enraged?2.0:1.45);
@@ -3686,7 +4289,10 @@ var PROJ_KINDS={
   fire:{core:0xffc23a,inner:0xfff3c9,glow:0xff8a30,light:0xff7a20,size:1,grav:2.2,dmg:32,radius:2.7,trail:0xff8a30},
   thunder:{core:0xffe95c,inner:0xffffff,glow:0xffd76a,light:0xffc21f,size:.72,grav:.4,dmg:30,radius:2.3,trail:0xffe95c},
   wind:{core:0xbfe8ff,inner:0xffffff,glow:0x8fd0f0,light:0x9fd8ff,size:1.75,grav:-.6,dmg:27,radius:3.6,trail:0xbfe8ff},
-  hellfire:{core:0xff5a26,inner:0xffe2a0,glow:0xff3a1a,light:0xff4a16,size:1.4,grav:1.6,dmg:36,radius:3.5,trail:0xff6a2e}
+  hellfire:{core:0xff5a26,inner:0xffe2a0,glow:0xff3a1a,light:0xff4a16,size:1.4,grav:1.6,dmg:36,radius:3.5,trail:0xff6a2e},
+  spike:{core:0xd8dee8,inner:0xffffff,glow:0x9aa4b8,light:0xb8c4d8,size:.55,grav:1.2,dmg:28,radius:2.0,trail:0x8a93a8},
+  blast:{core:0xffa028,inner:0xfff3c9,glow:0xff7a26,light:0xff8a30,size:1.25,grav:1.4,dmg:35,radius:3.4,trail:0xffa860},
+  origin:{core:0xff2a3a,inner:0xffffff,glow:0xff5a6a,light:0xff4a5a,size:1.45,grav:1.2,dmg:38,radius:3.7,trail:0xff8a9a}
 };
 function spawnFireball(from,target,speed){
   var kind=PROJ_KINDS[cfg.proj]||PROJ_KINDS.fire;
@@ -3881,7 +4487,7 @@ function resetGame(){
   H.vel.set(0,0,0);H.charging=false;
   D.pos.set(0,0,-12);D.heading=0;D.maxHp=Q.hp;D.hp=Q.hp;D.poise=0;D.poiseMax=Q.poise;
   dragon.scale.setScalar(Q.scale);
-  D.enraged=false;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
+  D.enraged=!!cfg.alwaysEnraged;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
   D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;
   ["head","wing","tail"].forEach(function(part){
     D.parts[part].broken=false;
@@ -3892,6 +4498,11 @@ function resetGame(){
   var eyeBase=dRefs.eyeBase==null?0xcc7a00:dRefs.eyeBase;
   dRefs.eyeL.material.emissive.setHex(eyeBase);
   dRefs.eyeR.material.emissive.setHex(eyeBase);
+  if(D.enraged){
+    if(dRefs.enrageVisual)dRefs.enrageVisual();
+    dRefs.eyeL.material.emissive.setHex(0xff2200);
+    dRefs.eyeR.material.emissive.setHex(0xff2200);
+  }
   ["partHead","partWing","partTail"].forEach(function(id){
     $(id).classList.remove("broken");$(id).classList.remove("near");$(id).classList.remove("hit");
   });
@@ -3922,12 +4533,18 @@ function selectMonster(idx){
   scene.fog.color.setHex(cfg.fog);
   applyField(cfg.field||"forest");
   if(bossLocked(cfg)){
-    var remain=baseMonsters().filter(function(m){return !clearedMon(m.id)})
+    var pool=cfg.id==="origin"?highBaseMonsters():baseMonsters();
+    var remain=pool.filter(function(m){return !clearedMon(m.id)})
       .map(function(m){return m.name}).join("、");
     $("qName").textContent="？？？？？？";
-    $("qTarget").textContent="◆ 全モンスターを討伐した者だけが挑める最終決戦";
-    $("qDesc").textContent="焼け落ちた城跡の奥で、何かがこちらを見ておる。全"+
-      baseMonsters().length+"種のモンスターを討伐すれば、終焉の黒龍が姿を現す。残るは――"+remain+"。";
+    $("qTarget").textContent=cfg.id==="origin"
+      ?"◆ 上位の全モンスターを討伐した者だけが挑める始原決戦"
+      :"◆ 全モンスターを討伐した者だけが挑める最終決戦";
+    $("qDesc").textContent=(cfg.id==="origin"
+      ?"焼け落ちた城跡の奥で、白い何かがこちらを見ておる。上位全"
+      :"焼け落ちた城跡の奥で、何かがこちらを見ておる。全")+
+      pool.length+"種のモンスターを討伐すれば、"+
+      (cfg.id==="origin"?"白焔の始原":"終焉の黒龍")+"が姿を現す。残るは――"+remain+"。";
     $("qPlace").textContent="？？？";
     $("qDiff").textContent="★★★★★＋";
     $("qReward").textContent="？？？ z";
@@ -3935,33 +4552,62 @@ function selectMonster(idx){
   }else{
     $("qName").textContent=cfg.name;
     $("qTarget").textContent=cfg.target;
-    $("qDesc").textContent=cfg.desc;
+    $("qDesc").textContent=cfg.desc+(cfg.rank==="high"
+      ?"【上位補正：攻撃力×1.3・防御力×1.3・体力×1.5】工房で上限突破（Lv6）してから挑むのがおすすめじゃ。"
+      :"");
     $("qPlace").textContent=cfg.place;
-    $("qDiff").textContent="★★★★★".slice(0,Q.diff)+"☆☆☆☆☆".slice(0,5-Q.diff)+
+    $("qDiff").textContent=(cfg.rank==="high"?"上位 ":"")+
+      "★★★★★".slice(0,Q.diff)+"☆☆☆☆☆".slice(0,5-Q.diff)+
       (cfg.finalBoss?"＋":"");
     $("qReward").textContent=Q.rewardStr;
     $("qTime").textContent="5分／S目安 "+fmtTime(Q.par)+"前後";
   }
-  var cards=$("monsterGrid").children;
-  for(var i=0;i<cards.length;i++)cards[i].classList.toggle("sel",i===idx);
+  var cards=$("monsterGrid").children,bm=boardMonsters();
+  for(var i=0;i<cards.length;i++)
+    cards[i].classList.toggle("sel",bm[i]===cfg);
   resetGame();
   if(G.mode==="menu")G.mode="menu";
 }
 function buildMonsterGrid(){
   var grid=$("monsterGrid");
-  MONSTERS.forEach(function(m,i){
+  grid.innerHTML="";
+  boardMonsters().forEach(function(m){
+    var idx=MONSTERS.indexOf(m);
     var b=document.createElement("button");
-    b.className="monCard"+(m.finalBoss?" boss":"");b.style.setProperty("--mc",m.color);
+    b.className="monCard"+(m.finalBoss?(m.id==="origin"?" origin":" boss"):"");
+    b.style.setProperty("--mc",m.color);
     b.setAttribute("role","option");
+    b.setAttribute("aria-label",m.name);
     b.innerHTML='<span class="mEpi"></span><span class="mName"></span><span class="mDiff"></span><span class="mKind"></span>';
     b.children[0].textContent=m.epi;
     b.children[1].textContent=m.name;
     b.children[2].textContent="危険度 "+"★★★★★".slice(0,m.diff);
     b.children[3].textContent=m.kind;
-    b.addEventListener("click",function(){initAudio();selectMonster(i);refreshMetaUI();SFX.roar()});
+    b.addEventListener("click",function(){initAudio();selectMonster(idx);refreshMetaUI();SFX.roar()});
     grid.appendChild(b);
   });
   refreshMetaUI();
+}
+/* Switch between the 下位 and 上位 quest boards. The first press after
+   ヴェル・ボレス falls is the unlock itself and is remembered. */
+function switchBoard(rank){
+  boardRank=rank==="high"?"high":"low";
+  buildMonsterGrid();
+  var first=boardMonsters()[0];
+  selectMonster(MONSTERS.indexOf(first));
+  refreshMetaUI();
+}
+function pressHighRank(){
+  initAudio();
+  if(!highUnlocked())return;
+  if(!SAVE.hr){
+    SAVE.hr=true;persist();
+    SFX.ping();SFX.roar();buzz([45,35,45,35,110]);
+    switchBoard("high");
+    return;
+  }
+  SFX.ping();
+  switchBoard(boardRank==="high"?"low":"high");
 }
 /* Landscape: prefer native fullscreen + orientation lock, but neither exists
    on iPhone Safari / in-app webviews and both are denied in sandboxed frames,
@@ -4063,7 +4709,8 @@ function startQuest(opts){
   document.body.classList.add("playing");
   G.mode="fight";
   setDragonState("roar",cfg.finalBoss?2.4:1.9);
-  banner(cfg.finalBoss?"最終決戦":"狩猟開始",
+  banner(cfg.id==="origin"?"始原決戦":cfg.finalBoss?"最終決戦":
+    cfg.rank==="high"?"上位狩猟開始":"狩猟開始",
     cfg.name+" ― "+WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon),2100);
   G.shake=.5;
 }
@@ -4095,7 +4742,10 @@ function showResult(){
   if(!D.dead&&!H.dead&&G.questTime>0)return;
   var won=D.dead&&!H.dead&&G.questTime>0;
   G.mode=won?"won":"lost";
-  $("resultTitle").textContent=won?(cfg.finalBoss?"終焉討伐完了！":"クエスト完了！"):"クエスト失敗";
+  $("resultTitle").textContent=won
+    ?(cfg.id==="origin"?"始原討伐完了！":cfg.finalBoss?"終焉討伐完了！":
+      cfg.rank==="high"?"上位クエスト完了！":"クエスト完了！")
+    :"クエスト失敗";
   var rank="―";
   if(won){
     /* normalised per monster: par time is the S/A border for that hunt,
@@ -4134,6 +4784,8 @@ function showResult(){
       (weapon==="dual"?"制限時間を過ぎた。連撃を止めず、頭部に張り付いて刻み続けるのじゃ。":"制限時間を過ぎた。弱点を狙い、溜め斬りで一気に削るのじゃ。");
   }
   $("recordNote").textContent=recordQuest(won,won?rank:null,G.elapsed);
+  $("btnResultHighRank").style.display=
+    (highUnlocked()&&!SAVE.hr)?"block":"none";
   refreshMetaUI();
   document.body.classList.remove("playing");
   $("resultOv").classList.remove("hidden");
@@ -4142,6 +4794,12 @@ $("weapSword").addEventListener("click",function(){initAudio();selectWeapon("swo
 $("weapBow").addEventListener("click",function(){initAudio();selectWeapon("bow");SFX.shoot()});
 $("weapDual").addEventListener("click",function(){initAudio();selectWeapon("dual");SFX.slashDual()});
 $("btnStart").addEventListener("click",function(){startQuest()});
+$("btnHighRank").addEventListener("click",pressHighRank);
+$("btnResultHighRank").addEventListener("click",function(){
+  $("resultOv").classList.add("hidden");
+  toMenu();
+  pressHighRank();
+});
 $("btnLandscape").addEventListener("click",function(){
   initAudio();
   tryLandscape(true);
@@ -4158,7 +4816,7 @@ $("btnWipe").addEventListener("click",function(){
     return;
   }
   SAVE=freshSave();SAVE.del=Date.now();persist(false,true);
-  selectMonster(cfgIdx);
+  boardRank="low";buildMonsterGrid();selectMonster(0);
   renderWorkshop();refreshMetaUI();SFX.lose();
   $("saveMsg").textContent="記録を消したぞい。";
 });
@@ -4201,7 +4859,9 @@ $("btnImportSave").addEventListener("click",function(){
      back over the state the player just chose to restore */
   restored.del=Date.now();
   SAVE=restored;persist(false,true);
-  selectMonster(cfgIdx);
+  if(boardRank==="high"&&!highUnlocked())boardRank="low";
+  buildMonsterGrid();
+  selectMonster((cfg.rank||"low")===boardRank?cfgIdx:MONSTERS.indexOf(boardMonsters()[0]));
   renderWorkshop();refreshMetaUI();SFX.ping();
   $("saveMsg").textContent="復元したぞい。記録・素材・強化が戻っておるはずじゃ。";
 });
@@ -4698,7 +5358,8 @@ function updateDragon(dt){
           var bpos=D.pos.clone().addScaledVector(bdir,bdist);
           bpos.x+=rand(-1.1,1.1);bpos.z+=rand(-1.1,1.1);
           bpos.y=rand(.35,2.4)*(1-bdist/26);
-          spawnParticles(bpos,bp3%3?0xff6a26:0xffc23a,2,1.6,.5,.17,-1.6,.6);
+          var bc=cfg.breathColors||[0xff6a26,0xffc23a];
+          spawnParticles(bpos,bp3%3?bc[0]:bc[1],2,1.6,.5,.17,-1.6,.6);
         }
         if(Math.random()<.7){
           var gpos=D.pos.clone().addScaledVector(bdir,rand(4,16));
@@ -4921,18 +5582,22 @@ function updateDragon(dt){
   }
   dRefs.tail.rotation.y=Math.sin(t*1.7)*.24+Math.sin(D.walkPhase)*.12;
   dRefs.tail.rotation.x=-tailLift+Math.sin(t*2.3)*.05+(flying?.16:0);
-  /* Kushala wind aura pushes the hunter back */
+  /* wind / blast-powder aura pushes the hunter back */
   if(cfg.aura&&!D.dead&&G.mode==="fight"&&D.pos.y<2.5&&d<7.5&&D.state!=="stagger"&&D.state!=="crash"){
     var push=1-d/7.5;
     H.pos.x+=(H.pos.x-D.pos.x)/(d||1)*push*dt*5.2;
     H.pos.z+=(H.pos.z-D.pos.z)/(d||1)*push*dt*5.2;
     if(Math.random()<.6)
-      spawnParticles(D.pos.clone().add(new THREE.Vector3(rand(-3,3),rand(.5,3.5),rand(-3,3))),0xbfe8ff,2,4.5,.5,.1,-1,1);
+      spawnParticles(D.pos.clone().add(new THREE.Vector3(rand(-3,3),rand(.5,3.5),rand(-3,3))),
+        cfg.auraColor||0xbfe8ff,2,4.5,.5,.1,-1,1);
   }
   /* enrage steam / sparks */
   if(D.enraged&&!D.dead&&Math.random()<.35){
     var hp=dragonHeadWorld();
-    var ec=cfg.proj==="thunder"?0xffe95c:cfg.proj==="wind"?0xbfe8ff:cfg.id==="dia"?0xd8b47e:cfg.finalBoss?0xff5a26:0xff8a50;
+    var ec=cfg.proj==="thunder"?0xffe95c:cfg.proj==="wind"?0xbfe8ff:
+      cfg.proj==="spike"?0xff5a4a:cfg.proj==="blast"?0xffa860:
+      cfg.id==="dia"?0xd8b47e:cfg.id==="joe"?0xd83a4a:
+      cfg.id==="origin"?0xff5a6a:cfg.finalBoss?0xff5a26:0xff8a50;
     spawnParticles(hp,ec,2,1.4,.7,.12,-2.2,1.6);
   }
   if(D.weak&&!D.enraged&&Math.random()<.12){
