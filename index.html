@@ -749,6 +749,9 @@ var SFX={
   },
   fire:function(){playNoise(.55,"lowpass",1800,240,.42)},
   boom:function(){playNoise(.7,"lowpass",900,60,.65);playTone(.6,"sine",110,32,.6)},
+  powder:function(){playNoise(.8,"bandpass",600,3400,.34);playNoise(.6,"highpass",2400,5200,.14,.08)},
+  novaCharge:function(){playTone(2.5,"sawtooth",88,740,.11);playNoise(2.5,"bandpass",380,3400,.3);playTone(2.5,"sine",176,1480,.07,.1)},
+  novaBoom:function(){playNoise(1.5,"lowpass",1500,38,.85);playTone(1.3,"sine",96,23,.85);playNoise(.55,"bandpass",2600,420,.34);playTone(.9,"sawtooth",73,31,.4,.05)},
   roll:function(){playNoise(.22,"lowpass",700,240,.16)},
   potion:function(){playTone(.16,"sine",660,660,.18);playTone(.16,"sine",880,880,.18,.13);playTone(.3,"sine",1174,1174,.2,.26)},
   flash:function(){playNoise(.4,"highpass",3000,6000,.3);playTone(.5,"sine",2400,3200,.12)},
@@ -2529,9 +2532,10 @@ var MONSTERS=[
   build:function(){return buildRaigan(true)}},
  {id:"teo",rank:"high",field:"desert",par:190,epi:"炎王",name:"炎王龍テオリア",kind:"古龍種・爆炎",color:"#e07a2e",diff:5,scale:1.18,rareChance:.7,
   target:"◆ 爆炎の粉塵を纏う、獅子の古龍",place:"砂漠・岩山の広場（上位）",reward:"39,600 z",
-  desc:"爆炎の粉塵を纏い、近づく者を押し戻す炎の皇帝。薙ぎ払う火炎ブレスと飛行からの急降下、怒れば火球は三連になる。角を折り、フラッシュボムで墜として、ダウン中に斬り込むのじゃ。",
+  desc:"爆炎の粉塵を纏い、近づく者を押し戻す炎の皇帝。撒き散らした粉塵は少し遅れて一斉に爆発し、怒れば空へ舞い上がって粉塵を集め、大爆発スーパーノヴァを放つ。爆発範囲の円から離れ、溜め中はフラッシュボムで墜とすのじゃ。角を折れば被ダメージも下がる。",
   hp:6400,dmg:1.42,spd:1.16,poise:680,parts:{head:740,wing:680,tail:660},
   partLabels:{head:"角",wing:"翼",tail:"尻尾"},fly:true,proj:"blast",projSpeed:24,aura:true,auraColor:0xffa860,breath:true,
+  powder:true,supernova:true,
   breathColors:[0xff7a26,0xffc23a],
   headF:5.4,headY:4.6,anchor:{headF:4.9,headY:4.3,tailF:-6.4,tailY:3.2,wingX:4.2,wingY:3.9},
   fog:0xd89a68,ground:0xf0dcae,dirt:0xe8cf9e,
@@ -2828,6 +2832,26 @@ function triggerRoarFx(){
   roarFx.mesh.material.color.set(cfg.color);
   roarFx.mesh.position.set(D.pos.x,.18,D.pos.z);
 }
+/* スーパーノヴァ core: powder gathering into one blinding ball overhead */
+var novaGlow=(function(){
+  var g=new THREE.Group();g.visible=false;scene.add(g);
+  var spr=null;
+  if(window.__glowTex){
+    spr=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,
+      color:0xffa028,transparent:true,opacity:0,depthWrite:false}));
+    g.add(spr);
+  }
+  var core=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),
+    new THREE.MeshBasicMaterial({color:0xfff3c9,transparent:true,opacity:0}));
+  g.add(core);
+  var light=new THREE.PointLight(0xff8a30,0,34,1.35);g.add(light);
+  return {g:g,spr:spr,core:core,light:light};
+})();
+function hideNovaGlow(){
+  novaGlow.g.visible=false;novaGlow.light.intensity=0;
+  if(novaGlow.spr)novaGlow.spr.material.opacity=0;
+  novaGlow.core.material.opacity=0;
+}
 function updateTelegraphs(dt){
   /* roar ring expands regardless of mode */
   if(roarFx.t<1.1){
@@ -2852,6 +2876,11 @@ function updateTelegraphs(dt){
     setTele(teleMain,D.pos.x,D.pos.z,4.6,prog<.34?.35:clamp(prog,0,1));
   }else if(st==="crash"&&D.pos.y>.4){
     setTele(teleMain,D.pos.x,D.pos.z,4.2,.8);
+  }else if(st==="nova"&&prog<.72){
+    /* the whole blast radius, filling as the powder gathers */
+    setTele(teleMain,D.pos.x,D.pos.z,11.5,
+      prog<.19?.22:clamp((prog-.19)/.53,0,1));
+    teleMain.disc.material.opacity+=.14;
   }
   if(st==="roar"&&(cfg.roarShock||(cfg.leap&&D.enraged))){
     setTele(teleRoar,D.pos.x,D.pos.z,8.5,clamp(prog*1.8,0,1));
@@ -2897,8 +2926,11 @@ var D={pos:new THREE.Vector3(0,0,-12),heading:0,hp:3975,maxHp:3975,
   state:"idle",t:0,dur:1,decideT:1,poise:0,poiseMax:420,enraged:false,weak:false,
   parts:{head:{hp:520,broken:false},wing:{hp:460,broken:false},tail:{hp:480,broken:false}},
   vel:new THREE.Vector3(),attackDir:new THREE.Vector3(),didHit:false,shots:0,shotT:0,
-  flyT:0,hoverAngle:0,dead:false,walkPhase:0,strafeDir:1,flashCrash:false,leapFrom:new THREE.Vector3(),leapTo:new THREE.Vector3(),roarHitDone:false,phase2:false,breathBase:0,breathAngle:0,breathSfx:false};
+  flyT:0,hoverAngle:0,dead:false,walkPhase:0,strafeDir:1,flashCrash:false,leapFrom:new THREE.Vector3(),leapTo:new THREE.Vector3(),roarHitDone:false,phase2:false,breathBase:0,breathAngle:0,breathSfx:false,
+  powderCd:5,novaCd:20,powderQueue:[],powderSfx:false,novaSfx:false};
 var projectiles=[];
+/* テオリア's blast-powder clouds: scattered, hang in the air, then burst */
+var powderClouds=[];
 var projGeo=new THREE.SphereGeometry(.42,12,10);
 var projMat=new THREE.MeshBasicMaterial({color:0xffc23a});
 var projCoreMat=new THREE.MeshBasicMaterial({color:0xfff3c9});
@@ -2943,7 +2975,9 @@ function updateHUD(){
   $("timer").className=G.questTime<60?"low":"";
   var st=$("bossStatus");
   if(D.dead){st.textContent="";st.className=""}
-  else if(D.state==="fly"||D.state==="dive"){st.textContent="― 飛行中 ―";st.className=""}
+  else if(D.state==="nova"){st.textContent="― スーパーノヴァ ―";st.className="rage"}
+  else if(D.state==="powder"){st.textContent="― 粉塵散布 ―";st.className="rage"}
+  else if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"){st.textContent="― 飛行中 ―";st.className=""}
   else if(D.phase2){st.textContent=cfg.phase2Label||"― 劫火解放 ―";st.className="rage"}
   else if(D.enraged){st.textContent=cfg.rageLabel||"― 怒り状態 ―";st.className="rage"}
   else if(D.weak){st.textContent="― 弱っている ―";st.className="weak"}
@@ -4063,7 +4097,8 @@ function damageDragon(dmg,part,pos,crit,opts){
     refreshPartChips(part);
   }
   /* poise -> stagger (bow arrows accumulate it at poiseMul rate) */
-  if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&D.state!=="dive"){
+  if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&D.state!=="dive"&&
+     D.state!=="takeoff"&&D.state!=="nova"){
     D.poise+=((opts&&opts.poiseBase!=null)?opts.poiseBase*opts.poiseMul:dmg)*
       (part==="head"?1.5:1)*WEAPONS[weapon].poiseMul;
     if(D.poise>=D.poiseMax&&D.hp>0){
@@ -4080,7 +4115,11 @@ function damageDragon(dmg,part,pos,crit,opts){
     if(dRefs.enrageVisual)dRefs.enrageVisual();
     dRefs.eyeL.material.emissive.setHex(0xff2200);
     dRefs.eyeR.material.emissive.setHex(0xff2200);
-    if(D.state!=="stagger"&&D.state!=="crash")setDragonState("roar",1.5);
+    /* first スーパーノヴァ comes a little into the rage, not on the roar */
+    if(cfg.supernova)D.novaCd=Math.max(D.novaCd,13);
+    if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
+       D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="nova")
+      setDragonState("roar",1.5);
   }
   if(!D.weak&&D.hp<D.maxHp*.2&&D.hp>0){
     D.weak=true;
@@ -4097,7 +4136,8 @@ function damageDragon(dmg,part,pos,crit,opts){
     G.shake=Math.max(G.shake,.6);buzz([60,40,60,40,120]);
     spawnParticles(D.pos.clone().add(new THREE.Vector3(0,3,0)),
       cfg.id==="origin"?0xff5a6a:0xff6a26,42,7,.9,.15,-2,3);
-    if(D.state!=="stagger"&&D.state!=="crash")setDragonState("roar",1.8);
+    if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
+       D.state!=="dive"&&D.state!=="takeoff")setDragonState("roar",1.8);
   }
   if(D.hp<=0){
     D.hp=0;D.dead=true;
@@ -4178,10 +4218,14 @@ function hunterFlash(){
   });
   spawnParticles(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),0xffffff,26,7,.5,.1,2,2);
   var facing=dragonFacingHunter()<1.5;
-  if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"){
+  if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"||D.state==="nova"){
+    var wasNova=D.state==="nova";
     D.flashCrash=true;
+    hideNovaGlow();
+    dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
     setDragonState("crash",4.2);
-    banner("撃墜！","閃光に目を焼かれ、墜ちた",1800);
+    banner("撃墜！",wasNova?
+      "スーパーノヴァを止めた。閃光に目を焼かれ、墜ちた":"閃光に目を焼かれ、墜ちた",1800);
     SFX.roar();
   }else if(facing&&distHD()<19&&D.state!=="stagger"&&D.state!=="crash"){
     setDragonState("stagger",2.6);
@@ -4241,6 +4285,31 @@ function setDragonState(s,dur){
   }
   if(s==="burrow")SFX.wing();
   if(s==="breath"){D.breathBase=D.heading;D.breathAngle=D.heading;D.breathSfx=false}
+  if(s==="powder"){
+    /* ring of clouds around the emperor, plus two dropped on the
+       hunter so backing off alone does not make it free */
+    D.powderCd=D.enraged?9.5:12;D.powderSfx=false;D.powderQueue=[];
+    var n=D.enraged?6:5,baseA=rand(0,Math.PI*2),qi=0;
+    for(var pi=0;pi<n;pi++){
+      var pa=baseA+pi/n*Math.PI*2+rand(-.35,.35),pr2=rand(4.2,8.6);
+      D.powderQueue.push({x:D.pos.x+Math.cos(pa)*pr2,z:D.pos.z+Math.sin(pa)*pr2,
+        at:.45+qi*.09,fuse:2.0+pi*.22+rand(0,.3)});qi++;
+    }
+    for(var pj=0;pj<2;pj++){
+      var ha=rand(0,Math.PI*2),hr2=rand(1.2,3.8);
+      D.powderQueue.push({x:H.pos.x+Math.cos(ha)*hr2,z:H.pos.z+Math.sin(ha)*hr2,
+        at:.45+qi*.09,fuse:2.6+pj*.35});qi++;
+    }
+    D.powderQueue.forEach(function(q){
+      var qr=Math.hypot(q.x,q.z);
+      if(qr>ARENA_R-2){q.x*=(ARENA_R-2)/qr;q.z*=(ARENA_R-2)/qr}
+    });
+  }
+  if(s==="nova"){
+    D.novaCd=36;D.novaSfx=false;SFX.wing();
+    banner("スーパーノヴァ","粉塵が集まっていく――爆発範囲から離れろ！",1900);
+    buzz([45,35,45]);
+  }
   updateHUD();
 }
 function dragonDecide(){
@@ -4268,7 +4337,15 @@ function dragonDecide(){
     if(r<.8){setDragonState("fireball",D.enraged?2.0:1.5);return}
     setDragonState("takeoff",1.1);return;
   }
+  /* テオリア's signatures: enraged flight into スーパーノヴァ on a long
+     cooldown, blast-powder scatter whenever the hunter camps close */
+  if(cfg.supernova&&D.enraged&&D.novaCd<=0&&d<19&&r<.6){
+    setDragonState("nova",4.8);return;
+  }
   if(behind&&d<8){setDragonState(cfg.leap&&r<.4?"leap":"tail",cfg.leap&&r<.4?1.35:1.45);return}
+  if(cfg.powder&&D.powderCd<=0&&d<12.5&&r<.42){
+    setDragonState("powder",1.5);return;
+  }
   if(d<5.6){
     if(cfg.breath&&r<.2)setDragonState("breath",2.6);
     else if(cfg.leap&&r<.3)setDragonState("leap",1.35);
@@ -4346,6 +4423,81 @@ function updateProjectiles(dt){
       explodeFireball(p.clone(),pr.kind);
       scene.remove(pr.m);projectiles.splice(i,1);
     }
+  }
+}
+
+/* ================= blast powder （粉塵爆発） =================
+   テオリア shakes powder off its mane: clouds hang where they fell,
+   blink faster as the fuse burns down, then burst. The ground circle
+   is the blast radius, so standing in the orange is a choice. */
+function spawnPowderCloud(x,z,fuse){
+  var g=new THREE.Group();g.position.set(x,1.15,z);scene.add(g);
+  var puffs=[];
+  for(var i=0;i<4;i++){
+    var spr=null;
+    if(window.__glowTex){
+      spr=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,
+        color:i%2?0xf25c12:0xff7a26,transparent:true,opacity:.62,depthWrite:false}));
+      var sc=rand(2.3,3.6);spr.scale.set(sc,sc*.78,1);
+      spr.position.set(rand(-.8,.8),rand(-.35,.45),rand(-.8,.8));
+      g.add(spr);puffs.push(spr);
+    }
+  }
+  var core=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),
+    new THREE.MeshBasicMaterial({color:0xff7a26,transparent:true,opacity:.88}));
+  g.add(core);
+  var inner=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),
+    new THREE.MeshBasicMaterial({color:0xfff3c9,transparent:true,opacity:.95}));
+  g.add(inner);
+  powderClouds.push({g:g,puffs:puffs,core:core,inner:inner,
+    tele:makeTele(0xff7a26),x:x,z:z,t:0,fuse:fuse,r:3.7,seed:rand(0,6.28)});
+  spawnParticles(new THREE.Vector3(x,1.15,z),0xffa860,10,2.2,.6,.12,-1.2,1.2);
+}
+function explodePowder(c){
+  var p=new THREE.Vector3(c.x,1.1,c.z);
+  SFX.boom();
+  G.shake=Math.min(.75,G.shake+.34);
+  spawnParticles(p,0xff7a26,34,8.5,.85,.16,4,4.5);
+  spawnParticles(p,0xffc23a,22,6,.65,.13,2.5,3.5);
+  spawnParticles(p,0xfff3c9,12,4,.5,.11,1,2.5);
+  spawnParticles(p,0x554433,14,3.5,1.15,.18,-1.5,2.5);
+  /* a cloud bursting after the hunt is decided is only scenery */
+  if(G.mode==="fight"&&!D.dead&&H.pos.y<2.6&&
+     Math.hypot(H.pos.x-c.x,H.pos.z-c.z)<c.r)
+    hurtHunter(D.enraged?36:30,p,13);
+}
+function removePowderCloud(c){
+  scene.remove(c.g);scene.remove(c.tele.g);
+}
+function clearPowder(){
+  powderClouds.forEach(removePowderCloud);
+  powderClouds.length=0;
+}
+function updatePowder(dt){
+  for(var i=powderClouds.length-1;i>=0;i--){
+    var c=powderClouds[i];c.t+=dt;
+    var urg=clamp(c.t/c.fuse,0,1);
+    if(c.t>=c.fuse){
+      explodePowder(c);
+      removePowderCloud(c);
+      powderClouds.splice(i,1);
+      continue;
+    }
+    var pulse=1+urg*.4+Math.sin(G.time*(5+urg*15)+c.seed)*(.06+urg*.1);
+    c.g.scale.setScalar(pulse);
+    c.g.position.y=1.15+Math.sin(G.time*2.1+c.seed)*.16;
+    c.g.rotation.y+=dt*(.7+urg*1.6);
+    c.puffs.forEach(function(spr,j){
+      spr.material.opacity=.62+urg*.33;
+      spr.material.color.setHex(urg>.78&&Math.floor(G.time*14+j)%2?0xfff3c9:
+        j%2?0xf25c12:0xff7a26);
+    });
+    c.core.material.color.setHex(urg>.78&&Math.floor(G.time*16)%2?0xffffff:0xff7a26);
+    if(Math.random()<.25+urg*.5)
+      spawnParticles(new THREE.Vector3(c.x+rand(-1,1),rand(.5,1.8),c.z+rand(-1,1)),
+        urg>.7?0xffc23a:0xffa860,1,.7,.55,.1,-1.6,1.4);
+    if(G.mode==="fight"&&!D.dead){setTele(c.tele,c.x,c.z,c.r,urg);c.tele.disc.material.opacity+=.13}
+    else hideTele(c.tele);
   }
 }
 
@@ -4514,6 +4666,8 @@ function resetGame(){
   dragon.scale.setScalar(Q.scale);
   D.enraged=!!cfg.alwaysEnraged;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
   D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;
+  D.powderCd=5;D.novaCd=20;D.powderQueue.length=0;
+  clearPowder();hideNovaGlow();
   ["head","wing","tail"].forEach(function(part){
     D.parts[part].broken=false;
     D.parts[part].hp=Q.parts[part];
@@ -5204,6 +5358,7 @@ function dragonTurnToward(targetAngle,rate,dt){
 }
 function updateDragon(dt){
   D.t+=dt;
+  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt}
   var t=G.time,d=distHD();
   var speedMul=Q.spd*(D.enraged?1.36:1)*(D.phase2?1.16:1)*(D.weak&&!D.enraged?.8:1);
   var flying=false,wingFlap=0,neckPitch=0,neckYaw=null,jawOpen=.12,bodyRoll=0,bodyPitch=0,bodyY=0;
@@ -5215,6 +5370,7 @@ function updateDragon(dt){
     jawOpen=.1+Math.max(0,Math.sin(t*.45))*.16;
     wingFlap=Math.sin(t*1.1)*.07;
   }else if(D.dead){
+    hideNovaGlow();
     var dp=clamp(D.t/1.4,0,1);
     bodyRoll=dp*1.25;bodyY=-dp*1.15;neckPitch=dp*.5;jawOpen=.55;
     wingFlap=-dp*.5;
@@ -5404,6 +5560,120 @@ function updateDragon(dt){
       if(brp>=1){
         dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
         D.decideT=rand(.5,.95);setDragonState("stalk",1);
+      }
+      break;
+    }
+    case "powder": {
+      /* shake the mane out: clouds peel off and hang where they fell */
+      var pp=D.t/D.dur;
+      if(pp<.4)dragonTurnToward(Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z),1.3,dt);
+      bodyRoll=Math.sin(pp*Math.PI*5)*.17*(1-pp*.45);
+      bodyY=Math.abs(Math.sin(pp*Math.PI*2.5))*.24;
+      wingFlap=Math.sin(pp*Math.PI*4)*.85;
+      neckPitch=-.32+Math.sin(pp*Math.PI*5)*.14;jawOpen=.8;
+      for(var qi2=D.powderQueue.length-1;qi2>=0;qi2--){
+        var q=D.powderQueue[qi2];
+        if(D.t>=q.at){
+          D.powderQueue.splice(qi2,1);
+          if(!D.powderSfx){D.powderSfx=true;SFX.powder()}
+          spawnPowderCloud(q.x,q.z,q.fuse);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(rand(-1.6,1.6),rand(2.4,4.2),rand(-1.6,1.6))),
+            0xffa860,12,4.5,.7,.13,-1,2);
+        }
+      }
+      if(Math.random()<.8)
+        spawnParticles(D.pos.clone().add(new THREE.Vector3(rand(-3,3),rand(.6,3.6),rand(-3,3))),
+          0xffa860,3,3.4,.65,.12,-1.2,1.6);
+      if(pp>=1){D.powderQueue.length=0;D.decideT=rand(.35,.7);setDragonState("stalk",1)}
+      break;
+    }
+    case "nova": {
+      /* 飛行→スーパーノヴァ: rise over the hunter, gather every grain
+         of powder into one ball, then the whole circle goes up */
+      flying=true;
+      var np=D.t/D.dur;
+      if(np<.19){
+        var nk=np/.19;
+        D.pos.y=Math.sin(nk*Math.PI/2)*6.4;
+        if(distHD()>7){
+          D.pos.x=lerp(D.pos.x,H.pos.x,dt*1.2);
+          D.pos.z=lerp(D.pos.z,H.pos.z,dt*1.2);
+        }
+        dragonTurnToward(Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z),2.2,dt);
+        wingFlap=Math.sin(t*10)*.9;
+        bodyPitch=-.38*Math.sin(nk*Math.PI);
+        neckPitch=-.35;jawOpen=.7;
+        if(!D.novaSfx&&nk>.5){D.novaSfx=true;SFX.novaCharge()}
+        if(Math.random()<.85)
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(rand(-3.4,3.4),rand(.3,2.6),rand(-3.4,3.4))),
+            0xffa860,3,3,.8,.13,-2.4,2.6);
+      }else if(np<.72){
+        var ncp=(np-.19)/.53;
+        D.pos.y=6.4+Math.sin(t*2.4)*.35;
+        wingFlap=Math.sin(t*3.2)*.55+.25;
+        bodyPitch=.12;neckPitch=.45;jawOpen=.95;
+        dRefs.mouthGlow.scale.setScalar(.3+ncp*1.15);
+        dRefs.mouthLight.intensity=30+75*ncp;
+        novaGlow.g.visible=true;
+        novaGlow.g.position.set(D.pos.x,D.pos.y+2.5,D.pos.z);
+        var ngs=4+ncp*9+Math.sin(t*(6+ncp*14))*(.3+ncp*.7);
+        if(novaGlow.spr){
+          novaGlow.spr.scale.set(ngs,ngs,1);
+          novaGlow.spr.material.opacity=.5+.45*ncp;
+          novaGlow.spr.material.color.setHex(ncp>.8?0xffc23a:0xffa028);
+        }
+        novaGlow.core.scale.setScalar(.7+ncp*2.4);
+        novaGlow.core.material.opacity=.55+.45*ncp;
+        novaGlow.light.intensity=45+175*ncp;
+        /* powder streams in from the whole blast circle */
+        for(var ni=0;ni<3;ni++){
+          var na=rand(0,Math.PI*2),nr=rand(5,11);
+          spawnParticles(new THREE.Vector3(
+            D.pos.x+Math.cos(na)*nr,rand(.4,6.4),D.pos.z+Math.sin(na)*nr),
+            ni%2?0xffc23a:0xff7a26,2,1.1,.75,.15,-4.2,3);
+        }
+        G.shake=Math.max(G.shake,.12+ncp*.3);
+      }else{
+        if(!D.didHit){
+          D.didHit=true;
+          G.shake=.95;buzz([70,40,130]);
+          SFX.novaBoom();triggerRoarFx();
+          var boomPos=D.pos.clone().add(new THREE.Vector3(0,2.6,0));
+          spawnParticles(boomPos,0xff7a26,72,13.5,1.15,.2,3,5);
+          spawnParticles(boomPos,0xffc23a,46,9.5,.95,.17,2,4);
+          spawnParticles(boomPos,0xfff3c9,28,6,.7,.14,0,3);
+          spawnParticles(boomPos,0x554433,32,7.5,1.6,.2,-1.2,3);
+          for(var gi=0;gi<26;gi++){
+            var ga2=gi/26*Math.PI*2,gr=rand(4,11.2);
+            spawnParticles(new THREE.Vector3(
+              D.pos.x+Math.cos(ga2)*gr,.45,D.pos.z+Math.sin(ga2)*gr),
+              gi%2?0xff7a26:0xffc23a,3,5,.9,.16,5,5.5);
+          }
+          if(distHD()<11.5&&H.pos.y<2.6)hurtHunter(50,D.pos,20);
+        }
+        var ndp=(np-.72)/.28;
+        D.pos.y=lerp(6.4,0,ndp*ndp*(3-2*ndp));
+        wingFlap=Math.sin(t*6)*.6*(1-ndp);
+        bodyPitch=lerp(.3,0,ndp);neckPitch=.3;jawOpen=.6;
+        dRefs.mouthGlow.scale.multiplyScalar(Math.pow(.02,dt));
+        dRefs.mouthLight.intensity*=Math.pow(.02,dt);
+        novaGlow.g.position.set(D.pos.x,D.pos.y+2.5,D.pos.z);
+        if(novaGlow.spr){
+          var fgs=13+ndp*17;
+          novaGlow.spr.scale.set(fgs,fgs,1);
+          novaGlow.spr.material.opacity=(1-ndp)*.92;
+        }
+        novaGlow.core.scale.setScalar(3.1+ndp*5);
+        novaGlow.core.material.opacity=(1-ndp)*.95;
+        novaGlow.light.intensity=(1-ndp)*230;
+        if(ndp>.92&&Math.random()<.8)
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(rand(-3,3),.35,rand(-3,3))),
+            0xb09a72,4,4.5,.8,.14,5,2);
+      }
+      if(np>=1){
+        D.pos.y=0;hideNovaGlow();
+        dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
+        D.decideT=rand(.7,1.15);setDragonState("stalk",1);
       }
       break;
     }
@@ -5688,6 +5958,7 @@ function loop(now){
       updateHunter(dt);
       updateDragon(dt);
       updateProjectiles(dt);
+      updatePowder(dt);
       updateArrows(dt);
       updateTelegraphs(dt);
       updateHUD();
@@ -5716,6 +5987,7 @@ function loop(now){
         hRefs.scarf.rotation.x=.3+Math.sin(G.time*3.1)*.14;
       }
       updateProjectiles(dt);
+      updatePowder(dt);
       updateArrows(dt);
       updateTelegraphs(dt);
     }
