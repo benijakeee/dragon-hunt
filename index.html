@@ -5870,7 +5870,8 @@ function updateDragon(dt){
               D.pos.x+Math.cos(ga2)*gr,.45,D.pos.z+Math.sin(ga2)*gr),
               gi%2?0xff7a26:0xffc23a,3,5,.9,.16,5,5.5);
           }
-          if(distHD()<11.5&&H.pos.y<2.6)hurtHunter(50,D.pos,20);
+          /* one-hit kill: 9999 swamps every damage reduction in hurtHunter */
+          if(distHD()<11.5&&H.pos.y<2.6)hurtHunter(9999,D.pos,20);
         }
         var ndp=(np-.72)/.28;
         D.pos.y=lerp(6.4,0,ndp*ndp*(3-2*ndp));
