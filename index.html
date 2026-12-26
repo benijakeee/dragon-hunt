@@ -88,6 +88,7 @@
   #dmgLayer{position:absolute;inset:0;overflow:hidden}
   .dmg{position:absolute;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);transform:translate(-50%,-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
   .dmg.crit{color:#ffb03a;font-size:30px}
+  .dmg.giant{color:#ff7a26;font-size:46px;text-shadow:0 2px 4px #000,0 0 18px rgba(255,110,20,.9)}
   .dmg.weak{color:#ffd76a}
   .dmg.hurt{color:#ff8a66;font-size:19px}
   .dmg.small{font-size:17px}
@@ -894,7 +895,7 @@
           <button type="button" class="furDot fur-kuro" data-fur="kuro" aria-label="毛色：くろねこ" aria-pressed="false" title="くろねこ"></button>
           <button type="button" class="furDot fur-gray" data-fur="gray" aria-label="毛色：グレー" aria-pressed="false" title="グレー"></button>
         </div>
-        <span id="otomoNote">同行中：小さく斬る・回復の笛</span>
+        <span id="otomoNote">同行中：斬る・爆弾を投げる・回復の笛</span>
       </div>
       <button class="bigBtn" id="btnStart">出発する</button>
     </div>
@@ -1037,6 +1038,8 @@ var SFX={
   meow:function(){playTone(.2,"sine",820,1280,.1);playTone(.24,"sine",1280,920,.09,.15)},
   horn:function(){playTone(.5,"triangle",659,659,.16);playTone(.5,"triangle",784,784,.16,.22);playTone(.8,"triangle",1047,1047,.18,.44);playTone(.8,"sine",523,523,.08,.44)},
   otoDown:function(){playTone(.3,"sine",1100,420,.13);playNoise(.18,"lowpass",700,200,.16)},
+  otoBomb:function(){playNoise(.38,"bandpass",480,1900,.16);playTone(.32,"sine",680,1420,.055)},
+  otoBoom:function(){playNoise(.55,"lowpass",950,70,.5);playTone(.5,"sine",130,38,.45);playNoise(.3,"bandpass",2400,500,.18)},
   charged:function(){playNoise(.3,"bandpass",900,3200,.4);playTone(.3,"sawtooth",160,420,.08)},
   trueCharged:function(){playNoise(.45,"bandpass",700,4200,.5);playTone(.45,"sawtooth",140,560,.12);playTone(.55,"sine",1568,2093,.14,.02);playTone(.5,"sine",98,44,.32,.05)},
   sheath:function(){playNoise(.09,"highpass",3200,5200,.1);playTone(.12,"sine",1180,880,.07)},
@@ -4211,7 +4214,9 @@ function recordQuest(won,rank,elapsed){
 }
 /* ================= otomo companion (もふまる) =================
    A Palico-style companion cat: follows at the hunter's side, dashes
-   in for small slashes, blows a healing horn when the hunter is hurt,
+   in for small slashes, lobs bombs from mid-range, blows a healing
+   horn when the hunter is hurt (urgently, dropping everything, once
+   the hunter is below a third of their HP),
    and gets knocked flat (stars and all) instead of ever dying.
    Bringing it along raises monster HP x1.2 (see computeQ). The look
    carries over from the otomo prototype space: one floppy ear, blep
@@ -4228,13 +4233,21 @@ function otomoName(){
   var n=SAVE&&SAVE.otomo&&SAVE.otomo.name;
   return (typeof n==="string"&&n.trim())?n.trim():"もふまる";
 }
+/* hunter below a third of HP: the horn becomes the cat's whole job */
+function otomoUrgentHeal(){
+  return !H.dead&&!D.dead&&H.hp<H.maxHp/3;
+}
 var OTO={
   pos:new THREE.Vector3(2,0,17.5),heading:Math.PI,state:"follow",phase:"",t:0,
-  atkCd:3.5,healCd:0,iframes:0,walkPhase:0,moving:0,speed:0,
+  atkCd:3.5,healCd:0,bombCd:5.5,bombThrown:false,bombGiant:false,
+  healUrgent:false,
+  dPrevX:0,dPrevZ:-12,dVelX:0,dVelZ:0,
+  iframes:0,walkPhase:0,moving:0,speed:0,
   velX:0,velZ:0,anchorHeading:Math.PI,bubbleT:0,sayCd:0,startSayT:0,
   hitDone:false,healDone:false,noteT:0,tripCd:18,celebrated:false,
   pose:{y:0,z:0,lean:0,roll:0,squash:1,armR:-.35,armL:.35,headTilt:0,headYaw:0,eye:1,rotY:0}
 };
+var otoBombs=[];
 var otomoGroup=new THREE.Group();otomoGroup.visible=false;scene.add(otomoGroup);
 var oBody=new THREE.Group();otomoGroup.add(oBody);
 var oRefs={};
@@ -4270,6 +4283,27 @@ var OTO_MATS={};
     ball(g,padMat,.027,1,1.15,.4,.062,.055,0);
     parent.add(g);return g;
   }
+  /* round black bomb with a red band, gold cap, lit fuse, paw print */
+  function makeBomb(s){
+    var g=new THREE.Group();
+    ball(g,oMat(0x35313f,.45,.25),.21,1,1,1,0,0,0);
+    var band=new THREE.Mesh(new THREE.TorusGeometry(.205,.032,8,24),redMat);
+    band.rotation.x=Math.PI/2.6;g.add(band);
+    var cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,.09,12),goldMat);
+    cap.position.y=.2;g.add(cap);
+    var fuseCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0,.24,0),new THREE.Vector3(.05,.34,0),
+      new THREE.Vector3(.13,.4,0)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(fuseCurve,10,.018,6),brownMat));
+    var spark=ball(g,new THREE.MeshStandardMaterial({color:0xffd23e,
+      emissive:0xff8800,emissiveIntensity:1.6,roughness:.3}),
+      .045,1,1,1,.13,.42,0);
+    spark.castShadow=false;g.userData.spark=spark;
+    pads(g,0,-.02,.19,.72);
+    g.scale.setScalar(s||1);
+    return g;
+  }
+  oRefs.makeBomb=makeBomb;
   /* tail curling up the side, striped tip */
   var tail=new THREE.Group();tail.position.set(.34,.52,-.28);oBody.add(tail);
   oRefs.tail=tail;
@@ -4310,6 +4344,12 @@ var OTO_MATS={};
   boneG.add(new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.24,8),boneMat));
   [[-.045,.13],[.045,.13],[-.045,-.13],[.045,-.13]].forEach(function(bp){
     ball(boneG,boneMat,.05,1,1,1,bp[0],bp[1],0);
+  });
+  /* spare bombs strapped to the pack, ready to lob */
+  [-1,1].forEach(function(s){
+    var mini=makeBomb(.78);
+    mini.position.set(s*.37,-.2,.02);mini.rotation.z=-s*.45;
+    pack.add(mini);
   });
   /* torso: round body, potbelly under a too-small chest plate */
   ball(oBody,furMat,.45,1.05,.95,.92,0,.76,0);
@@ -4380,6 +4420,10 @@ var OTO_MATS={};
   var hornBell=new THREE.Mesh(new THREE.ConeGeometry(.13,.2,14),goldMat);
   hornBell.position.y=.46;horn.add(hornBell);
   ball(horn,padMat,.04,1,1,1,0,-.05,0);
+  /* bomb held overhead during the throw wind-up */
+  var heldBomb=makeBomb(1.15);
+  heldBomb.position.set(.07,-.42,.18);heldBomb.visible=false;
+  oRefs.armR.add(heldBomb);oRefs.heldBomb=heldBomb;
   /* round paw shield on the left paw */
   var shield=new THREE.Group();
   shield.position.set(-.18,-.3,.2);shield.rotation.set(-.1,.35,.1);
@@ -4525,13 +4569,102 @@ function resetOtomo(){
   var anch=otomoAnchor();
   OTO.pos.set(anch.x,0,anch.z);
   OTO.state="follow";OTO.phase="";OTO.t=0;
-  OTO.atkCd=3.5;OTO.healCd=0;OTO.iframes=0;OTO.moving=0;OTO.speed=0;
+  OTO.atkCd=3.5;OTO.healCd=0;OTO.bombCd=5.5;OTO.bombThrown=false;
+  OTO.bombGiant=false;
+  OTO.healUrgent=false;OTO.dPrevX=D.pos.x;OTO.dPrevZ=D.pos.z;
+  OTO.dVelX=0;OTO.dVelZ=0;
+  OTO.iframes=0;OTO.moving=0;OTO.speed=0;
   OTO.velX=0;OTO.velZ=0;OTO.bubbleT=0;OTO.sayCd=0;OTO.celebrated=false;
   OTO.tripCd=rand(14,24);OTO.startSayT=otomoOn()?.9:0;
+  clearOtomoBombs();
+  if(oRefs.heldBomb)oRefs.heldBomb.visible=false;
   otomoGroup.visible=false;
   hideOtomoSpeech();
   if(oRefs.slashMat)oRefs.slashMat.opacity=0;
   if(oRefs.stars)oRefs.stars.visible=false;
+}
+/* ---- lobbed bombs: arcing throw, lead on the monster, friendly
+   explosion (never hurts the hunter or the cat) ---- */
+function clearOtomoBombs(){
+  otoBombs.forEach(function(b){scene.remove(b.m)});
+  otoBombs.length=0;
+}
+function throwOtomoBomb(){
+  var sc=(Q&&Q.scale)||1,giant=OTO.bombGiant;
+  var from=new THREE.Vector3(
+    OTO.pos.x+Math.sin(OTO.heading)*.5,giant?1.45:1.2,
+    OTO.pos.z+Math.cos(OTO.heading)*.5);
+  var dist=Math.hypot(D.pos.x-from.x,D.pos.z-from.z);
+  var flight=clamp(dist/15,.55,1.1)*(giant?1.18:1);
+  var leadX=OTO.dVelX*flight*.55,leadZ=OTO.dVelZ*flight*.55;
+  var leadLen=Math.hypot(leadX,leadZ);
+  if(leadLen>4){leadX*=4/leadLen;leadZ*=4/leadLen}
+  var tx=D.pos.x+leadX,tz=D.pos.z+leadZ;
+  var tr=Math.hypot(tx,tz);
+  if(tr>29){tx*=29/tr;tz*=29/tr}
+  var ty=D.pos.y+1.5*sc,g=20;
+  var vel=new THREE.Vector3((tx-from.x)/flight,
+    (ty-from.y+.5*g*flight*flight)/flight,(tz-from.z)/flight);
+  var m=oRefs.makeBomb(giant?3.6:1.25);m.position.copy(from);scene.add(m);
+  otoBombs.push({m:m,vel:vel,t:0,flight:flight,trail:0,giant:giant,
+    spin:rand(giant?2.6:6,giant?4:9)*(Math.random()<.5?-1:1)});
+  SFX.otoBomb();
+}
+function explodeOtomoBomb(b){
+  var p=b.m.position.clone(),sc=(Q&&Q.scale)||1,giant=b.giant;
+  SFX.otoBoom();
+  if(giant)SFX.boom();
+  G.shake=Math.min(.85,G.shake+(giant?.55:.22));
+  var k=giant?2.4:1;
+  spawnParticles(p,0xff7a26,Math.round(34*k),8*k,.8,.15*k,5,4*k);
+  spawnParticles(p,0xffc23a,Math.round(22*k),6*k,.65,.13*k,3,3.5*k);
+  spawnParticles(p,0xfff3c9,Math.round(12*k),4*k,.5,.11*k,1,2.5*k);
+  spawnParticles(p,0x554433,Math.round(14*k),3.5*k,1.1,.17*k,-1.5,2.5*k);
+  if(giant){
+    spawnParticles(p,0xff4a26,44,11,1,.2,4,5.5);
+    spawnParticles(p,0xffffff,26,7,.6,.14,2,4);
+  }
+  var d=Math.hypot(D.pos.x-p.x,D.pos.z-p.z);
+  if(!D.dead&&D.pos.y<4&&d<(giant?7.2:4.6)*sc+(giant?1:.6)){
+    if(giant){
+      /* exactly 300 shown, even through high-rank defence */
+      damageDragon(Math.round(300*((Q&&Q.def)||1)),null,p,true,
+        {otomo:true,poiseBase:240,giant:true});
+      G.hitstop=Math.max(G.hitstop,.1);
+      sayOtomo("どっかーーんにゃ！！",2.2);OTO.sayCd=5;
+    }else{
+      var dmg=rand(50,64);
+      if(D.state==="stagger"||D.state==="crash")dmg*=1.25;
+      damageDragon(Math.round(dmg),null,p,false,{otomo:true,poiseBase:75});
+    }
+  }else if(!D.dead&&(giant||OTO.sayCd<=0)){
+    sayOtomo(giant?"でかいの、はずれたにゃ…":"はずれたにゃ…",1.8);
+    OTO.sayCd=5;
+  }
+}
+function updateOtomoBombs(dt){
+  for(var i=otoBombs.length-1;i>=0;i--){
+    var b=otoBombs[i];b.t+=dt;b.trail-=dt;
+    b.vel.y-=20*dt;
+    b.m.position.addScaledVector(b.vel,dt);
+    b.m.rotation.x+=b.spin*dt;b.m.rotation.z+=b.spin*.6*dt;
+    var spark=b.m.userData.spark;
+    if(spark)spark.scale.setScalar(1+.55*Math.sin(G.time*34+i*2));
+    if(b.trail<=0){
+      b.trail=.035;
+      spawnParticles(
+        b.m.position.clone().add(new THREE.Vector3(0,b.giant?.85:.3,0)),
+        0xffa028,b.giant?3:1,.5,.35,b.giant?.16:.08,-1,1);
+    }
+    var p=b.m.position,sc=(Q&&Q.scale)||1;
+    var impact=!D.dead&&b.t>.25&&D.pos.y<4&&
+      Math.hypot(D.pos.x-p.x,D.pos.z-p.z)<(b.giant?3.4:2.4)*sc&&
+      p.y<D.pos.y+3.2*sc&&p.y>D.pos.y-.5;
+    if(impact||b.t>=b.flight||p.y<=.32){
+      explodeOtomoBomb(b);
+      scene.remove(b.m);otoBombs.splice(i,1);
+    }
+  }
 }
 function knockOtomo(fromPos){
   if(OTO.state==="down"||OTO.iframes>0)return;
@@ -4539,6 +4672,8 @@ function knockOtomo(fromPos){
   var d=Math.hypot(dx,dz);
   if(d<.01){dx=rand(-1,1);dz=rand(-1,1);d=Math.hypot(dx,dz)}
   OTO.velX=dx/d*9.5;OTO.velZ=dz/d*9.5;
+  if(OTO.state==="bomb"&&!OTO.bombThrown)
+    OTO.bombCd=Math.min(OTO.bombCd,3);
   OTO.state="down";OTO.phase="";OTO.t=0;OTO.moving=0;
   sayOtomo(Math.random()<.5?"いたいにゃ〜！":"め、まわるにゃ…",2.2);
   SFX.otoDown();
@@ -4598,6 +4733,28 @@ function updateOtomo(dt){
   var danger=otomoDanger();
   if(danger)knockOtomo(danger);
   OTO.t+=dt;
+  if(OTO.atkCd>0)OTO.atkCd-=dt;
+  if(OTO.healCd>0)OTO.healCd-=dt;
+  if(OTO.bombCd>0)OTO.bombCd-=dt;
+  var urgent=otomoUrgentHeal();
+  /* below a third: never wait out a long horn cooldown */
+  if(urgent&&OTO.state!=="heal"&&OTO.healCd>5)OTO.healCd=5;
+  if(dt>0){
+    var dvx=(D.pos.x-OTO.dPrevX)/dt,dvz=(D.pos.z-OTO.dPrevZ)/dt;
+    var dsp=Math.hypot(dvx,dvz);
+    if(dsp>26){dvx*=26/dsp;dvz*=26/dsp}
+    OTO.dVelX+=(dvx-OTO.dVelX)*Math.min(1,dt*5);
+    OTO.dVelZ+=(dvz-OTO.dVelZ)*Math.min(1,dt*5);
+    OTO.dPrevX=D.pos.x;OTO.dPrevZ=D.pos.z;
+  }
+  /* below a third: abandon the attack / bomb / pratfall and go heal */
+  if(urgent&&(OTO.state==="attack"||OTO.state==="bomb"||
+      OTO.state==="trip")){
+    if(OTO.state==="bomb"&&!OTO.bombThrown)
+      OTO.bombCd=Math.min(OTO.bombCd,2.5);
+    OTO.state="follow";OTO.phase="";OTO.t=0;OTO.moving=0;
+    if(OTO.sayCd<=0){sayOtomo("たいへんにゃ！いくにゃ！",1.8);OTO.sayCd=4}
+  }
   var sc=(Q&&Q.scale)||1;
   var distDragon=Math.hypot(OTO.pos.x-D.pos.x,OTO.pos.z-D.pos.z);
   var distHunter=Math.hypot(OTO.pos.x-H.pos.x,OTO.pos.z-H.pos.z);
@@ -4613,7 +4770,7 @@ function updateOtomo(dt){
     var decay=Math.pow(.02,dt);
     OTO.velX*=decay;OTO.velZ*=decay;
     OTO.moving=0;
-    if(OTO.t>=2.7){
+    if(OTO.t>=(urgent?1.75:2.7)){
       OTO.state="follow";OTO.t=0;OTO.iframes=2.5;
       OTO.atkCd=Math.max(OTO.atkCd,2.5);
       if(Math.random()<.6)sayOtomo("へっちゃらにゃ！たぶん！",2);
@@ -4622,7 +4779,7 @@ function updateOtomo(dt){
     OTO.pos.x+=OTO.velX*dt;OTO.pos.z+=OTO.velZ*dt;
     OTO.velX*=Math.pow(.05,dt);OTO.velZ*=Math.pow(.05,dt);
     OTO.moving=0;
-    if(OTO.t>=1.15){OTO.state="follow";OTO.t=0;OTO.iframes=Math.max(OTO.iframes,.8)}
+    if(OTO.t>=(urgent?.55:1.15)){OTO.state="follow";OTO.t=0;OTO.iframes=Math.max(OTO.iframes,.8)}
   }else if(OTO.state==="heal"){
     OTO.moving=0;
     OTO.heading=angLerp(OTO.heading,
@@ -4633,9 +4790,9 @@ function updateOtomo(dt){
       spawnParticles(OTO.pos.clone().add(new THREE.Vector3(rand(-.4,.4),1.5,rand(-.4,.4))),
         Math.random()<.5?0x9fe8a8:0xffb7cd,3,1.6,.8,.09,-1.5,2);
     }
-    if(!OTO.healDone&&OTO.t>=.85){
+    if(!OTO.healDone&&OTO.t>=(OTO.healUrgent?.68:.85)){
       OTO.healDone=true;
-      var healed=Math.min(40,H.maxHp-H.hp);
+      var healed=Math.min(OTO.healUrgent?55:40,H.maxHp-H.hp);
       if(healed>0&&!H.dead){
         H.hp+=healed;
         spawnDmgNum(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),
@@ -4645,7 +4802,20 @@ function updateOtomo(dt){
         updateHUD();
       }
     }
-    if(OTO.t>=1.7){OTO.state="follow";OTO.t=0}
+    if(OTO.t>=(OTO.healUrgent?1.45:1.7)){OTO.state="follow";OTO.t=0}
+  }else if(OTO.state==="bomb"){
+    OTO.moving=0;
+    OTO.heading=angLerp(OTO.heading,
+      Math.atan2(D.pos.x-OTO.pos.x,D.pos.z-OTO.pos.z),dt*12);
+    if(D.dead||H.dead){OTO.state="follow";OTO.t=0}
+    else if(!OTO.bombThrown&&OTO.t>=.55){
+      OTO.bombThrown=true;
+      throwOtomoBomb();
+    }
+    if(OTO.state==="bomb"&&OTO.t>=1.15){
+      OTO.state="follow";OTO.phase="";OTO.t=0;
+      OTO.atkCd=Math.max(OTO.atkCd,2.2);
+    }
   }else if(OTO.state==="attack"){
     if(OTO.phase==="chase"){
       var dx=OTO.pos.x-D.pos.x,dz=OTO.pos.z-D.pos.z;
@@ -4691,18 +4861,21 @@ function updateOtomo(dt){
       }
     }
   }else{ /* follow */
-    if(OTO.atkCd>0)OTO.atkCd-=dt;
-    if(OTO.healCd>0)OTO.healCd-=dt;
     if(OTO.tripCd>0)OTO.tripCd-=dt;
-    var wantHeal=!H.dead&&!D.dead&&OTO.healCd<=0&&H.hp<=H.maxHp*.45;
-    if(wantHeal&&distHunter<6.5){
+    var wantHeal=!H.dead&&!D.dead&&H.hp<=H.maxHp*.45;
+    /* below a third the cat seeks the hunter even while the horn is
+       still cooling down, and does nothing else until it has blown */
+    var seekHeal=wantHeal&&(urgent||OTO.healCd<=0);
+    if(seekHeal&&OTO.healCd<=0&&distHunter<(urgent?9.5:6.5)){
       OTO.state="heal";OTO.t=0;OTO.healDone=false;OTO.noteT=0;OTO.moving=0;
-      OTO.healCd=45;
-      sayOtomo("まかせてにゃ！回復の笛にゃ♪",2.6);
+      OTO.healUrgent=urgent;
+      OTO.healCd=urgent?16:38;
+      sayOtomo(urgent?"たいへんにゃ！回復の笛にゃ♪"
+                     :"まかせてにゃ！回復の笛にゃ♪",2.6);
       SFX.horn();
     }else{
       var anchor=otomoAnchor();
-      var tx=wantHeal?H.pos.x:anchor.x,tz=wantHeal?H.pos.z:anchor.z;
+      var tx=seekHeal?H.pos.x:anchor.x,tz=seekHeal?H.pos.z:anchor.z;
       var dAnchor=Math.hypot(tx-OTO.pos.x,tz-OTO.pos.z);
       if(distHunter>16){
         OTO.pos.set(anchor.x,0,anchor.z);
@@ -4710,8 +4883,9 @@ function updateOtomo(dt){
           0xfff1dc,16,3,.6,.1,4,2);
         sayOtomo("まってにゃ〜！",1.8);
       }else{
-        var speed=wantHeal?10:dAnchor>7?10:dAnchor>3?7.2:dAnchor>1.2?4.6:2.6;
-        moveOtomoToward(tx,tz,speed,dt,wantHeal?2.2:.5);
+        var speed=seekHeal?(urgent?11.5:10)
+          :dAnchor>7?10:dAnchor>3?7.2:dAnchor>1.2?4.6:2.6;
+        moveOtomoToward(tx,tz,speed,dt,seekHeal?2.2:.5);
       }
       /* keep out of the monster's body while just following */
       if(!D.dead&&distDragon<3.4*sc&&D.pos.y<3){
@@ -4725,22 +4899,38 @@ function updateOtomo(dt){
         var look=D.dead?H.pos:(distHD()<24?D.pos:H.pos);
         OTO.heading=angLerp(OTO.heading,
           Math.atan2(look.x-OTO.pos.x,look.z-OTO.pos.z),dt*4);
-        if(OTO.sayCd<=0&&Math.random()<dt*.02){
+        if(seekHeal&&OTO.healCd>0&&OTO.sayCd<=0){
+          sayOtomo("いま吹くにゃ！まってにゃ！",1.8);OTO.sayCd=5;
+        }else if(!seekHeal&&OTO.sayCd<=0&&Math.random()<dt*.02){
           sayOtomo(["おなかすいたにゃ〜","ドラゴン、でかい…にゃ",
             "ぼくがまもるにゃ！たぶん！"][Math.floor(Math.random()*3)],2.2);
           OTO.sayCd=14;
         }
       }
       /* the occasional pratfall at full trot */
-      if(OTO.moving&&OTO.speed>6&&OTO.tripCd<=0&&Math.random()<dt*.25){
+      if(!seekHeal&&OTO.moving&&OTO.speed>6&&OTO.tripCd<=0&&Math.random()<dt*.25){
         OTO.state="trip";OTO.t=0;OTO.tripCd=rand(16,26);
         OTO.velX=Math.sin(OTO.heading)*4.5;
         OTO.velZ=Math.cos(OTO.heading)*4.5;
         sayOtomo("いまのは わざとにゃ",1.8);
         SFX.otoDown();
       }
+      /* lob a bomb from mid-range whenever one is ready */
+      else if(!seekHeal&&OTO.bombCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
+          ["fly","dive","takeoff","apoc","nova","burrow"].indexOf(D.state)<0&&
+          distDragon>=4&&distDragon<23){
+        OTO.state="bomb";OTO.phase="";OTO.t=0;OTO.bombThrown=false;
+        OTO.moving=0;OTO.bombCd=rand(10,14);
+        OTO.bombGiant=Math.random()<.05;
+        if(OTO.bombGiant){
+          sayOtomo("でっかいの、いくにゃ！！",2);OTO.sayCd=5;
+        }else if(OTO.sayCd<=0){
+          sayOtomo(Math.random()<.5?"爆弾いくにゃ！":"どっかーんにゃ！",1.6);
+          OTO.sayCd=5;
+        }
+      }
       /* dash in for a slash every few seconds */
-      else if(OTO.atkCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
+      else if(!seekHeal&&OTO.atkCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
           ["fly","dive","takeoff","apoc","nova","burrow"].indexOf(D.state)<0&&
           (distHD()<26||distDragon<18)){
         OTO.state="attack";OTO.phase="chase";OTO.t=0;
@@ -4758,15 +4948,26 @@ function animateOtomo(dt){
   var d={y:0,z:0,lean:0,roll:0,squash:1,armR:-.35,armL:.35,
     headTilt:0,headYaw:0,eye:1,rotY:0};
   var hopY=0,tailSpeed=2.2,tailAmp=.22,slashOn=0,dizzy=0;
-  var healing=OTO.state==="heal";
+  var healing=OTO.state==="heal",bombing=OTO.state==="bomb";
   oRefs.horn.visible=healing;
-  oRefs.sword.visible=!healing;
-  oRefs.brows.forEach(function(b){b.visible=OTO.state==="attack"});
+  oRefs.sword.visible=!healing&&!bombing;
+  if(oRefs.heldBomb){
+    oRefs.heldBomb.visible=bombing&&!OTO.bombThrown;
+    oRefs.heldBomb.scale.setScalar(OTO.bombGiant?3.3:1.15);
+    oRefs.heldBomb.position.set(.07,OTO.bombGiant?-.62:-.42,
+      OTO.bombGiant?.3:.18);
+    var hSpark=oRefs.heldBomb.userData.spark;
+    if(hSpark&&oRefs.heldBomb.visible)
+      hSpark.scale.setScalar(1+.55*Math.sin(t*34));
+  }
+  oRefs.brows.forEach(function(b){
+    b.visible=OTO.state==="attack"||bombing});
 
   if(OTO.state==="down"){
     var p=OTO.t;
     hopY=p<.45?Math.sin(p/.45*Math.PI)*1.1:0;
-    var fall=clamp((p-.3)/.35,0,1),getup=clamp((p-2.25)/.4,0,1);
+    var fall=clamp((p-.3)/.35,0,1),
+        getup=clamp((p-((otomoUrgentHeal()?1.75:2.7)-.45))/.4,0,1);
     d.lean=1.25*fall-1.25*getup;
     d.roll=Math.sin(p*7)*.5*(1-fall)+.25*fall*(1-getup);
     d.y=-.15*fall+.15*getup;
@@ -4776,7 +4977,8 @@ function animateOtomo(dt){
     tailSpeed=6;tailAmp=.35;
   }else if(OTO.state==="trip"){
     var tp=OTO.t;
-    var tfall=clamp(tp/.18,0,1),tget=clamp((tp-.75)/.35,0,1);
+    var tfall=clamp(tp/.18,0,1),
+        tget=clamp((tp-(otomoUrgentHeal()?.25:.75))/.35,0,1);
     d.lean=1.15*tfall-1.15*tget;
     d.y=-.12*tfall+.12*tget+.15*Math.sin(tget*Math.PI);
     d.armR=-2.5*tfall+2.15*tget;d.armL=2.5*tfall-2.15*tget;
@@ -4784,14 +4986,35 @@ function animateOtomo(dt){
     dizzy=tfall*(1-tget)*.8;
     tailSpeed=6;tailAmp=.35;
   }else if(healing){
-    d.y=Math.abs(Math.sin(t*5))*.09;
-    d.squash=1+.05*Math.sin(t*5);
-    d.roll=.08*Math.sin(t*5);
-    d.armR=-2.15+.25*Math.sin(t*5);   /* horn to the mouth */
-    d.armL=1.5+.4*Math.sin(t*5+1.2);  /* waving along */
+    var hs=OTO.healUrgent?6.6:5;
+    d.y=Math.abs(Math.sin(t*hs))*.09;
+    d.squash=1+.05*Math.sin(t*hs);
+    d.roll=.08*Math.sin(t*hs);
+    d.armR=-2.15+.25*Math.sin(t*hs);   /* horn to the mouth */
+    d.armL=1.5+.4*Math.sin(t*hs+1.2);  /* waving along */
     d.headTilt=.18*Math.sin(t*2.5);
     d.eye=.14;
     tailSpeed=7;tailAmp=.4;
+  }else if(bombing){
+    var bp=OTO.t,gf=OTO.bombGiant?1:0;
+    if(bp<.55){ /* wind up: bomb overhead, crouch back */
+      var w=clamp(bp/.55,0,1);w=w*w*(3-2*w);
+      d.armR=lerp(-.45,-2.95,w);
+      d.armL=lerp(.45,gf?2.75:1.15,w);
+      d.lean=lerp(.05,gf?-.48:-.32,w);
+      d.y=-(.1+.09*gf)*w;d.squash=1-(.1+.09*gf)*w;
+      d.headTilt=-.12*w;
+      if(gf)d.roll=.07*Math.sin(t*26)*w; /* straining wobble */
+    }else{ /* throw: swing through with a hop */
+      var s2=clamp((bp-.55)/.28,0,1),e2=1-Math.pow(1-s2,3);
+      hopY=Math.sin(clamp((bp-.5)/.55,0,1)*Math.PI)*(.42-.14*gf);
+      d.armR=lerp(-2.95,-.55,e2);
+      d.armL=lerp(gf?2.75:1.15,.5,e2);
+      d.lean=lerp(gf?-.48:-.32,.42+.16*gf,e2)*clamp(1-(bp-.95)/.2,0,1);
+      d.squash=1+.08*Math.sin(s2*Math.PI);
+      d.y=.05*Math.sin(s2*Math.PI);
+    }
+    d.eye=.6;tailSpeed=6;tailAmp=.36;
   }else if(OTO.state==="attack"&&OTO.phase==="strike"){
     var sp=clamp(OTO.t/.6,0,1);
     hopY=Math.sin(sp*Math.PI)*.55;
@@ -4937,7 +5160,7 @@ function refreshOtomoUI(){
     });
   $("otomoBar").classList.toggle("off",!on);
   $("otomoNote").textContent=on
-    ?"同行中：小さく斬る・回復の笛"
+    ?"同行中：斬る・爆弾を投げる・回復の笛"
     :"ソロ狩猟";
   applyOtomoFur();
 }
@@ -5578,7 +5801,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     spawnParticles(pos,0xffffff,16,5,.45,.09,2,2);
     buzz([25,25,60]);
   }
-  spawnDmgNum(pos,dmg,isOtomo?"small oto":(crit||isTrue||isCounterHit)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
+  spawnDmgNum(pos,dmg,isOtomo?((opts&&opts.giant)?"crit giant oto":"small oto"):(crit||isTrue||isCounterHit)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
   /* part damage */
   if(D.parts[part]&&!D.parts[part].broken){
     D.parts[part].hp-=dmg;
@@ -8250,6 +8473,7 @@ function loop(now){
       updateHunter(dt);
       updateDragon(dt);
       updateOtomo(dt);
+      updateOtomoBombs(dt);
       updateProjectiles(dt);
       updatePowder(dt);
       updateArrows(dt);
@@ -8287,6 +8511,7 @@ function loop(now){
         }
         hRefs.scarf.rotation.x=.3+Math.sin(G.time*3.1)*.14;
       }
+      updateOtomoBombs(dt);
       updateProjectiles(dt);
       updatePowder(dt);
       updateArrows(dt);
