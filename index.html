@@ -92,6 +92,8 @@
   .dmg.hurt{color:#ff8a66;font-size:19px}
   .dmg.small{font-size:17px}
   #hurtVignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 46%,rgba(190,20,0,.55) 100%);opacity:0;transition:opacity .12s}
+  /* tachi counter window: no screen-wide glow -- the hunter alone lights
+     up (a halo sprite on the character, see setCounterGlow) */
   #flashWhite{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   /* ---------- touch controls ---------- */
   #touchUI{position:absolute;inset:0;pointer-events:none;display:none}
@@ -127,14 +129,9 @@
   #sheathTag{border-color:#57d8b8;background:rgba(6,38,34,.86);color:#d8fff2;
     text-shadow:0 1px 4px #000,0 0 12px rgba(87,216,184,.9);
     box-shadow:0 0 16px rgba(87,216,184,.6),0 4px 14px rgba(0,0,0,.5)}
-  #sheathTag.urgent{border-color:#ffd76a;background:rgba(64,32,4,.92);color:#fff3c9;
-    font-size:16px;text-shadow:0 1px 4px #000,0 0 14px rgba(255,190,60,1);
-    box-shadow:0 0 22px rgba(255,190,60,.95),0 4px 14px rgba(0,0,0,.5)}
   @media (orientation:landscape) and (max-height:540px){
-    #sheathTag{right:10px;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12px;padding:3px 8px}
-    #sheathTag.urgent{font-size:14px}}
+    #sheathTag{right:10px;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12px;padding:3px 8px}}
   body.forceLand #sheathTag{right:10px;bottom:168px;font-size:12px;padding:3px 8px}
-  body.forceLand #sheathTag.urgent{font-size:14px}
   @media (min-width:900px) and (pointer:fine){
     #stickBase{opacity:.55;width:104px;height:104px}
     #btnAtk{width:80px;height:80px} #btnDodge{right:114px}
@@ -2987,6 +2984,15 @@ var hRefs={};
   var arc=new THREE.Mesh(new THREE.TorusGeometry(1.85,.13,6,26,2.1),
     new THREE.MeshBasicMaterial({color:0xbfe2ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
   arc.rotation.x=Math.PI/2.25;arc.position.y=1.25;hunter.add(arc);hRefs.arc=arc;
+  /* tachi counter cue: a halo on the hunter's own body, nothing on the
+     screen around him. Shown only inside the 見切り window. */
+  if(window.__glowTex){
+    var cGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,
+      color:0xffd76a,transparent:true,opacity:0,depthWrite:false,
+      blending:THREE.AdditiveBlending}));
+    cGlow.scale.set(3.4,3.4,1);cGlow.position.y=1.25;cGlow.visible=false;
+    hunter.add(cGlow);hRefs.counterGlow=cGlow;
+  }
   hRefs.armorMat=armor;
   /* dual blades, one short curved blade per hand (shown when selected) */
   var dualEdgeMat=M(0x9fe8ff,.25,{metalness:.6,emissive:0x1a5a6e,emissiveIntensity:.7});
@@ -3429,7 +3435,7 @@ function updateHUD(){
       $("dualGaugeLabel").textContent=H.gaugeBuff?"鬼 人 化":"連撃ゲージ";
     }else{
       $("dualGaugeWrap").classList.toggle("buff",H.counterWindow>0||H.gauge>=40);
-      $("dualGaugeLabel").textContent=H.counterWindow>0?"今だ！離せ！":
+      $("dualGaugeLabel").textContent=
         H.sheath?"納 刀 構 え":H.gauge>=40?"抜刀ゲージ・強化可":"抜刀ゲージ";
     }
   }
@@ -3512,7 +3518,7 @@ var WEAPONS={
      builds the 抜刀ゲージ (faster the longer the chain runs); holding
      sheathes the blade, and releasing as a monster hit connects turns
      it into a draw counter (gauge 40 spent = empowered). */
-  tachi:{name:"太刀",def:100,dmgTaken:1.1,poiseMul:.8,moveMul:1.12}
+  tachi:{name:"太刀",def:100,dmgTaken:1.1,poiseMul:.7,moveMul:1.12}
 };
 var WEAPON_IDS=["sword","tachi","dual","bow"];
 var weapon="sword";
@@ -4461,7 +4467,8 @@ function setTrueChargeReady(on){
 /* ---- tachi: sheath stance & draw counter ----
    Holding attack past the tap threshold sheathes the blade. A monster
    hit that would connect while sheathed does not land at once: it opens
-   a short 見切り window (slight slow-mo, 「今だ！離せ！」). Releasing in
+   a short 見切り window (slight slow-mo and the hunter himself glowing
+   -- no text cue, nothing else on screen). Releasing in
    the window negates the hit and answers with a draw counter. There is
    no plain draw slash: releasing outside the window just drops the
    stance without attacking, and letting the window lapse takes the
@@ -4470,11 +4477,19 @@ function setTrueChargeReady(on){
 function setSheathTag(mode){
   var tag=$("sheathTag");if(!tag)return;
   tag.classList.toggle("show",!!mode);
-  tag.classList.toggle("urgent",mode==="urgent");
-  tag.textContent=mode==="urgent"?"今だ！指を離せ！":"納刀構え…攻撃に合わせて離せ！";
+  /* the tag never changes during the 見切り window: the release cue is
+     the hunter himself glowing, nothing else on screen */
+  tag.textContent="納刀構え…攻撃に合わせて離せ！";
+}
+function setCounterGlow(on){
+  /* character only: halo sprite on the hunter, no screen/button glow.
+     The pulse itself is animated in animateHunter while it is visible. */
+  var g=hRefs.counterGlow;if(!g)return;
+  g.visible=!!on;
+  if(!on)g.material.opacity=0;
 }
 function clearCounterPending(){
-  H.counterPending=null;H.counterWindow=0;
+  H.counterPending=null;H.counterWindow=0;setCounterGlow(false);
   if(H.counterSlow){H.counterSlow=false;if(G.slowmo===.38)G.slowmo=1}
 }
 function counterPowerFromGauge(){
@@ -4537,7 +4552,7 @@ function hunterAttack(chargeLvl,opts){
   if(dual)SFX.slashDual();
   else if(H.isCounter){SFX.counter();buzz([25,25,60]);counterFx(H.isCounter);
     banner(H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
-      H.isCounter>1?"ゲージ40消費 ― 一閃":"見切った ― 一閃",1100);
+      H.isCounter>1?"ゲージ40消費 ― 一閃":"一閃",1100);
     H.iframes=Math.max(H.iframes,.65)}
   else if(H.isDraw){SFX.drawSlash();buzz(16)}
   else if(tachi)SFX.drawSlash();
@@ -4553,7 +4568,9 @@ function resolveHunterHit(rollHit){
   if(D.dead)return false;
   var d=distHD();
   var dual=weapon==="dual",tachi=weapon==="tachi";
-  var reach=D.pos.y>3.5?0:dual?5.9:H.isCounter?8.6:tachi?6.9:6.4;
+  /* greatsword reach 7.04 = 6.4 x1.1 (longer blade, hits from a step
+     further out); dual/tachi/counter reaches unchanged */
+  var reach=D.pos.y>3.5?0:dual?5.9:H.isCounter?8.6:tachi?6.9:7.04;
   if(d>reach)return false;
   var toD=angleToDragon();
   /* the dodge slash spins both blades around the hunter, so it connects
@@ -4569,7 +4586,7 @@ function resolveHunterHit(rollHit){
   if(!best)best=anchors[4];
   var base=rollHit?26*(H.gaugeBuff?1.45:1):
     dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):
-    tachi?(H.isCounter?(H.isCounter>1?235:165):H.isDraw?78:[34,38,44,58][H.combo]):
+    tachi?(H.isCounter?(H.isCounter>1?188:132):H.isDraw?64:[29,32,37,48][H.combo]):
     H.charge>.12?85+H.charge*150:[48,54,72][H.combo];
   var crit=Math.random()<.13;
   var dmg=base*best.mult*rand(.92,1.08)*(crit?1.5:1);
@@ -4583,7 +4600,7 @@ function resolveHunterHit(rollHit){
   dmg=Math.round(dmg*trueMul);
   damageDragon(dmg,best.name,best.pos,crit,
     trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:trueMul}:
-    H.isCounter?{counter:H.isCounter,poiseBase:poiseBase,poiseMul:H.isCounter>1?1.6:1.3}:
+    H.isCounter?{counter:H.isCounter,poiseBase:poiseBase,poiseMul:H.isCounter>1?1.35:1.1}:
     H.isDraw?{draw:true}:null);
   return true;
 }
@@ -4598,8 +4615,8 @@ function damageDragon(dmg,part,pos,crit,opts){
     /* chain: hits landed in quick succession raise the gauge faster */
     H.gaugeIdle=0;
     H.chain=H.chainT>0?H.chain+1:1;H.chainT=2.4;
-    var gain=(opts&&opts.counter)?(opts.counter>1?8:24):
-      (opts&&opts.draw)?10:5+Math.min(H.chain,10)*1.1+(crit?2:0);
+    var gain=(opts&&opts.counter)?(opts.counter>1?6:14):
+      (opts&&opts.draw)?8:4+Math.min(H.chain,10)*.8+(crit?2:0);
     H.gauge=clamp(H.gauge+gain,0,100);
   }
   if(weapon==="dual"){
@@ -4800,10 +4817,12 @@ function hurtHunter(dmg,fromPos,knock,force){
       H.sheath=true;
       H.counterPending={dmg:dmg,fromPos:fromPos.clone(),knock:knock};
       H.counterWindow=.42;H.counterSlow=true;G.slowmo=.38;
-      setSheathTag("urgent");
-      banner("見切った！","今、指を離せ！",750);
+      /* no text, no screen glow: the hunter lighting up is the cue */
+      setCounterGlow(true);
       SFX.ping();buzz([20,30,20]);
-      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0x57d8b8,22,4.5,.5,.09,-1,2);
+      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0x57d8b8,34,5.5,.55,.1,-1,2.2);
+      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0xffffff,16,4.5,.45,.085,0,2);
+      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0xffd76a,18,5,.5,.09,1,2);
       updateHUD();
       return false;
     }
@@ -5896,7 +5915,7 @@ function updateHunter(dt){
          shuffle, eyes on the dragon, stamina trickling away so the
          stance cannot be camped forever. */
       if(held>=.28&&!H.sheath){
-        H.sheath=true;setSheathTag(H.counterPending?"urgent":"sheath");
+        H.sheath=true;setSheathTag("sheath");
         SFX.sheath();buzz(8);updateHUD();
       }
       if(H.sheath){
@@ -6219,6 +6238,12 @@ function updateHunter(dt){
     hRefs.nock.visible=H.charging||(H.action==="shoot"&&H.actionT<.05);
     if(!aiming&&H.action!=="roll"&&H.action!=="drink"&&!H.dead)
       hRefs.armL.rotation.x=-.25+swing*.3;
+  }
+  /* counter halo: fast pulse on the hunter's body during the window */
+  if(hRefs.counterGlow&&hRefs.counterGlow.visible){
+    var cp=.5+.5*Math.sin(t*26);
+    hRefs.counterGlow.material.opacity=.55+.45*cp;
+    var cs=3.1+.55*cp;hRefs.counterGlow.scale.set(cs,cs,1);
   }
   /* i-frame blink */
   hBody.visible=!(H.iframes>.25&&Math.floor(t*18)%2===0);
