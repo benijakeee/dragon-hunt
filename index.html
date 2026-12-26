@@ -76,7 +76,6 @@
     background:#8c2b16;border:1.5px solid #ffe2a0;color:#fff3d6;font-size:12px;font-weight:900;
     display:grid;place-items:center;padding:0 5px;text-shadow:none}
   .btnCount.empty{background:rgba(40,28,18,.92);color:#a08c66;border-color:rgba(232,197,132,.4)}
-  #firstGuide{display:none}
   #rankNote{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;color:#cdbb96;margin-top:2px;min-height:16px}
   #banner{position:absolute;top:31%;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transform:scale(1.06);transition:opacity .25s,transform .25s}
   #banner.show{opacity:1;transform:scale(1)}
@@ -132,16 +131,10 @@
   .panel::-webkit-scrollbar{display:none}
   .questTag{display:inline-block;background:#8c2b16;color:#ffe9c9;font-weight:900;letter-spacing:.34em;font-size:12px;padding:4px 14px 4px 18px;border:1px solid #e8c584;transform:rotate(-1.2deg)}
   h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(44px,9vw,72px);margin:10px 0 0;line-height:1.05;letter-spacing:.08em;color:#fff3d6;text-shadow:0 4px 22px rgba(0,0,0,.85)}
-  .subTitle{font-family:"Shippori Mincho B1",serif;font-size:clamp(17px,3.6vw,23px);letter-spacing:.42em;color:#e8c584;margin-top:6px;text-shadow:0 2px 8px #000}
   .questCard{margin-top:13px;background:linear-gradient(180deg,rgba(46,29,15,.94),rgba(26,16,8,.96));border:1px solid #a97f3f;outline:3px double rgba(169,127,63,.5);outline-offset:-7px;border-radius:6px;padding:18px 20px 16px;box-shadow:0 18px 44px rgba(0,0,0,.65)}
   .questCard h2{margin:0 0 4px;font-family:"Shippori Mincho B1",serif;font-size:24px;letter-spacing:.14em;color:#ffe9c9}
   .questCard .target{font-size:15px;font-weight:700;color:#ffb03a;letter-spacing:.1em}
   .questCard p{margin:10px 0 0;font-size:13.5px;line-height:1.75;color:#e6d7b8}
-  .questMeta{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:14px;font-size:13px}
-  .questMeta div{border-top:1px dashed rgba(232,197,132,.35);padding-top:6px}
-  .questMeta b{display:block;font-size:10.5px;letter-spacing:.28em;color:#c9a55e;margin-bottom:2px}
-  .controls{margin-top:10px;font-size:12.5px;line-height:1.85;color:#d8c9a3}
-  .controls b{color:#ffe9c9;background:rgba(255,233,201,.13);border:1px solid rgba(232,197,132,.45);border-radius:4px;padding:1px 7px;margin-right:4px;font-size:11.5px;white-space:nowrap}
   .bigBtn{margin-top:14px;width:100%;min-height:60px;border:1px solid #ffe2a0;border-radius:6px;background:linear-gradient(180deg,#c94a1e,#8c2b16);color:#fff3d6;font-family:"Shippori Mincho B1",serif;font-size:24px;font-weight:800;letter-spacing:.34em;text-indent:.34em;box-shadow:0 10px 28px rgba(140,43,22,.55),inset 0 1px 0 rgba(255,255,255,.35)}
   .bigBtn:active{transform:translateY(2px)}
   .ghostBtn{margin-top:10px;width:100%;min-height:48px;border-radius:6px;border:1px solid rgba(232,197,132,.65);background:rgba(16,9,4,.8);color:#f5ead2;font-size:15px;font-weight:700;letter-spacing:.24em;text-indent:.24em}
@@ -154,34 +147,124 @@
   .statGrid span{font-size:19px;font-weight:900}
   .loot{margin-top:14px;font-size:13.5px;line-height:2;color:#e6d7b8}
   .loot b{color:#ffd76a;letter-spacing:.2em;font-size:11.5px}
-  /* ---------- quest board / monster select ---------- */
-  #startOv .panel{width:min(880px,74vw)}
-  .menuHead{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
-  .menuHead h1{font-size:clamp(40px,6.2vw,64px)}
-  .menuHead h1 br{display:none}
-  #monsterGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:16px}
-  .monCard{position:relative;text-align:left;border:1px solid rgba(232,197,132,.45);border-radius:7px;
+  /* ---------- quest board / monster select ----------
+     Top screen layout: small title + icon buttons in the header, the
+     下位/上位 tab (or its unlock button) above a horizontally scrolling
+     monster strip, the selected monster large as a 3D graphic with a
+     compact overview card at its foot, and weapon select + 出発 pinned
+     in a bottom bar that never scrolls away. */
+  #startOv{align-items:stretch;justify-content:center;
+    padding:16px 22px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(12,6,2,.6) 0%,rgba(12,6,2,.1) 26%,rgba(12,6,2,.04) 54%,rgba(12,6,2,.78) 100%)}
+  #startOv .panel{width:min(1180px,100%);height:100%;max-height:none;overflow:visible;
+    display:flex;flex-direction:column}
+  .menuHead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .titleWrap{display:flex;align-items:center;gap:14px;min-width:0}
+  .menuHead h1{font-size:26px;margin:0;letter-spacing:.22em;white-space:nowrap}
+  #startOv .questTag{font-size:10.5px;padding:3px 11px 3px 14px;white-space:nowrap}
+  .headBtns{display:flex;gap:8px;flex:none}
+  .headBtn{width:62px;height:48px;border-radius:7px;border:1px solid rgba(232,197,132,.55);
+    background:rgba(16,9,4,.78);color:#f5ead2;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px;font-size:18px;line-height:1.15}
+  .headBtn small{font-size:9px;font-weight:700;letter-spacing:.04em;color:#e8c584;white-space:nowrap}
+  .headBtn:active{transform:scale(.95)}
+  /* ---------- rank tab / unlock button ---------- */
+  #rankRow{display:flex;align-items:center;margin-top:12px}
+  #rankTabs{display:inline-flex;gap:3px;padding:3px;border-radius:999px;
+    border:1px solid rgba(232,197,132,.55);background:rgba(16,9,4,.8)}
+  #rankTabs[hidden]{display:none}
+  .rankTab{border:0;background:transparent;color:#cdbb96;border-radius:999px;
+    font-family:"Shippori Mincho B1",serif;font-size:16px;font-weight:800;
+    letter-spacing:.34em;text-indent:.34em;padding:7px 32px}
+  .rankTab.on{background:linear-gradient(180deg,#c94a1e,#8c2b16);color:#fff3d6;
+    box-shadow:0 4px 14px rgba(140,43,22,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+  .rankTab:active{transform:scale(.97)}
+  /* ---------- monster strip (horizontal scroll) ---------- */
+  /* touch-action intersects down the ancestor chain to the scroll
+     container: .panel and its buttons are pan-y (menu scrolling), which
+     used to cancel the strip's pan-x and kill card swipes entirely.
+     The whole start screen opts back into both axes. */
+  #startOv,#startOv .panel,#monsterGrid,#monsterGrid .monCard{touch-action:pan-x pan-y}
+  #monsterGrid{display:flex;gap:10px;margin-top:12px;overflow-x:auto;overflow-y:hidden;
+    padding:5px 2px 12px;scroll-snap-type:x proximity;touch-action:pan-x pan-y;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+    scrollbar-color:rgba(232,197,132,.5) transparent}
+  #monsterGrid::-webkit-scrollbar{height:6px}
+  #monsterGrid::-webkit-scrollbar-thumb{background:rgba(232,197,132,.45);border-radius:3px}
+  #monsterGrid::-webkit-scrollbar-track{background:transparent}
+  /* scroll-position arrows: a faint chevron on each side of the strip
+     while more cards lie that way; it fades out at that end of the
+     scroll (updateStripArrows), so end vs. middle reads at a glance.
+     Tapping one scrolls the strip that way. */
+  #monsterStripWrap{position:relative}
+  #monsterStripWrap .stripArrow{position:absolute;top:50%;z-index:3;
+    transform:translateY(calc(-50% + 5px));width:28px;height:54px;padding:0;
+    display:grid;place-items:center;border-radius:999px;touch-action:manipulation;
+    border:1px solid rgba(232,197,132,.5);background:rgba(16,9,4,.58);
+    color:#ffe9c9;font-size:26px;line-height:1;backdrop-filter:blur(2px);
+    box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  #stripPrev{left:2px}
+  #stripNext{right:2px}
+  /* gone entirely at that end of the scroll; back the moment cards
+     lie that way again */
+  #monsterStripWrap .stripArrow.off{display:none}
+  #monsterStripWrap .stripArrow:active{transform:translateY(calc(-50% + 5px)) scale(.94)}
+  @media (max-width:640px){
+    #monsterStripWrap .stripArrow{width:24px;height:44px;font-size:22px;
+      transform:translateY(calc(-50% + 3px))}
+    #monsterStripWrap .stripArrow:active{transform:translateY(calc(-50% + 3px)) scale(.94)}
+  }
+  @media (orientation:landscape) and (max-height:540px){
+    #monsterStripWrap .stripArrow{width:24px;height:44px;font-size:22px;
+      transform:translateY(calc(-50% + 4px))}
+    #monsterStripWrap .stripArrow:active{transform:translateY(calc(-50% + 4px)) scale(.94)}
+  }
+  body.forceLand #monsterStripWrap .stripArrow{width:24px;height:44px;font-size:22px;
+    transform:translateY(calc(-50% + 4px))}
+  body.forceLand #monsterStripWrap .stripArrow:active{transform:translateY(calc(-50% + 4px)) scale(.94)}
+  .monCard{position:relative;flex:0 0 178px;scroll-snap-align:start;text-align:left;border:1px solid rgba(232,197,132,.45);border-radius:7px;
     background:linear-gradient(180deg,rgba(46,29,15,.92),rgba(24,14,7,.95));color:#f5ead2;
-    padding:11px 12px 10px;min-height:96px;overflow:hidden}
+    padding:11px 12px 10px;min-height:94px;overflow:hidden;
+    user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
   .monCard::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--mc,#c94a1e)}
   .monCard .mEpi{display:block;font-size:10.5px;font-weight:700;letter-spacing:.24em;color:#e8c584;margin-top:3px}
   .monCard .mName{display:block;font-family:"Shippori Mincho B1",serif;font-size:18px;font-weight:800;letter-spacing:.06em;line-height:1.25;margin-top:2px}
   .monCard .mDiff{display:block;font-size:11px;letter-spacing:.18em;color:#ffb03a;margin-top:5px}
   .monCard .mKind{display:block;font-size:11px;color:#cdbb96;margin-top:2px}
-  .monCard.sel{border-color:#ffe2a0;box-shadow:0 0 0 2px rgba(255,215,106,.55),0 12px 30px rgba(0,0,0,.55);background:linear-gradient(180deg,rgba(96,52,20,.96),rgba(44,24,10,.97))}
+  .monCard.sel{border-color:#ffe2a0;box-shadow:0 0 0 2px rgba(255,215,106,.55),0 12px 30px rgba(0,0,0,.55);background:linear-gradient(180deg,rgba(96,52,20,.96),rgba(44,24,10,.97));transform:translateY(-3px)}
   .monCard:active{transform:scale(.98)}
+  .monCard.sel:active{transform:translateY(-3px) scale(.98)}
   /* ---------- final boss card / unlock hint ---------- */
   .monCard.boss{border-color:rgba(255,122,74,.85);background:linear-gradient(180deg,rgba(110,38,26,.97),rgba(56,20,18,.98))}
   .monCard.boss .mName{color:#ffd9c9}
   .monCard.boss .mDiff{color:#ff7a4a;letter-spacing:.03em;font-size:10.5px}
   .monCard.locked{filter:saturate(.7) brightness(.96)}
   .monCard.locked .mName{color:#d8c9c2;letter-spacing:.16em;font-size:16px}
-  #bossHint{margin-top:8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#e8c584;text-shadow:0 1px 4px #000}
-  #bossHint b{color:#ff9a6a}
-  /* ---------- high rank （上位） board switch / unlock ---------- */
-  #btnHighRank{display:none;width:100%;margin-top:9px;min-height:50px;border-radius:6px;
+  /* ---------- selected monster: graphic + overview ----------
+     The 3D monster fills this band (menu camera frames it); the card
+     anchored at its foot is only the overview — name, one-line target,
+     a two-line summary and a row of chips. Swiping the graphic itself
+     also steps through the roster (see the pointer handler). */
+  #detailWrap{flex:1;min-height:0;display:flex;align-items:flex-end;margin-top:2px;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #startOv .questCard{width:min(540px,100%);margin:0;padding:14px 18px 12px;
+    background:linear-gradient(180deg,rgba(38,23,12,.86),rgba(22,13,6,.92));
+    backdrop-filter:blur(3px)}
+  #startOv .questCard h2{font-size:clamp(25px,3vw,34px);letter-spacing:.08em}
+  #startOv .questCard .target{font-size:14px;margin-top:2px}
+  .ovHead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .ovDiff{font-size:14px;font-weight:900;letter-spacing:.14em;color:#ffb03a;white-space:nowrap}
+  #startOv .questCard p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    overflow:hidden;font-size:13.5px;line-height:1.65;margin-top:7px}
+  .ovMeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .ovMeta span{font-size:12px;font-weight:700;color:#e6d7b8;background:rgba(255,233,201,.08);
+    border:1px solid rgba(232,197,132,.35);border-radius:999px;padding:3px 11px;white-space:nowrap}
+  /* ---------- high rank （上位） unlock button ----------
+     Shown alone in the rank row once ヴェル・ボレス falls; pressing it
+     replaces it with the 下位/上位 tab for good. */
+  #btnHighRank{display:none;width:auto;margin:0;min-height:46px;padding:0 28px;border-radius:999px;
     border:1px solid #ffe2a0;color:#fff3d6;font-family:"Shippori Mincho B1",serif;
-    font-size:19px;font-weight:800;letter-spacing:.3em;text-indent:.3em;
+    font-size:17px;font-weight:800;letter-spacing:.26em;text-indent:.26em;white-space:nowrap;
     background:linear-gradient(180deg,#7a4a12,#4a2a08);
     box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3)}
   #btnHighRank.show{display:block}
@@ -197,19 +280,47 @@
   .monCard.origin .mDiff{color:#ffd76a}
   body.highRank .questTag{background:#6e1420;border-color:#ffd76a}
   .bigBtn:disabled{opacity:.5;filter:grayscale(.65);cursor:default}
-  /* ---------- weapon select ---------- */
-  #weaponGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:9px}
-  .weapCard{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid rgba(232,197,132,.45);border-radius:7px;
-    background:linear-gradient(180deg,rgba(46,29,15,.92),rgba(24,14,7,.95));color:#f5ead2;padding:8px 13px}
-  .weapCard .wName{font-family:"Shippori Mincho B1",serif;font-size:25px;font-weight:800;letter-spacing:.14em;line-height:1.1;color:#ffe9c9;white-space:nowrap}
-  .weapCard .wInfo{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .weapCard .wStat{font-size:12.5px;font-weight:900;letter-spacing:.06em;color:#ffd76a;white-space:nowrap}
+  /* ---------- bottom bar: weapon select + 出発， pinned ---------- */
+  #bottomBar{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 252px;
+    column-gap:12px;row-gap:7px;
+    align-items:stretch;padding:12px;border:1px solid rgba(232,197,132,.35);border-radius:10px;
+    background:linear-gradient(180deg,rgba(26,16,8,.74),rgba(16,9,4,.9));backdrop-filter:blur(4px)}
+  #btnStart{margin:0;min-height:64px;height:100%;grid-column:2;grid-row:1/3}
+  /* ---------- weapon select ----------
+     minmax(0,1fr) columns: plain 1fr is minmax(auto,1fr), so the
+     longest nowrap label (弓） used to widen its own column and the
+     three buttons came out uneven. Content is centred and the name
+     slot is a fixed width so 弓 lines up with 大剣/双剣. */
+  #weaponGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0;
+    grid-column:1;min-width:0}
+  .weapCard{display:flex;align-items:center;justify-content:center;gap:11px;min-width:0;width:100%;
+    text-align:center;border:1px solid rgba(232,197,132,.45);border-radius:7px;
+    background:linear-gradient(180deg,rgba(46,29,15,.92),rgba(24,14,7,.95));color:#f5ead2;padding:8px 10px}
+  .weapCard .wName{flex:none;min-width:2.3em;text-align:center;font-family:"Shippori Mincho B1",serif;font-size:25px;font-weight:800;letter-spacing:.14em;line-height:1.1;color:#ffe9c9;white-space:nowrap}
+  .weapCard .wInfo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left}
+  .weapCard .wStat{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:900;letter-spacing:.06em;color:#ffd76a;white-space:nowrap}
   .weapCard .wStat.low{color:#ff9a7a}
-  .weapCard .wDesc{font-size:11.5px;color:#cdbb96;white-space:nowrap}
+  .weapCard .wDesc{font-size:11.5px;line-height:1.35;color:#cdbb96;overflow-wrap:anywhere}
+  /* selected weapon's controls: one slim strip under the buttons,
+     inside the bottom bar so it never covers the monster graphic */
+  #weaponOps{grid-column:1;min-width:0;min-height:30px;
+    padding:5px 14px;border:1px solid rgba(232,197,132,.28);
+    border-radius:999px;background:rgba(10,6,3,.55);color:#e6d7b8;
+    font-size:12px;line-height:1.45;text-align:center}
+  #weaponOps b{color:#ffd76a;font-family:"Shippori Mincho B1",serif;letter-spacing:.08em;
+    white-space:nowrap;margin-right:10px}
+  #weaponOps.opsIn{animation:opsIn .25s ease-out}
+  @keyframes opsIn{from{opacity:.25}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){#weaponOps.opsIn{animation:none}}
+  /* narrow windows: stack name over stats inside each button rather
+     than squeezing the info column into a sliver */
+  @media (max-width:920px){
+    .weapCard{flex-direction:column;gap:2px;padding:7px 6px}
+    .weapCard .wName{min-width:0;font-size:21px}
+    .weapCard .wInfo{align-items:center;text-align:center}
+  }
   .weapCard.sel{border-color:#ffe2a0;box-shadow:0 0 0 2px rgba(255,215,106,.55),0 12px 30px rgba(0,0,0,.55);background:linear-gradient(180deg,rgba(96,52,20,.96),rgba(44,24,10,.97))}
   .weapCard:active{transform:scale(.98)}
-  .btnRow{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;align-items:stretch}
-  .btnRow .ghostBtn{font-size:14px;letter-spacing:.1em;text-indent:.1em}
   /* ---------- workshop / records ---------- */
   #workOv{justify-content:center;background:rgba(10,5,2,.66);backdrop-filter:blur(3px);z-index:11}
   #workOv .panel{width:min(640px,96vw)}
@@ -266,53 +377,67 @@
   #recordNote:empty{display:none}
   .dangerBtn{margin-top:10px;width:100%;min-height:42px;border-radius:6px;border:1px solid rgba(255,138,102,.55);
     background:rgba(60,16,8,.6);color:#ffb59a;font-size:13px;font-weight:700;letter-spacing:.14em}
-  #startOv .controls{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   /* shorter desktop windows: keep the whole board
      and the 出発 button in one view without scrolling the panel */
   @media (min-width:641px) and (max-height:1020px){
     .overlay{padding:12px 24px}
-    .menuHead h1{font-size:44px}
-    .subTitle{font-size:17px;margin-top:3px}
-    #monsterGrid{margin-top:9px}
-    .monCard{min-height:80px;padding:8px 12px 7px}
-    #weaponGrid{margin-top:7px}
+    #startOv{padding:12px 20px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .menuHead h1{font-size:23px}
+    .headBtn{height:44px}
+    #rankRow{margin-top:10px}
+    .rankTab{padding:6px 28px;font-size:15px}
+    #btnHighRank{min-height:42px;font-size:16px}
+    #monsterGrid{margin-top:10px;padding-bottom:10px}
+    .monCard{flex-basis:168px;min-height:84px;padding:8px 12px 7px}
     .weapCard{padding:5px 13px}
     .questCard{margin-top:9px;padding:11px 18px 9px}
     .questCard h2{font-size:21px}
     .questCard p{margin-top:6px;line-height:1.6}
-    .questMeta{margin-top:8px}
-    .controls{margin-top:7px;line-height:1.7}
+    #startOv .questCard{margin:0;padding:12px 18px 11px}
+    #startOv .questCard h2{font-size:27px}
+    #bottomBar{margin-top:10px;padding:10px}
+    #btnStart{min-height:56px}
     .bigBtn{min-height:52px;margin-top:10px}
     .ghostBtn{min-height:42px}
   }
   /* landscape phones: compact HUD, quest board in one view */
   @media (orientation:landscape) and (max-height:540px){
     .overlay{padding:10px 18px;align-items:center;justify-content:center}
-    #startOv .panel{max-height:96dvh;width:min(880px,97vw)}
-    .menuHead h1{font-size:34px}
-    .subTitle{font-size:14px;margin-top:2px}
+    #startOv{padding:8px 14px;align-items:stretch}
+    #startOv .panel{width:100%;height:100%;max-height:none}
+    .menuHead h1{font-size:20px}
+    .headBtn{width:50px;height:40px;font-size:16px}
+    .headBtn small{font-size:8px}
     .questTag{font-size:10.5px;padding:3px 12px 3px 15px}
-    #monsterGrid{margin-top:8px;gap:7px}
-    .monCard{min-height:74px;padding:8px 10px 7px}
+    #rankRow{margin-top:8px}
+    .rankTab{padding:5px 24px;font-size:14px}
+    #btnHighRank{min-height:38px;font-size:15px;padding:0 22px}
+    #monsterGrid{margin-top:8px;gap:8px;padding-bottom:8px}
+    .monCard{flex-basis:152px;min-height:66px;padding:7px 10px 6px}
     .monCard .mName{font-size:15px}
+    .monCard .mKind{font-size:10.5px}
     .questCard{margin-top:9px;padding:10px 16px 8px}
     .questCard h2{font-size:19px;display:inline;margin-right:14px}
     .questCard .target{display:inline;font-size:13px}
     .questCard p{display:none}
-    .questMeta{grid-template-columns:repeat(4,1fr);margin-top:7px;font-size:12px}
-    .controls{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;line-height:1.75;font-size:11.5px;margin-top:7px}
+    #startOv .questCard{width:min(470px,54%);margin:0;padding:9px 15px 8px}
+    #startOv .questCard h2{font-size:20px}
+    .ovDiff{font-size:12px}
+    #startOv .questCard .target{font-size:12px}
+    #startOv .questCard p{font-size:11.5px;line-height:1.5;margin-top:4px}
+    .ovMeta{margin-top:6px;gap:5px}
+    .ovMeta span{font-size:11px;padding:2px 9px}
     .bigBtn{min-height:48px;font-size:20px;margin-top:10px}
     .ghostBtn{min-height:38px;margin-top:7px;font-size:13px}
-    .monCard{min-height:64px}
-    #weaponGrid{margin-top:7px;gap:7px}
-    .weapCard{padding:5px 13px;gap:11px}
-    .weapCard .wName{font-size:20px}
+    #bottomBar{margin-top:8px;padding:8px;gap:8px;grid-template-columns:minmax(0,1fr) 208px}
+    #weaponGrid{gap:7px}
+    .weapCard{flex-direction:row;padding:5px 12px;gap:10px}
+    .weapCard .wName{min-width:2.3em;font-size:20px}
+    .weapCard .wInfo{align-items:flex-start;text-align:left}
     .weapCard .wStat{font-size:12px}
     .weapCard .wDesc{display:none}
-    .btnRow{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px}
-    .btnRow .bigBtn,.btnRow .ghostBtn{margin-top:9px;min-height:48px}
-    .btnRow .ghostBtn{font-size:13px;letter-spacing:.1em;text-indent:.1em}
-    #btnHighRank{min-height:42px;font-size:16px;margin-top:7px}
+    #weaponOps{min-height:24px;padding:3px 10px;font-size:11px}
+    #btnStart{min-height:50px;font-size:20px;margin:0}
     #vitals{width:min(34vw,300px)}
     #bossPlate{top:calc(56px + env(safe-area-inset-top,0px));max-width:48vw}
     #bossStatus{min-height:12px;font-size:10px}
@@ -333,16 +458,35 @@
   }
   @media (max-width:640px){
     .overlay{align-items:flex-end;justify-content:center;padding:14px 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,rgba(12,6,2,.02) 30%,rgba(12,6,2,.72) 62%,rgba(12,6,2,.92))}
+    #startOv{align-items:stretch;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      background:linear-gradient(180deg,rgba(12,6,2,.55) 0%,rgba(12,6,2,.08) 26%,rgba(12,6,2,.12) 62%,rgba(12,6,2,.72) 100%)}
     .panel{max-height:90dvh}
-    h1{font-size:38px;margin-top:6px}
-    .subTitle{font-size:15px;margin-top:3px}
-    .questTag{font-size:11px;padding:3px 12px 3px 15px}
+    .menuHead h1{font-size:18px;letter-spacing:.14em}
+    .titleWrap{gap:9px}
+    #startOv .questTag{display:none}
+    .headBtn{width:52px;height:38px;font-size:15px}
+    #rankRow{margin-top:8px}
+    .rankTab{padding:5px 24px;font-size:14px}
+    #btnHighRank{min-height:42px;font-size:15px;padding:0 20px;letter-spacing:.18em;text-indent:.18em}
     .questCard{padding:12px 15px 10px;margin-top:11px}
     .questCard h2{font-size:20px}
     .questCard .target{font-size:13px}
     .questCard p{display:none}
-    .questMeta{margin-top:9px;font-size:12px;gap:5px 12px}
-    .controls{line-height:1.85;font-size:11.5px;margin-top:9px}
+    /* phone: the overview is a slim translucent strip at the foot of
+       the graphic, not a boxed card covering the monster */
+    #startOv .questCard{width:100%;margin:0;padding:8px 12px 7px;outline:none;
+      border-color:rgba(232,197,132,.35);border-radius:8px;
+      background:linear-gradient(180deg,rgba(26,16,8,.68),rgba(18,11,5,.82));
+      box-shadow:0 8px 22px rgba(0,0,0,.45)}
+    .ovHead{flex-wrap:nowrap;gap:10px}
+    #startOv .questCard h2{font-size:18px;white-space:nowrap}
+    .ovDiff{font-size:11.5px}
+    #startOv .questCard .target{font-size:11.5px;margin-top:0;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis}
+    #startOv .questCard p{font-size:11.5px;line-height:1.5;margin-top:3px}
+    .ovMeta{margin-top:5px;flex-wrap:nowrap;gap:5px}
+    .ovMeta span{font-size:10.5px;padding:1px 8px}
+    #qTime{display:none}
     .bigBtn{min-height:54px;font-size:21px;margin-top:13px}
     #bossPlate{top:calc(104px + env(safe-area-inset-top,0px));bottom:auto;max-width:94vw}
     #bossName{font-size:15px}
@@ -351,29 +495,29 @@
     #vitals{width:34vw}
     .itemChip{white-space:nowrap;font-size:11px;padding:2px 6px}
     #banner .bMain{font-size:26px;letter-spacing:.22em;text-indent:.22em}
-    #startOv .panel{width:97vw}
-    #monsterGrid{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
-    .monCard{min-height:66px;padding:8px 10px 7px}
-    #startOv .controls{display:none}
-    #firstGuide{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:9px}
-    #firstGuide div{background:rgba(255,233,201,.08);border:1px solid rgba(232,197,132,.35);border-radius:5px;
-      padding:6px 7px;font-size:10.5px;line-height:1.5;color:#e6d7b8;text-align:center}
-    #firstGuide b{display:block;color:#ffd76a;font-size:11.5px;letter-spacing:.06em}
-    /* keep 出発 reachable without scrolling the whole board */
-    #startOv .btnRow{position:sticky;bottom:0;z-index:3;padding:10px 0 2px;
-      background:linear-gradient(180deg,rgba(12,6,2,0),rgba(12,6,2,.94) 34%)}
-    #startOv .btnRow .bigBtn,#startOv .btnRow .ghostBtn{margin-top:0}
-    #weaponGrid{gap:7px;margin-top:8px}
-    .weapCard{padding:6px 8px;gap:6px}
-    .weapCard .wName{font-size:19px}
-    .weapCard .wStat{font-size:10.5px;white-space:normal;line-height:1.35}
+    #startOv .panel{width:100%;height:100%;max-height:none}
+    #monsterGrid{gap:7px;margin-top:7px;padding:3px 2px 7px}
+    .monCard{flex-basis:118px;min-height:0;padding:6px 9px 6px}
+    .monCard::before{height:4px}
+    .monCard .mEpi{font-size:9px;letter-spacing:.14em;margin-top:2px}
+    .monCard .mName{font-size:13.5px;line-height:1.2;margin-top:1px}
+    .monCard .mDiff{font-size:10px;letter-spacing:.06em;margin-top:3px}
+    .monCard .mKind{font-size:9.5px;margin-top:1px;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis}
+
+    /* weapon select + 出発 stay pinned in the bottom bar */
+    #bottomBar{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;margin-top:7px}
+    #weaponGrid{gap:6px}
+    .weapCard{flex-direction:column;justify-content:center;padding:5px 4px;gap:0;min-height:44px}
+    .weapCard .wName{min-width:0;font-size:17px}
+    .weapCard .wInfo{align-items:center;text-align:center}
+    .weapCard .wStat{font-size:9px;white-space:nowrap;line-height:1.35;text-align:center}
     .weapCard .wDesc{display:none}
-    .btnRow{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:7px}
-    .btnRow .bigBtn,.btnRow .ghostBtn{margin-top:11px;min-height:54px}
-    .btnRow .ghostBtn{font-size:12.5px;letter-spacing:.08em;text-indent:.08em}
-    .monCard .mName{font-size:15px}
-    .menuHead{gap:10px}
-    .menuHead h1{font-size:34px}
+    /* two lines at phone width; reserve them so switching weapons
+       does not shift the bar */
+    #weaponOps{min-height:42px;padding:4px 10px;border-radius:8px;font-size:11px}
+    #weaponOps b{margin-right:7px}
+    #btnStart{grid-column:1;grid-row:auto;min-height:46px;font-size:20px;margin:0}
   }
   @media (orientation:portrait) and (max-width:640px){
     #vitals{width:31vw}
@@ -402,32 +546,44 @@
   body.forceLand .overlay{padding:10px 18px;align-items:center;justify-content:center;
     background:linear-gradient(90deg,rgba(12,6,2,.86) 0%,rgba(12,6,2,.55) 46%,rgba(12,6,2,.05) 78%)}
   body.forceLand .panel{width:min(460px,94%);max-height:96%}
-  body.forceLand #startOv .panel{width:min(880px,97%);max-height:96%}
-  body.forceLand .menuHead{gap:22px}
-  body.forceLand .menuHead h1{font-size:34px}
-  body.forceLand .subTitle{font-size:14px;margin-top:2px}
+  body.forceLand #startOv{padding:8px 14px;align-items:stretch;justify-content:center}
+  body.forceLand #startOv .panel{width:100%;height:100%;max-height:none}
+  body.forceLand .menuHead h1{font-size:20px}
+  body.forceLand .headBtn{width:50px;height:40px;font-size:16px}
+  body.forceLand .headBtn small{font-size:8px}
   body.forceLand .questTag{font-size:10.5px;padding:3px 12px 3px 15px}
-  body.forceLand #monsterGrid{grid-template-columns:repeat(6,1fr);margin-top:8px;gap:7px}
-  body.forceLand .monCard{min-height:74px;padding:8px 10px 7px}
+  body.forceLand #rankRow{margin-top:8px}
+  body.forceLand .rankTab{padding:5px 24px;font-size:14px}
+  body.forceLand #btnHighRank{min-height:38px;font-size:15px;padding:0 22px}
+  body.forceLand #monsterGrid{margin-top:8px;gap:8px;padding-bottom:8px}
+  body.forceLand .monCard{flex-basis:152px;min-height:66px;padding:7px 10px 6px}
   body.forceLand .monCard .mName{font-size:15px}
+  body.forceLand .monCard .mKind{font-size:10.5px}
   body.forceLand .questCard{margin-top:9px;padding:10px 16px 8px}
   body.forceLand .questCard h2{font-size:19px;display:inline;margin-right:14px}
   body.forceLand .questCard .target{display:inline;font-size:13px}
   body.forceLand .questCard p{display:none}
-  body.forceLand .questMeta{grid-template-columns:repeat(4,1fr);margin-top:7px;font-size:12px}
-  body.forceLand .controls{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;line-height:1.75;font-size:11.5px;margin-top:7px}
+  body.forceLand #startOv .questCard{width:min(470px,54%);margin:0;padding:9px 15px 8px}
+  body.forceLand #startOv .questCard h2{font-size:20px}
+  body.forceLand .ovDiff{font-size:12px}
+  body.forceLand #startOv .questCard .target{font-size:12px}
+  body.forceLand #startOv .questCard p{font-size:11.5px;line-height:1.5;margin-top:4px}
+  body.forceLand .ovMeta{margin-top:6px;gap:5px}
+  body.forceLand .ovMeta span{font-size:11px;padding:2px 9px}
   body.forceLand .bigBtn{min-height:48px;font-size:20px;margin-top:10px}
   body.forceLand .ghostBtn{min-height:38px;margin-top:7px;font-size:13px}
-  body.forceLand .monCard{min-height:64px}
-  body.forceLand #weaponGrid{margin-top:7px;gap:7px}
-  body.forceLand .weapCard{padding:5px 13px;gap:11px}
-  body.forceLand .weapCard .wName{font-size:20px}
+  body.forceLand #bottomBar{margin-top:8px;padding:8px;gap:8px;grid-template-columns:minmax(0,1fr) 208px}
+  body.forceLand #weaponGrid{gap:7px}
+  body.forceLand .weapCard{flex-direction:row;padding:5px 12px;gap:10px}
+  body.forceLand .weapCard .wName{min-width:2.3em;font-size:20px}
+  body.forceLand .weapCard .wInfo{align-items:flex-start;text-align:left}
   body.forceLand .weapCard .wStat{font-size:12px}
   body.forceLand .weapCard .wDesc{display:none}
-  body.forceLand #btnHighRank{min-height:42px;font-size:16px;margin-top:7px}
-  body.forceLand .btnRow{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px}
-  body.forceLand .btnRow .bigBtn,body.forceLand .btnRow .ghostBtn{margin-top:9px;min-height:48px}
-  body.forceLand .btnRow .ghostBtn{font-size:13px;letter-spacing:.1em;text-indent:.1em}
+  /* the portrait phone rules above also match in forced landscape;
+     restate the two-column placement they undo */
+  body.forceLand #weaponOps{grid-column:1;min-height:24px;padding:3px 10px;
+    border-radius:999px;font-size:11px}
+  body.forceLand #btnStart{grid-column:2;grid-row:1/3;min-height:50px;font-size:20px;margin:0}
   body.forceLand #vitals{width:min(34%,300px)}
   body.forceLand .itemChip{font-size:12px;padding:2px 8px}
   body.forceLand #timerBox{top:10px;padding:3px 16px 5px}
@@ -438,7 +594,6 @@
   body.forceLand .partChip{font-size:8.5px}
   body.forceLand .partChip .partBar{width:28px}
   body.forceLand .iconBtn{width:36px;height:36px;font-size:16px}
-  body.forceLand #firstGuide{display:none!important}
   body.forceLand #bossName{font-size:15px}
   body.forceLand #partRow{margin-top:1px;gap:9px}
   body.forceLand #banner .bMain{font-size:44px;letter-spacing:.3em;text-indent:.3em}
@@ -501,58 +656,70 @@
 <div class="overlay" id="startOv">
   <div class="panel">
     <div class="menuHead">
-      <div>
+      <div class="titleWrap">
+        <h1>ドラゴンハント</h1>
         <span class="questTag" id="questTag">討伐クエスト</span>
-        <h1>ドラゴン<br>ハント</h1>
       </div>
-      <div class="subTitle" id="menuSub">狩る獲物を選べ ― 全5種討伐で終焉の黒龍が解放</div>
-    </div>
-    <div id="monsterGrid" role="listbox" aria-label="モンスター選択"></div>
-    <div id="bossHint" role="status"></div>
-    <button id="btnHighRank" aria-label="上位クエスト">★★★ 上位クエスト解放</button>
-    <div id="weaponGrid" role="listbox" aria-label="武器選択">
-      <button class="weapCard sel" id="weapSword" aria-pressed="true">
-        <span class="wName">大剣</span>
-        <span class="wInfo"><span class="wStat" id="wStatSword">防御力120・近接</span>
-        <span class="wDesc">MAX溜め斬り→真・溜め斬り</span></span>
-      </button>
-      <button class="weapCard" id="weapDual" aria-pressed="false">
-        <span class="wName">双剣</span>
-        <span class="wInfo"><span class="wStat" id="wStatDual">防御力90・移動が速い</span>
-        <span class="wDesc">連撃でゲージMAX→鬼人化</span></span>
-      </button>
-      <button class="weapCard" id="weapBow" aria-pressed="false">
-        <span class="wName">弓</span>
-        <span class="wInfo"><span class="wStat low" id="wStatBow">防御力60・被ダメ1.5倍</span>
-        <span class="wDesc">遠距離・移動やや速い。溜め射ちが強力</span></span>
-      </button>
-    </div>
-    <div class="questCard">
-      <h2 id="qName">紅翼火竜ヴォルレウス</h2>
-      <div class="target" id="qTarget">◆ 古代林の頂に巣食う、炎を吐く飛竜</div>
-      <p id="qDesc"></p>
-      <div class="questMeta">
-        <div><b>目的地</b><span id="qPlace">古代林・頂の広場</span></div>
-        <div><b>制限時間／S目安</b><span id="qTime">5分／2:15前後</span></div>
-        <div><b>危険度</b><span id="qDiff">★★★☆☆</span></div>
-        <div><b>報酬金</b><span id="qReward">12,600 z</span></div>
-      </div>
-      <div id="firstGuide">
-        <div><b>① 左スティック</b>移動<br>倒し切るとダッシュ</div>
-        <div><b>② 斬る／射る</b>タップで攻撃<br>長押しで溜め</div>
-        <div><b>③ 回避</b>ローリング中は無敵<br>大技は横へ逃げよ</div>
-      </div>
-      <div class="controls">
-        <div><b>左スティック / WASD</b>移動（倒し切るとダッシュ）</div>
-        <div id="atkControl"><b>斬る / J</b>攻撃　<b>長押し</b>溜め斬り（MAXの次の溜め斬りは真・溜め斬り：威力・怯み1.2倍）</div>
-        <div><b>回避 / Space</b>ローリング（無敵）　<b>回復 / Q</b>回復薬</div>
-        <div><b>フラッシュ / F</b>フラッシュボム　<b>ドラッグ</b>カメラ　<b>◎ / L</b>ロックオン</div>
+      <div class="headBtns">
+        <button class="headBtn" id="btnWorkshop" aria-label="工房・記録">
+          <span aria-hidden="true">⚒</span><small>工房・記録</small>
+        </button>
+        <button class="headBtn" id="btnLandscape" aria-label="横画面でプレイ">
+          <span aria-hidden="true">⟳</span><small>横画面</small>
+        </button>
       </div>
     </div>
-    <div class="btnRow">
+    <!-- rank row: nothing before ヴェル・ボレス falls; then the unlock
+         button alone; once pressed it becomes the 下位/上位 tab -->
+    <div id="rankRow" style="display:none">
+      <div id="rankTabs" role="tablist" aria-label="クエストランク" hidden>
+        <button class="rankTab on" id="tabLow" role="tab" aria-selected="true">下位</button>
+        <button class="rankTab" id="tabHigh" role="tab" aria-selected="false">上位</button>
+      </div>
+      <button id="btnHighRank" aria-label="上位クエスト解放">★★★ 上位クエスト解放</button>
+    </div>
+    <div id="monsterStripWrap">
+      <div id="monsterGrid" role="listbox" aria-label="モンスター選択"></div>
+      <button class="stripArrow off" id="stripPrev" aria-label="前のモンスターへスクロール" disabled><span aria-hidden="true">‹</span></button>
+      <button class="stripArrow" id="stripNext" aria-label="次のモンスターへスクロール"><span aria-hidden="true">›</span></button>
+    </div>
+    <!-- below the strip: the monster itself (3D graphic behind), with
+         only its overview anchored at the foot of the band -->
+    <div id="detailWrap" aria-label="モンスター概要。左右スワイプで切り替え">
+      <div class="questCard">
+        <div class="ovHead">
+          <h2 id="qName">紅翼火竜ヴォルレウス</h2>
+          <span class="ovDiff" id="qDiff">★★★☆☆</span>
+        </div>
+        <div class="target" id="qTarget">◆ 古代林の頂に巣食う、炎を吐く飛竜</div>
+        <p id="qDesc"></p>
+        <div class="ovMeta">
+          <span id="qPlace">古代林・頂の広場</span>
+          <span id="qTime">5分／S目安 2:15前後</span>
+          <span id="qReward">報酬 14,400 z</span>
+        </div>
+      </div>
+    </div>
+    <div id="bottomBar">
+      <div id="weaponGrid" role="listbox" aria-label="武器選択">
+        <button class="weapCard sel" id="weapSword" aria-pressed="true">
+          <span class="wName">大剣</span>
+          <span class="wInfo"><span class="wStat" id="wStatSword">防御力120・近接</span>
+          <span class="wDesc">MAX溜め斬り→真・溜め斬り</span></span>
+        </button>
+        <button class="weapCard" id="weapDual" aria-pressed="false">
+          <span class="wName">双剣</span>
+          <span class="wInfo"><span class="wStat" id="wStatDual">防御力90・移動が速い</span>
+          <span class="wDesc">連撃でゲージMAX→鬼人化</span></span>
+        </button>
+        <button class="weapCard" id="weapBow" aria-pressed="false">
+          <span class="wName">弓</span>
+          <span class="wInfo"><span class="wStat low" id="wStatBow">防御力60・被ダメ1.5倍</span>
+          <span class="wDesc">遠距離・移動やや速い。溜め射ちが強力</span></span>
+        </button>
+      </div>
+      <div id="weaponOps" aria-live="polite" aria-label="選択中の武器の操作概要"></div>
       <button class="bigBtn" id="btnStart">出発する</button>
-      <button class="ghostBtn" id="btnWorkshop">⚒ 工房・記録</button>
-      <button class="ghostBtn" id="btnLandscape">⟳ 横画面でプレイ</button>
     </div>
   </div>
 </div>
@@ -2599,6 +2766,21 @@ var MONSTERS=[
   loot:["白焔の鱗片 ×5","始原の翼膜 ×3"],partLoot:{head:"始原の白角 ×1",wing:"紅雷の翼骨 ×1",tail:"白焔の尾節 ×1"},rare:"始原の心核 ×1",
   build:function(){return buildVelBores(true)}}
 ];
+/* two-line overview shown under the monster graphic on the quest board */
+var MON_SHORT={
+  vol:"火球と急降下で追い詰める空の王者。頭部が弱点、飛び立ったらフラッシュで墜とせ。",
+  rai:"雷を操る獣王。怒ると金色に輝いて速くなる。腕を壊せば拳の威力が落ちる。",
+  kush:"風と鋼の殻を纏う古龍。近づくと押し戻される。フラッシュで墜として斬り込め。",
+  dia:"双角の突進は岩をも砕く砂漠の暴君。潜ったら砂煙を追い、飛び出しを回避せよ。",
+  tig:"巨顎と咆哮で圧倒する四足の飛竜。曲がる突進に注意。前脚破壊で転倒を狙える。",
+  vel:"全てを終えた者だけが挑める最終決戦。劫火と大技の全てを併せ持つ黒龍。",
+  vol2:"蒼翼の亜種。通常種より速く間合いを詰める。翼を壊し、フラッシュで墜とせ。",
+  narga:"影から跳びかかる刃翼の迅竜。棘弾と曲がる突進、怒るとさらに速い。",
+  gou:"常に激昂する獣王。三連の雷撃と連続跳躍を凌ぎ、腕を壊して拳を弱めよ。",
+  teo:"爆炎の粉塵を纏う炎の皇帝。爆発範囲から離れ、大爆発はフラッシュで止めよ。",
+  joe:"全てを喰らう歩く顎。噛みつきと龍ブレス、怒ると赤黒く染まり重くなる。",
+  origin:"白き始原の龍。エリア外からの扇ブレスは一撃必殺、発動までの間に逃げよ。"
+};
 var cfg=MONSTERS[0];
 MONSTERS.forEach(function(m){
   var built=m.build();
@@ -3792,6 +3974,7 @@ function refreshMetaUI(){
     var locked=bossLocked(m);
     cards[i].classList.toggle("locked",locked);
     cards[i].classList.toggle("sel",m===cfg);
+    cards[i].setAttribute("aria-selected",String(m===cfg));
     cards[i].children[0].textContent=locked?(m.id==="origin"?"始原の気配":"終焉の気配"):m.epi;
     cards[i].children[1].textContent=locked?"？？？？？？":m.name;
     cards[i].children[2].textContent=(m.rank==="high"?"上位・危険度":"危険度")+
@@ -3804,42 +3987,20 @@ function refreshMetaUI(){
         ?"｜"+(r.rank||"")+" "+fmtTime(r.best)+"・討伐"+r.wins
         :r.hunts>0?"｜挑戦"+r.hunts+"回・未討伐":"｜未討伐");
   });
-  if(boardRank==="high"){
-    var oUnlocked=originUnlocked(),oLeft=highBaseMonsters().length-highClearedCount();
-    $("menuSub").textContent=oUnlocked
-      ?"上位の獲物を選べ ― 白焔の始原、解放済み"
-      :"上位の獲物を選べ ― 上位全"+highBaseMonsters().length+"種討伐で白焔の始原が解放";
-    $("bossHint").innerHTML=(oUnlocked
-      ?"<b>★★★★ 白焔龍ヴェル・オリジン解放済み。</b>始原との決戦じゃ、装備を限界まで鍛えて挑め。"
-      :"🔒 <b>白焔の始原</b>は上位全"+highBaseMonsters().length+
-        "種のモンスターを討伐すると解放される（討伐済 "+
-        highClearedCount()+"/"+highBaseMonsters().length+"・あと"+oLeft+"種）")+
-      "<br>上位は<b>攻撃力×1.3・防御力×1.3・体力×1.5</b>。工房でLv5→6上限突破（ヴェル・ボレス素材）し、上位素材でLv10まで鍛えられるぞい。";
-  }else{
-    var unlocked=bossUnlocked(),left=baseMonsters().length-clearedCount();
-    $("menuSub").textContent=highUnlocked()
-      ?(SAVE.hr?"狩る獲物を選べ ― 上位クエスト解放済み"
-               :"狩る獲物を選べ ― 上位クエスト解放ボタン出現")
-      :unlocked
-      ?"狩る獲物を選べ ― 終焉の黒龍、解放済み"
-      :"狩る獲物を選べ ― 全"+baseMonsters().length+"種討伐で終焉の黒龍が解放";
-    $("bossHint").innerHTML=highUnlocked()
-      ?"<b>★★★ 終焉を討ち果たした。</b>"+
-        (SAVE.hr?"上位クエストで、さらに強い獲物が待っておるぞい。"
-                :"下のボタンで<b>上位クエスト</b>を解放できるぞい。")
-      :unlocked
-      ?"<b>★★★ 終焉の黒龍ヴェル・ボレス解放済み。</b>最終決戦じゃ、装備を鍛えて挑め。"
-      :"🔒 <b>終焉の黒龍</b>は全"+baseMonsters().length+"種のモンスターを討伐すると解放される（討伐済 "+
-        clearedCount()+"/"+baseMonsters().length+"・あと"+left+"種）";
-  }
-  /* the 上位 button only appears once ヴェル・ボレス has fallen;
-     before the first press it is the unlock button, after that it
-     switches between the 下位 and 上位 boards */
-  var hrBtn=$("btnHighRank"),hrShow=highUnlocked();
+  /* Rank row states: before ヴェル・ボレス falls there is no tab and
+     no button at all (下位 only). Once it falls, the 上位クエスト解放
+     button appears alone; pressing it (SAVE.hr) replaces it with the
+     下位/上位 tab for good. */
+  var hrBtn=$("btnHighRank"),hrShow=highUnlocked()&&!SAVE.hr;
+  var showTabs=!!SAVE.hr&&highUnlocked();
   hrBtn.classList.toggle("show",hrShow);
-  hrBtn.classList.toggle("unlock",hrShow&&!SAVE.hr);
-  hrBtn.textContent=!SAVE.hr?"★★★ 上位クエスト解放"
-    :boardRank==="high"?"◀ 下位クエストへ":"上位クエストへ ▶";
+  hrBtn.classList.toggle("unlock",hrShow);
+  $("rankTabs").hidden=!showTabs;
+  $("rankRow").style.display=(showTabs||hrShow)?"flex":"none";
+  $("tabLow").classList.toggle("on",boardRank!=="high");
+  $("tabHigh").classList.toggle("on",boardRank==="high");
+  $("tabLow").setAttribute("aria-selected",String(boardRank!=="high"));
+  $("tabHigh").setAttribute("aria-selected",String(boardRank==="high"));
   var startBtn=$("btnStart"),lockedSel=bossLocked(cfg);
   startBtn.disabled=lockedSel;
   startBtn.textContent=lockedSel?"🔒 未解放":"出発する";
@@ -3987,9 +4148,25 @@ function closeWorkshop(){
   $("workOv").classList.add("hidden");
   refreshMetaUI();
   if(workReturn==="result")$("resultOv").classList.remove("hidden");
-  else $("startOv").classList.remove("hidden");
+  else{$("startOv").classList.remove("hidden");centerSelCard()}
 }
 
+/* Controls summary shown in the bottom bar for the selected weapon.
+   Button names match the in-hunt touch buttons （斬る/連斬/射る・回避）. */
+var WEAPON_OPS={
+  sword:"「斬る」タップで斬撃／長押しして離すと溜め斬り（MAXで次は真・溜め斬り）／「回避」でローリング",
+  dual:"「連斬」押しっぱなしで連撃／ゲージMAXで鬼人化（攻撃・移動アップ）／「回避」は回転斬りで連撃が続く",
+  bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／「回避」でローリング、距離を保つ"
+};
+function renderWeaponOps(id){
+  var ops=$("weaponOps");ops.innerHTML="";
+  var b=document.createElement("b");
+  b.textContent=WEAPONS[id].name+"の操作";
+  var s=document.createElement("span");
+  s.textContent=WEAPON_OPS[id];
+  ops.appendChild(b);ops.appendChild(s);
+  ops.classList.remove("opsIn");void ops.offsetWidth;ops.classList.add("opsIn");
+}
 function selectWeapon(id){
   weapon=id;var bow=id==="bow",dual=id==="dual";
   H.atkHeld=false;H.combo=-1;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;
@@ -4008,11 +4185,7 @@ function selectWeapon(id){
   });
   $("atkLabel").textContent=bow?"射る":dual?"連斬":"斬る";
   $("atkSub").textContent=bow?"BOW SHOT":dual?"DUAL":"ATTACK";
-  $("atkControl").innerHTML=bow?
-    "<b>射る / J</b>射撃　<b>長押し</b>溜め射ち（最大3本・溜め中も移動可／射出からスタミナ回復）":
-    dual?
-    "<b>連斬 / J</b>長押し連撃・回避斬り。ゲージMAXで鬼人化（攻撃・速度アップ）":
-    "<b>斬る / J</b>攻撃　<b>長押し</b>溜め斬り（MAXの次の溜め斬りは真・溜め斬り：威力・怯み1.2倍）";
+  renderWeaponOps(id);
   refreshMetaUI();
 }
 function partAnchors(){
@@ -4931,40 +5104,64 @@ function selectMonster(idx){
   scene.fog.color.setHex(cfg.fog);
   applyField(cfg.field||"forest");
   if(bossLocked(cfg)){
-    var pool=cfg.id==="origin"?highBaseMonsters():baseMonsters();
-    var remain=pool.filter(function(m){return !clearedMon(m.id)})
-      .map(function(m){return m.name}).join("、");
     $("qName").textContent="？？？？？？";
     $("qTarget").textContent=cfg.id==="origin"
       ?"◆ 上位の全モンスターを討伐した者だけが挑める始原決戦"
       :"◆ 全モンスターを討伐した者だけが挑める最終決戦";
-    $("qDesc").textContent=(cfg.id==="origin"
-      ?"焼け落ちた城跡の奥で、白い何かがこちらを見ておる。上位全"
-      :"焼け落ちた城跡の奥で、何かがこちらを見ておる。全")+
-      pool.length+"種のモンスターを討伐すれば、"+
-      (cfg.id==="origin"?"白焔の始原":"終焉の黒龍")+"が姿を現す。残るは――"+remain+"。";
-    $("qPlace").textContent="？？？";
+    $("qDesc").textContent=cfg.id==="origin"
+      ?"焼け落ちた城跡の奥で、白い何かがこちらを見ておる。"
+      :"焼け落ちた城跡の奥で、何かがこちらを見ておる。";
+    $("qPlace").textContent="目的地 ？？？";
     $("qDiff").textContent="★★★★★＋";
-    $("qReward").textContent="？？？ z";
+    $("qReward").textContent="報酬 ？？？ z";
     $("qTime").textContent="5分／S目安 ？？？";
   }else{
     $("qName").textContent=cfg.name;
     $("qTarget").textContent=cfg.target;
-    $("qDesc").textContent=cfg.desc+(cfg.rank==="high"
-      ?"【上位補正：攻撃力×1.3・防御力×1.3・体力×1.5】工房で上限突破（Lv6）してから挑むのがおすすめじゃ。"
+    $("qDesc").textContent=(MON_SHORT[cfg.id]||cfg.desc)+(cfg.rank==="high"
+      ?"【上位：攻撃×1.3・防御×1.3・体力×1.5】"
       :"");
     $("qPlace").textContent=cfg.place;
     $("qDiff").textContent=(cfg.rank==="high"?"上位 ":"")+
       "★★★★★".slice(0,Q.diff)+"☆☆☆☆☆".slice(0,5-Q.diff)+
       (cfg.finalBoss?"＋":"");
-    $("qReward").textContent=Q.rewardStr;
+    $("qReward").textContent="報酬 "+Q.rewardStr;
     $("qTime").textContent="5分／S目安 "+fmtTime(Q.par)+"前後";
   }
   var cards=$("monsterGrid").children,bm=boardMonsters();
-  for(var i=0;i<cards.length;i++)
+  for(var i=0;i<cards.length;i++){
     cards[i].classList.toggle("sel",bm[i]===cfg);
+    cards[i].setAttribute("aria-selected",String(bm[i]===cfg));
+    if(bm[i]===cfg)centerSelCard(cards[i]);
+  }
   resetGame();
   if(G.mode==="menu")G.mode="menu";
+}
+/* Keep the selected card centred in the horizontal monster strip. */
+function centerSelCard(card){
+  card=card||$("monsterGrid").querySelector(".monCard.sel");
+  if(!card||!card.scrollIntoView)return;
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try{card.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest",inline:"center"})}
+  catch(e){card.scrollIntoView()}
+}
+/* Faint arrows at both ends of the monster strip show which way more
+   cards lie; each fades out once the scroll reaches that end (and
+   both stay hidden when every card already fits). */
+function updateStripArrows(){
+  var grid=$("monsterGrid"),prev=$("stripPrev"),next=$("stripNext");
+  if(!grid||!prev||!next)return;
+  var max=grid.scrollWidth-grid.clientWidth,x=grid.scrollLeft;
+  var atStart=max<=4||x<=4,atEnd=max<=4||x>=max-4;
+  prev.classList.toggle("off",atStart);prev.disabled=atStart;
+  next.classList.toggle("off",atEnd);next.disabled=atEnd;
+}
+function scrollStrip(dir){
+  var grid=$("monsterGrid");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dx=dir*Math.max(160,grid.clientWidth*.75);
+  try{grid.scrollBy({left:dx,behavior:reduce?"auto":"smooth"})}
+  catch(e){grid.scrollLeft+=dx}
 }
 function buildMonsterGrid(){
   var grid=$("monsterGrid");
@@ -4985,9 +5182,9 @@ function buildMonsterGrid(){
     grid.appendChild(b);
   });
   refreshMetaUI();
+  requestAnimationFrame(updateStripArrows);
 }
-/* Switch between the 下位 and 上位 quest boards. The first press after
-   ヴェル・ボレス falls is the unlock itself and is remembered. */
+/* Switch between the 下位 and 上位 quest boards via the rank tab. */
 function switchBoard(rank){
   boardRank=rank==="high"?"high":"low";
   buildMonsterGrid();
@@ -4995,17 +5192,15 @@ function switchBoard(rank){
   selectMonster(MONSTERS.indexOf(first));
   refreshMetaUI();
 }
+/* The unlock button: the first press after ヴェル・ボレス falls is the
+   unlock itself and is remembered; from then on the 下位/上位 tab
+   takes its place and this button never shows again. */
 function pressHighRank(){
   initAudio();
-  if(!highUnlocked())return;
-  if(!SAVE.hr){
-    SAVE.hr=true;persist();
-    SFX.ping();SFX.roar();buzz([45,35,45,35,110]);
-    switchBoard("high");
-    return;
-  }
-  SFX.ping();
-  switchBoard(boardRank==="high"?"low":"high");
+  if(!highUnlocked()||SAVE.hr)return;
+  SAVE.hr=true;persist();
+  SFX.ping();SFX.roar();buzz([45,35,45,35,110]);
+  switchBoard("high");
 }
 /* Landscape: prefer native fullscreen + orientation lock, but neither exists
    on iPhone Safari / in-app webviews and both are denied in sandboxed frames,
@@ -5050,6 +5245,8 @@ function applySize(){
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
   renderer.setSize(w,h);
+  /* a resize / rotation changes how much of the strip fits */
+  updateStripArrows();
 }
 function setForceLand(on){
   forceLand=!!on;
@@ -5120,6 +5317,7 @@ function toMenu(){
   $("workOv").classList.add("hidden");
   refreshMetaUI();
   $("startOv").classList.remove("hidden");
+  centerSelCard();
 }
 function togglePause(){
   if(G.mode==="fight"){
@@ -5193,6 +5391,67 @@ $("weapBow").addEventListener("click",function(){initAudio();selectWeapon("bow")
 $("weapDual").addEventListener("click",function(){initAudio();selectWeapon("dual");SFX.slashDual()});
 $("btnStart").addEventListener("click",function(){startQuest()});
 $("btnHighRank").addEventListener("click",pressHighRank);
+$("tabLow").addEventListener("click",function(){
+  if(boardRank==="low")return;
+  initAudio();SFX.ping();switchBoard("low");
+});
+$("tabHigh").addEventListener("click",function(){
+  if(boardRank==="high"||!SAVE.hr)return;
+  initAudio();SFX.ping();switchBoard("high");
+});
+/* keep the strip's end arrows in sync with its scroll position */
+$("monsterGrid").addEventListener("scroll",updateStripArrows,{passive:true});
+$("stripPrev").addEventListener("click",function(){scrollStrip(-1)});
+$("stripNext").addEventListener("click",function(){scrollStrip(1)});
+/* mouse wheel over the monster strip scrolls it sideways */
+$("monsterGrid").addEventListener("wheel",function(e){
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  e.preventDefault();
+  this.scrollLeft+=e.deltaY;
+},{passive:false});
+/* Touch swipes scroll the strip natively (touch-action above); a mouse
+   has no native drag-scroll, so drag it by hand and swallow the click
+   that ends a real drag so it does not also select a card. In the
+   rotated stage the strip's local x axis runs down the physical
+   screen, so the drag delta comes from clientY there. */
+(function(){
+  var grid=$("monsterGrid"),drag=null,suppressClick=false;
+  grid.addEventListener("pointerdown",function(e){
+    if(e.pointerType!=="mouse")return;
+    drag={x:e.clientX,y:e.clientY,left:grid.scrollLeft,moved:false};
+  });
+  grid.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var d=forceLand?e.clientY-drag.y:e.clientX-drag.x;
+    if(Math.abs(d)>5)drag.moved=true;
+    if(drag.moved)grid.scrollLeft=drag.left-d;
+  });
+  var end=function(){if(drag&&drag.moved)suppressClick=true;drag=null};
+  grid.addEventListener("pointerup",end);
+  grid.addEventListener("pointercancel",end);
+  grid.addEventListener("click",function(e){
+    if(suppressClick){suppressClick=false;e.preventDefault();e.stopPropagation()}
+  },true);
+})();
+/* Swiping the monster graphic itself steps through the roster:
+   left for the next monster, right for the previous. */
+(function(){
+  var wrap=$("detailWrap"),start=null;
+  wrap.addEventListener("pointerdown",function(e){
+    start={x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  wrap.addEventListener("pointerup",function(e){
+    if(!start||e.pointerId!==start.id)return;
+    var dx=forceLand?e.clientY-start.y:e.clientX-start.x;
+    var dy=forceLand?e.clientX-start.x:e.clientY-start.y;
+    start=null;
+    if(Math.abs(dx)<52||Math.abs(dx)<Math.abs(dy)*1.4)return;
+    var bm=boardMonsters(),i=bm.indexOf(cfg)+(dx<0?1:-1);
+    if(i<0||i>=bm.length)return;
+    initAudio();selectMonster(MONSTERS.indexOf(bm[i]));refreshMetaUI();SFX.roar();
+  });
+  wrap.addEventListener("pointercancel",function(){start=null});
+})();
 $("btnResultHighRank").addEventListener("click",function(){
   $("resultOv").classList.add("hidden");
   toMenu();
@@ -6378,12 +6637,17 @@ function updateDragon(dt){
 
 function updateCamera(dt){
   if(G.mode==="menu"){
+    /* frame the selected monster large in the band between the strip
+       and the overview card: portrait centred, landscape right of the
+       card. Looking below the monster lifts it into that band. */
     var portrait=camera.aspect<1;
-    var ang=.5+Math.sin(G.time*.09)*.26;
-    var mr=portrait?25:20;
-    var cx=Math.sin(ang)*mr+5,cz=Math.cos(ang)*mr-8;
-    camera.position.set(cx,5.4+Math.sin(G.time*.3)*.6,cz);
-    camera.lookAt(portrait?3:7,portrait?-2.2:2.2,-8.5);
+    var ang=.42+Math.sin(G.time*.09)*.16;
+    var mr=(portrait?23.5:17.5)*(cfg.scale||1);
+    var cx=Math.sin(ang)*mr,cz=-9+Math.cos(ang)*mr;
+    camera.position.set(cx,(portrait?5.2:4.8)+Math.sin(G.time*.3)*.5,cz);
+    /* portrait cards are slim now, so the band is tall: aim higher to
+       drop the monster into its centre instead of hugging the strip */
+    camera.lookAt(portrait?0:-3.4,portrait?.7:1.1,-9);
     return;
   }
   if(G.lockOn&&G.mode==="fight"){
@@ -6441,8 +6705,9 @@ function loop(now){
       /* menu / result idle animation */
       updateDragon(dt);
       if(G.mode==="menu"){
-        dragon.position.set(cfg.finalBoss?16:13.5,0,-10);dragon.rotation.y=-.55;
-        hunter.position.set(7.5,0,-1.5);hunter.rotation.y=Math.atan2(6,-8.5);
+        dragon.position.set(0,0,-9);dragon.rotation.y=-.55;
+        /* hunter waits off-frame: the graphic is the monster alone */
+        hunter.position.set(40,0,40);hunter.rotation.y=0;
         hBody.position.y=Math.sin(G.time*1.8)*.03;
         if(weapon==="bow"){
           hRefs.armL.rotation.set(-1.52,0,.12);
@@ -6526,6 +6791,7 @@ document.addEventListener("fullscreenchange",handleViewportChange);
 if(window.visualViewport)visualViewport.addEventListener("resize",handleViewportChange);
 applySize();
 buildMonsterGrid();
+renderWeaponOps(weapon);
 selectMonster(0);
 G.mode="menu";
 requestAnimationFrame(loop);
