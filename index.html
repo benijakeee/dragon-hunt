@@ -806,7 +806,7 @@
         </button>
         <button class="weapCard" id="weapTachi" aria-pressed="false">
           <span class="wName">太刀</span>
-          <span class="wInfo"><span class="wStat" id="wStatTachi">Lv1・防100</span>
+          <span class="wInfo"><span class="wStat" id="wStatTachi">Lv1・防90</span>
           <span class="wDesc">連斬でゲージ／納刀カウンター</span></span>
         </button>
         <button class="weapCard" id="weapDual" aria-pressed="false">
@@ -3391,7 +3391,9 @@ var H={pos:new THREE.Vector3(0,0,16),heading:Math.PI,hp:150,maxHp:150,st:100,
   attackHitDone:false,attackHit2Done:false,rollHitDone:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,
   sheath:false,counterWindow:0,counterPending:null,counterSlow:false,isDraw:false,isCounter:0,chain:0,chainT:0,
   counterReleaseBuf:0,chargeBuf:0,chargeBufAt:0,counterDelay:0,counterDelayPower:0,
-  bladeSheathed:false,resheathDone:false,resheathOff:0,resheathStepDone:false,resheathSlideDone:false};
+  bladeSheathed:false,resheathDone:false,resheathOff:0,resheathStepDone:false,resheathSlideDone:false,
+  counterDashDir:new THREE.Vector3(),counterDashSide:new THREE.Vector3(),
+  counterDashOff:0,counterDashSideOff:0};
 var D={pos:new THREE.Vector3(0,0,-12),heading:0,hp:3975,maxHp:3975,
   state:"idle",t:0,dur:1,decideT:1,poise:0,poiseMax:420,enraged:false,weak:false,
   parts:{head:{hp:520,broken:false},wing:{hp:460,broken:false},tail:{hp:480,broken:false}},
@@ -3525,11 +3527,12 @@ var WEAPONS={
      the bow is equipped (see damageDragon); damage unchanged.
      Feet sit midway between sword (1.0) and dual blades (1.32): 1.16 */
   bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.494,moveMul:1.16},
-  /* tachi (test): mid defence / feet between sword and dual. Tap combo
-     builds the 抜刀ゲージ (faster the longer the chain runs); holding
-     sheathes the blade, and releasing as a monster hit connects turns
-     it into a draw counter (gauge 40 spent = empowered). */
-  tachi:{name:"太刀",def:100,dmgTaken:1.1,poiseMul:.7,moveMul:1.12}
+  /* tachi: same defence as dual blades (def 90, 1.2x damage taken) /
+     feet between sword and dual. Tap combo builds the 抜刀ゲージ
+     (faster the longer the chain runs); holding sheathes the blade,
+     and releasing as a monster hit connects turns it into a draw
+     counter (gauge 40 spent = empowered). */
+  tachi:{name:"太刀",def:90,dmgTaken:1.2,poiseMul:.7,moveMul:1.12}
 };
 var WEAPON_IDS=["sword","tachi","dual","bow"];
 var weapon="sword";
@@ -4320,7 +4323,7 @@ var WEAPON_OPS={
   sword:"「斬る」タップで斬撃／長押しして離すと溜め斬り（MAXで次は真・溜め斬り）／「回避」でローリング",
   dual:"「連斬」押しっぱなしで連撃／ゲージMAXで鬼人化（攻撃・移動アップ）／「回避」は回転斬りで連撃が続く",
   bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／「回避」でローリング、距離を保つ",
-  tachi:"「斬る」タップ連斬で抜刀ゲージ上昇（連続ヒットで加速）／長押しで納刀構え、攻撃が当たる瞬間に指を離すと抜刀カウンター（ゲージ40消費で強化、斬撃後は納刀して構える）／カウンターできなければ攻撃は出ない"
+  tachi:"「斬る」タップ連斬で抜刀ゲージ上昇（連続ヒットで加速）／長押しで納刀構え、攻撃が当たる瞬間に指を離すと抜刀カウンター（大きく踏み込んですれ違いざまに斬り抜ける／ゲージ40消費で強化、斬撃後は納刀して構える）／カウンターできなければ攻撃は出ない"
 };
 function renderWeaponOps(id){
   var ops=$("weaponOps");ops.innerHTML="";
@@ -4483,7 +4486,10 @@ function setTrueChargeReady(on){
    -- no text cue, nothing else on screen). Releasing in
    the window negates the hit and, after a brief held beat in the
    sheath pose (slow-mo kept, hunter glowing), answers with a draw
-   counter -- activation deliberately a touch late, not instant. After
+   counter -- activation deliberately a touch late, not instant. The
+   counter is a committed pass-through: the hunter lunges far forward,
+   slips past the monster's flank and cuts as he passes （すれ違いざま),
+   ending beyond it with his back turned. After
    the draw slash the blade is resheathed (納刀モーション) and stays in
    the scabbard, hand on the handle, until the next slash draws it;
    a tap slash or a dodge cancels the resheath at any point. There is
@@ -4529,6 +4535,15 @@ var COUNTER_DELAY=.14;
    slash or a dodge at any point like any other tachi recovery. */
 var COUNTER_SLASH=.5,COUNTER_RESHEATH=.88;
 var RESHEATH_STEP=.24,RESHEATH_SLIDE=.56,RESHEATH_CLICK=.72;
+/* pass-through dash: over COUNTER_DASH_TIME the hunter always lunges
+   the same fixed distance, COUNTER_DASH_DIST, whatever the monster's
+   position or the gap to it -- no homing, no sizing to the target.
+   He also drifts COUNTER_DASH_SIDE to his left so the monster passes
+   on his blade side and the bodies never overlap. Tracked as an
+   offset, like the resheath step, so the ground covered is
+   frame-rate independent; the body collision is skipped for the
+   whole counter action. */
+var COUNTER_DASH_TIME=.42,COUNTER_DASH_DIST=5.95,COUNTER_DASH_SIDE=1.89;
 function startCounter(){
   H.counterDelay=COUNTER_DELAY;
   H.counterDelayPower=counterPowerFromGauge();
@@ -4575,6 +4590,17 @@ function hunterAttack(chargeLvl,opts){
   H.combo=dual?(H.combo+1)%6:tachi?(opts.draw||opts.counter?0:(H.combo+1)%4):
     H.charge>.12?0:(H.combo+1)%3;
   H.comboT=.9;
+  /* counter pass-through: lock the dash line now (heading is already
+     soft-locked onto the monster when close). The forward distance
+     is always COUNTER_DASH_DIST, fixed -- it does not depend on the
+     monster's position or the gap to it. Leftover knockback velocity
+     is damped so it cannot bend the line. */
+  H.counterDashOff=0;H.counterDashSideOff=0;
+  if(opts.counter){
+    H.counterDashDir.set(Math.sin(H.heading),0,Math.cos(H.heading));
+    H.counterDashSide.set(H.counterDashDir.z,0,-H.counterDashDir.x);
+    H.vel.multiplyScalar(.15);
+  }
   /* 真・溜め斬り: second charged slash after a MAX one */
   H.isTrueCharge=weapon==="sword"&&H.trueChargeReady&&H.charge>.12;
   if(H.isTrueCharge){
@@ -4595,16 +4621,17 @@ function hunterAttack(chargeLvl,opts){
   if(dual)SFX.slashDual();
   else if(H.isCounter){SFX.counter();buzz([25,25,60]);counterFx(H.isCounter);
     banner(H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
-      H.isCounter>1?"ゲージ40消費 ― 一閃":"一閃",1100);
+      H.isCounter>1?"ゲージ40消費 ― 斬り抜け":"すれ違いざまの一閃",1100);
     H.iframes=Math.max(H.iframes,.65)}
   else if(H.isDraw){SFX.drawSlash();buzz(16)}
   else if(tachi)SFX.drawSlash();
   else if(H.isTrueCharge){/* SFX.trueCharged already played */}
   else if(H.charge>.12)SFX.charged();else SFX.slash();
   /* step in (dual blades take a short step each slash, staying glued;
-     the tachi counter lunges furthest, answering the attack) */
+     the tachi counter gets no impulse -- its pass-through dash is
+     scripted in updateHunter, far longer than any velocity step) */
   var f=new THREE.Vector3(Math.sin(H.heading),0,Math.cos(H.heading));
-  H.vel.addScaledVector(f,dual?1.7:H.isCounter?4.4:H.isDraw?3.6:tachi?2.4:
+  H.vel.addScaledVector(f,dual?1.7:H.isCounter?0:H.isDraw?3.6:tachi?2.4:
     H.isTrueCharge?3.1:H.charge>.12?2.2:3.4);
 }
 function resolveHunterHit(rollHit){
@@ -4617,8 +4644,10 @@ function resolveHunterHit(rollHit){
   if(d>reach)return false;
   var toD=angleToDragon();
   /* the dodge slash spins both blades around the hunter, so it connects
-     whatever direction the roll is travelling */
-  if(!rollHit&&Math.abs(angDiff(H.heading,toD))>(dual?1.9:tachi?1.5:1.25)&&d>2.6)return false;
+     whatever direction the roll is travelling; the tachi counter cuts
+     as it slips past the flank, so by the hit moment the monster is
+     beside or behind the hunter and the facing check must not apply */
+  if(!rollHit&&!H.isCounter&&Math.abs(angDiff(H.heading,toD))>(dual?1.9:tachi?1.5:1.25)&&d>2.6)return false;
   /* which part? nearest part anchor */
   var anchors=partAnchors();
   var best=null,bestD=1e9;
@@ -6078,6 +6107,29 @@ function updateHunter(dt){
     if(H.action==="attack"){
       var dualAtk=weapon==="dual";
       var dur=hunterAtkDur();
+      /* counter pass-through dash, applied before the hit check so the
+         slash lands as the hunter slips past the flank: smoothstep
+         easing bursts through the middle of the dash and settles
+         beyond the monster, drifting left so it passes on the blade
+         side. A short particle trail sells the speed. */
+      if(weapon==="tachi"&&H.isCounter&&H.actionT<COUNTER_SLASH){
+        var dashP=clamp(H.actionT/COUNTER_DASH_TIME,0,1);
+        var dashE=dashP*dashP*(3-2*dashP);
+        /* the sidestep lands early, so by the time he reaches the
+           monster he is already running parallel past its flank */
+        var sideP=clamp(dashP*1.6,0,1);
+        var dashOffNow=COUNTER_DASH_DIST*dashE;
+        var sideOffNow=COUNTER_DASH_SIDE*(sideP*sideP*(3-2*sideP));
+        if(dashOffNow>H.counterDashOff){
+          H.pos.addScaledVector(H.counterDashDir,dashOffNow-H.counterDashOff);
+          H.pos.addScaledVector(H.counterDashSide,sideOffNow-H.counterDashSideOff);
+          H.counterDashOff=dashOffNow;H.counterDashSideOff=sideOffNow;
+        }
+        if(dashP>0&&dashP<1)
+          spawnParticles(H.pos.clone().addScaledVector(H.counterDashDir,-.45)
+            .add(new THREE.Vector3(rand(-.25,.25),rand(.45,1.55),rand(-.25,.25))),
+            Math.random()<.5?0x57d8b8:0xffffff,2,.6,.34,.09,-1,.4);
+      }
       /* counter hit lands mid-slash, before the resheath recovery */
       var hitAt=(weapon==="tachi"&&H.isCounter)?COUNTER_SLASH*.48:dur*.42;
       if(!H.attackHitDone&&H.actionT>=hitAt){
@@ -6149,7 +6201,9 @@ function updateHunter(dt){
     H.moving=Math.max(H.moving,.85);
     H.walkPhase+=dt*11;
   }else if(weapon==="tachi"&&H.action==="attack"&&!H.dead&&G.mode==="fight"&&mv.lengthSq()>.003&&
-      !(H.isCounter&&H.actionT>=COUNTER_SLASH)){ /* stick waits out the resheath; tap/dodge still cancel it */
+      !H.isCounter){ /* stick waits out the whole counter -- the pass-through
+                        dash line is committed, then the resheath; tap/dodge
+                        still cancel it */
     H.pos.addScaledVector(mv,dt*3.4*Math.max(mag,.4));
     if(distHD()<9&&D.pos.y<3.5&&!D.dead)
       H.heading=angLerp(H.heading,angleToDragon(),dt*8);
@@ -6175,7 +6229,10 @@ function updateHunter(dt){
   var hr=Math.hypot(H.pos.x,H.pos.z);
   if(hr>ARENA_R){H.pos.x*=ARENA_R/hr;H.pos.z*=ARENA_R/hr}
   resolveCollisions(H.pos,.55);
-  if(D.pos.y<2.5&&!D.dead){
+  /* the counter dash slips past the flank, so the body push-out is
+     skipped for the whole counter action (dash + resheath step back);
+     the lateral drift already keeps the hunter clear of the body */
+  if(D.pos.y<2.5&&!D.dead&&!(H.action==="attack"&&H.isCounter)){
     var dx=H.pos.x-D.pos.x,dz=H.pos.z-D.pos.z,dd=Math.hypot(dx,dz);
     if(dd<2.7&&dd>.01){H.pos.x=D.pos.x+dx/dd*2.7;H.pos.z=D.pos.z+dz/dd*2.7}
   }
@@ -6271,17 +6328,18 @@ function updateHunter(dt){
       var mix=function(p0,p1,p2,p3){
         return lerp(lerp(lerp(p0,p1,sp),p2,sl),p3,ck)};
       armR.rotation.set(mix(-1.35,-.55,-.34,-.3),
-                        mix(-1.8,-.2,.78,.85),
+                        mix(-2,-.2,.78,.85),
                         mix(-.55,-.75,-.84,-.85));
       hRefs.armL.rotation.set(mix(-.6,-.7,-.75,-.75),0,mix(.7,.6,.55,.55));
-      hBody.rotation.y=mix(-.85,-.1,.44,.48);
-      hBody.rotation.x=mix(.34,.12,.15,.16);
-      hBody.position.y=mix(-.14,-.08,-.12,-.13)+
+      hBody.rotation.y=mix(-.95,-.1,.44,.48);
+      hBody.rotation.x=mix(.5,.12,.15,.16);
+      hBody.position.y=mix(-.2,-.08,-.12,-.13)+
         Math.sin(clamp(rt/RESHEATH_STEP,0,1)*Math.PI)*.05; /* step bob */
-      /* staggered stance from the back step, weight settling after
-         the click so the feet don't snap at the action's end */
-      hRefs.legR.rotation.x=.6*sp*(1-st);
-      hRefs.legL.rotation.x=-.3*sp*(1-st);
+      /* dash stride settling into the staggered back-step stance,
+         weight settling after the click so the feet don't snap at
+         the action's end */
+      hRefs.legR.rotation.x=lerp(.85,.6,sp)*(1-st);
+      hRefs.legL.rotation.x=lerp(-.95,-.3,sp)*(1-st);
       hRefs.tachi.rotation.x=mix(-.2,.75,1.12,1.15);
       hRefs.tachi.rotation.z=mix(0,.35,.49,.5);
       hRefs.tachiBlade.scale.y=lerp(1,.12,sl); /* exposed blade shrinks */
@@ -6301,7 +6359,16 @@ function updateHunter(dt){
       }
     }else{
       hRefs.tachi.visible=true;hRefs.tachi.rotation.z=0;
-      if(H.isCounter||H.isDraw){ /* iaido draw: low crouch into a wide sweep */
+      if(H.isCounter){ /* pass-through: deep forward lean and a lunge
+                          stride, blade sweeping wide as he slips past */
+        armR.rotation.set(-1.35,lerp(1.9,-2,tsw),-.55);
+        hRefs.armL.rotation.set(-.6,0,.7);
+        hBody.rotation.y=lerp(.95,-.95,tap2);
+        hBody.rotation.x=lerp(.28,.5,tap2);
+        hBody.position.y=-.2+Math.sin(tap2*Math.PI)*.07;
+        hRefs.legR.rotation.x=lerp(-.5,.85,tap2);
+        hRefs.legL.rotation.x=lerp(.7,-.95,tap2);
+      }else if(H.isDraw){ /* iaido draw: low crouch into a wide sweep */
         armR.rotation.set(-1.35,lerp(1.7,-1.8,tsw),-.55);
         hRefs.armL.rotation.set(-.6,0,.7);
         hBody.rotation.y=lerp(.85,-.85,tap2);
@@ -6325,7 +6392,7 @@ function updateHunter(dt){
       hRefs.tachi.rotation.x=lerp(.9,-.2,tap2);
       hRefs.arc.material.opacity=Math.sin(tap2*Math.PI)*(H.isCounter?.95:.8);
       hRefs.arc.rotation.z=lerp(2.6,-.5,tap2);
-      hRefs.arc.scale.setScalar(H.isCounter?1.9:H.isDraw?1.5:1.15);
+      hRefs.arc.scale.setScalar(H.isCounter?2.25:H.isDraw?1.5:1.15);
       hRefs.arc.material.color.setHex(H.isCounter>1?0xffd76a:H.isCounter||H.isDraw?0x57d8b8:0xbff5e4);
       hRefs.tachiEdgeMat.emissiveIntensity=H.isCounter?3.2:H.isDraw?2.2:1.4;
     }
