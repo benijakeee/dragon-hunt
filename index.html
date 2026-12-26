@@ -37,6 +37,9 @@
   #stFill{background:linear-gradient(180deg,#ffe9a3,#e3b83c)}
   #dualGaugeWrap{display:none}
   #dualGaugeFill{background:linear-gradient(90deg,#2e9ec4,#9fe8ff);width:0}
+  /* tachi reuses the gauge bar: teal-to-gold 抜刀ゲージ, tighter label */
+  #dualGaugeWrap.tachi #dualGaugeFill{background:linear-gradient(90deg,#1f7a6d,#57d8b8,#ffd76a)}
+  #dualGaugeWrap.tachi #dualGaugeLabel{letter-spacing:.14em;text-indent:.14em}
   #dualGaugeLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:9px;font-weight:900;letter-spacing:.34em;text-indent:.34em;color:#eaf7ff;text-shadow:0 1px 3px #000;pointer-events:none}
   #dualGaugeWrap.buff{border-color:#ffd76a;box-shadow:0 0 14px rgba(255,160,40,.75);animation:gaugePulse .55s infinite alternate}
@@ -118,8 +121,20 @@
   #chargeWrap.full #chargeFill{background:linear-gradient(90deg,#ff7a2e,#ffd76a,#fff)}
   #chargeWrap.true{border-color:#dff6ff;box-shadow:0 0 18px rgba(140,225,255,.95),0 0 38px rgba(255,190,60,.6)}
   #chargeWrap.true #chargeFill{background:linear-gradient(90deg,#57c8ff,#dff6ff,#ffd76a,#fff)}
-  #trueChargeTag{position:absolute;right:14px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:4px 10px;border:1.5px solid #dff6ff;border-radius:6px;background:rgba(8,34,52,.82);color:#eaf9ff;font-size:13px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 4px #000,0 0 12px rgba(120,220,255,.9);box-shadow:0 0 16px rgba(110,215,255,.75),0 4px 14px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none;white-space:nowrap}
-  #trueChargeTag.show{opacity:1;transform:none;animation:gaugePulse .45s infinite alternate}
+  #trueChargeTag,#sheathTag{position:absolute;right:14px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:4px 10px;border:1.5px solid #dff6ff;border-radius:6px;background:rgba(8,34,52,.82);color:#eaf9ff;font-size:13px;font-weight:900;letter-spacing:.08em;text-shadow:0 1px 4px #000,0 0 12px rgba(120,220,255,.9);box-shadow:0 0 16px rgba(110,215,255,.75),0 4px 14px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none;white-space:nowrap}
+  #trueChargeTag.show,#sheathTag.show{opacity:1;transform:none;animation:gaugePulse .45s infinite alternate}
+  /* tachi sheath stance tag, same slot as the true-charge tag */
+  #sheathTag{border-color:#57d8b8;background:rgba(6,38,34,.86);color:#d8fff2;
+    text-shadow:0 1px 4px #000,0 0 12px rgba(87,216,184,.9);
+    box-shadow:0 0 16px rgba(87,216,184,.6),0 4px 14px rgba(0,0,0,.5)}
+  #sheathTag.urgent{border-color:#ffd76a;background:rgba(64,32,4,.92);color:#fff3c9;
+    font-size:16px;text-shadow:0 1px 4px #000,0 0 14px rgba(255,190,60,1);
+    box-shadow:0 0 22px rgba(255,190,60,.95),0 4px 14px rgba(0,0,0,.5)}
+  @media (orientation:landscape) and (max-height:540px){
+    #sheathTag{right:10px;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12px;padding:3px 8px}
+    #sheathTag.urgent{font-size:14px}}
+  body.forceLand #sheathTag{right:10px;bottom:168px;font-size:12px;padding:3px 8px}
+  body.forceLand #sheathTag.urgent{font-size:14px}
   @media (min-width:900px) and (pointer:fine){
     #stickBase{opacity:.55;width:104px;height:104px}
     #btnAtk{width:80px;height:80px} #btnDodge{right:114px}
@@ -291,14 +306,14 @@
      longest nowrap label (弓） used to widen its own column and the
      three buttons came out uneven. Content is centred and the name
      slot is a fixed width so 弓 lines up with 大剣/双剣. */
-  #weaponGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0;
+  #weaponGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0;
     grid-column:1;min-width:0}
-  .weapCard{display:flex;align-items:center;justify-content:center;gap:11px;min-width:0;width:100%;
+  .weapCard{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;width:100%;overflow:hidden;
     text-align:center;border:1px solid rgba(232,197,132,.45);border-radius:7px;
     background:linear-gradient(180deg,rgba(46,29,15,.92),rgba(24,14,7,.95));color:#f5ead2;padding:8px 10px}
-  .weapCard .wName{flex:none;min-width:2.3em;text-align:center;font-family:"Shippori Mincho B1",serif;font-size:25px;font-weight:800;letter-spacing:.14em;line-height:1.1;color:#ffe9c9;white-space:nowrap}
-  .weapCard .wInfo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left}
-  .weapCard .wStat{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:900;letter-spacing:.06em;color:#ffd76a;white-space:nowrap}
+  .weapCard .wName{flex:none;min-width:2.1em;text-align:center;font-family:"Shippori Mincho B1",serif;font-size:23px;font-weight:800;letter-spacing:.14em;line-height:1.1;color:#ffe9c9;white-space:nowrap}
+  .weapCard .wInfo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;max-width:100%;text-align:left}
+  .weapCard .wStat{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:900;letter-spacing:.02em;color:#ffd76a;white-space:nowrap}
   .weapCard .wStat.low{color:#ff9a7a}
   .weapCard .wDesc{font-size:11.5px;line-height:1.35;color:#cdbb96;overflow-wrap:anywhere}
   /* selected weapon's controls: one slim strip under the buttons,
@@ -508,10 +523,10 @@
     /* weapon select + 出発 stay pinned in the bottom bar */
     #bottomBar{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;margin-top:7px}
     #weaponGrid{gap:6px}
-    .weapCard{flex-direction:column;justify-content:center;padding:5px 4px;gap:0;min-height:44px}
-    .weapCard .wName{min-width:0;font-size:17px}
+    .weapCard{flex-direction:column;justify-content:center;padding:5px 2px;gap:0;min-height:44px}
+    .weapCard .wName{min-width:0;font-size:16px;letter-spacing:.06em}
     .weapCard .wInfo{align-items:center;text-align:center}
-    .weapCard .wStat{font-size:9px;white-space:nowrap;line-height:1.35;text-align:center}
+    .weapCard .wStat{font-size:9px;letter-spacing:0;white-space:nowrap;line-height:1.35;text-align:center}
     .weapCard .wDesc{display:none}
     /* two lines at phone width; reserve them so switching weapons
        does not shift the bar */
@@ -727,6 +742,7 @@
   <div id="touchUI">
     <div id="stickBase"><div id="stickKnob"></div></div>
     <div id="trueChargeTag">真・溜め斬り 待機</div>
+    <div id="sheathTag">納刀構え…攻撃に合わせて離せ！</div>
     <div id="chargeWrap"><div id="chargeFill"></div></div>
     <button class="actBtn" id="btnFlash">フラッシュ<small>FLASH</small><span class="btnCount" id="flashCount">3</span></button>
     <button class="actBtn" id="btnPotion">回復<small>POTION</small><span class="btnCount" id="potionCount">6</span></button>
@@ -788,17 +804,22 @@
       <div id="weaponGrid" role="listbox" aria-label="武器選択">
         <button class="weapCard sel" id="weapSword" aria-pressed="true">
           <span class="wName">大剣</span>
-          <span class="wInfo"><span class="wStat" id="wStatSword">防御力120・近接</span>
+          <span class="wInfo"><span class="wStat" id="wStatSword">Lv1・防120</span>
           <span class="wDesc">MAX溜め斬り→真・溜め斬り</span></span>
+        </button>
+        <button class="weapCard" id="weapTachi" aria-pressed="false">
+          <span class="wName">太刀</span>
+          <span class="wInfo"><span class="wStat" id="wStatTachi">Lv1・防100</span>
+          <span class="wDesc">連斬でゲージ／納刀カウンター</span></span>
         </button>
         <button class="weapCard" id="weapDual" aria-pressed="false">
           <span class="wName">双剣</span>
-          <span class="wInfo"><span class="wStat" id="wStatDual">防御力90・移動が速い</span>
+          <span class="wInfo"><span class="wStat" id="wStatDual">Lv1・防90</span>
           <span class="wDesc">連撃でゲージMAX→鬼人化</span></span>
         </button>
         <button class="weapCard" id="weapBow" aria-pressed="false">
           <span class="wName">弓</span>
-          <span class="wInfo"><span class="wStat low" id="wStatBow">防御力60・被ダメ1.5倍</span>
+          <span class="wInfo"><span class="wStat low" id="wStatBow">Lv1・防60（低）</span>
           <span class="wDesc">遠距離・移動やや速い。溜め射ちが強力</span></span>
         </button>
       </div>
@@ -943,6 +964,9 @@ var SFX={
   ping:function(){playTone(.32,"sine",1568,1568,.16);playTone(.4,"sine",2093,2093,.12,.07)},
   charged:function(){playNoise(.3,"bandpass",900,3200,.4);playTone(.3,"sawtooth",160,420,.08)},
   trueCharged:function(){playNoise(.45,"bandpass",700,4200,.5);playTone(.45,"sawtooth",140,560,.12);playTone(.55,"sine",1568,2093,.14,.02);playTone(.5,"sine",98,44,.32,.05)},
+  sheath:function(){playNoise(.09,"highpass",3200,5200,.1);playTone(.12,"sine",1180,880,.07)},
+  drawSlash:function(){playNoise(.22,"bandpass",3400,800,.34);playTone(.2,"sine",1568,784,.09)},
+  counter:function(){playNoise(.4,"bandpass",900,4600,.5);playTone(.42,"sawtooth",180,620,.1);playTone(.5,"sine",1760,2349,.15,.02);playTone(.45,"sine",110,48,.3,.04)},
   hit:function(big){playTone(.14,"triangle",big?150:210,55,.5);playNoise(.12,"lowpass",1400,300,.35)},
   hurt:function(){playTone(.25,"square",220,90,.22);playNoise(.2,"lowpass",900,200,.3)},
   /* each monster roars in its own voice */
@@ -2980,6 +3004,28 @@ var hRefs={};
     return g;
   }
   hRefs.dualR=dualBlade(1);hRefs.dualL=dualBlade(-1);
+  /* tachi: long slender curved blade in the right hand + scabbard at the
+     left waist. While sheathed the blade hides and the hand rests on the
+     scabbard handle; the draw slash brings it back out. */
+  var tachiEdgeMat=M(0x57d8b8,.25,{metalness:.6,emissive:0x14584c,emissiveIntensity:.9});
+  hRefs.tachiEdgeMat=tachiEdgeMat;
+  var tachi=new THREE.Group();tachi.position.set(.2,-.76,.12);tachi.visible=false;
+  hRefs.armR.add(tachi);hRefs.tachi=tachi;
+  add(tachi,new THREE.CylinderGeometry(.032,.036,.3,8),M(0x1c2b2a,.8),0,0,0);
+  add(tachi,SPH,trim,0,-.19,0,0,0,0,.06);
+  add(tachi,new THREE.CylinderGeometry(.11,.11,.035,14),trim,0,.17,0);
+  /* blade in three gently curving segments, teal edge line */
+  [[0,.52,0,.02],[.035,.92,0,.07],[.1,1.28,0,.13]].forEach(function(seg){
+    add(tachi,new THREE.BoxGeometry(.075,.44,.026),bladeMat,seg[0],seg[1],seg[2],0,0,-seg[3]);
+    add(tachi,new THREE.BoxGeometry(.018,.42,.034),tachiEdgeMat,seg[0]+.04,seg[1],seg[2],0,0,-seg[3]);
+  });
+  add(tachi,CONE,bladeMat,.17,1.58,0,0,0,-.18,.038,.26,.014);
+  var scabbard=new THREE.Group();scabbard.position.set(-.34,.98,.06);
+  scabbard.rotation.z=.5;scabbard.rotation.x=.12;scabbard.visible=false;
+  hBody.add(scabbard);hRefs.scabbard=scabbard;
+  add(scabbard,new THREE.CylinderGeometry(.055,.045,1.05,9),M(0x14332f,.45,{metalness:.4}),0,-.42,0);
+  add(scabbard,new THREE.CylinderGeometry(.065,.065,.09,9),trim,0,.12,0);
+  add(scabbard,SPH,trim,0,-.97,0,0,0,0,.055);
   /* bow in the left hand (shown when the bow is selected) */
   var bow=new THREE.Group();bow.position.set(-.2,-.76,.12);bow.scale.setScalar(.88);
   bow.rotation.x=.3;bow.visible=false;hRefs.armL.add(bow);hRefs.bow=bow;
@@ -3327,7 +3373,8 @@ var G={
 var H={pos:new THREE.Vector3(0,0,16),heading:Math.PI,hp:150,maxHp:150,st:100,
   potions:6,flashes:3,action:null,actionT:0,combo:-1,charge:0,charging:false,
   iframes:0,hurtT:0,vel:new THREE.Vector3(),rollDir:new THREE.Vector3(),dead:false,
-  attackHitDone:false,attackHit2Done:false,rollHitDone:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false};
+  attackHitDone:false,attackHit2Done:false,rollHitDone:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,
+  sheath:false,counterWindow:0,counterPending:null,counterSlow:false,isDraw:false,isCounter:0,chain:0,chainT:0};
 var D={pos:new THREE.Vector3(0,0,-12),heading:0,hp:3975,maxHp:3975,
   state:"idle",t:0,dur:1,decideT:1,poise:0,poiseMax:420,enraged:false,weak:false,
   parts:{head:{hp:520,broken:false},wing:{hp:460,broken:false},tail:{hp:480,broken:false}},
@@ -3375,10 +3422,16 @@ function updateHUD(){
   $("hpGhost").style.width=clamp(H.hp/H.maxHp*100,0,100)+"%";
   $("stFill").style.width=clamp(H.st,0,100)+"%";
   $("btnDodge").classList.toggle("noSt",H.st<rollCost());
-  if(weapon==="dual"){
+  if(weapon==="dual"||weapon==="tachi"){
     $("dualGaugeFill").style.width=clamp(H.gauge,0,100)+"%";
-    $("dualGaugeWrap").classList.toggle("buff",H.gaugeBuff);
-    $("dualGaugeLabel").textContent=H.gaugeBuff?"鬼 人 化":"連撃ゲージ";
+    if(weapon==="dual"){
+      $("dualGaugeWrap").classList.toggle("buff",H.gaugeBuff);
+      $("dualGaugeLabel").textContent=H.gaugeBuff?"鬼 人 化":"連撃ゲージ";
+    }else{
+      $("dualGaugeWrap").classList.toggle("buff",H.counterWindow>0||H.gauge>=40);
+      $("dualGaugeLabel").textContent=H.counterWindow>0?"今だ！離せ！":
+        H.sheath?"納 刀 構 え":H.gauge>=40?"抜刀ゲージ・強化可":"抜刀ゲージ";
+    }
   }
   $("potionCount").textContent=H.potions;
   $("potionCount").classList.toggle("empty",H.potions<=0);
@@ -3454,8 +3507,14 @@ var WEAPONS={
      Separately, the stagger (ダウン) threshold itself is 0.8x while
      the bow is equipped (see damageDragon); damage unchanged.
      Feet sit midway between sword (1.0) and dual blades (1.32): 1.16 */
-  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.494,moveMul:1.16}
+  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.494,moveMul:1.16},
+  /* tachi (test): mid defence / feet between sword and dual. Tap combo
+     builds the 抜刀ゲージ (faster the longer the chain runs); holding
+     sheathes the blade, and releasing as a monster hit connects turns
+     it into a draw counter (gauge 40 spent = empowered). */
+  tachi:{name:"太刀",def:100,dmgTaken:1.1,poiseMul:.8,moveMul:1.12}
 };
+var WEAPON_IDS=["sword","tachi","dual","bow"];
 var weapon="sword";
 
 /* ================= save data: records, materials, upgrades =================
@@ -3500,7 +3559,7 @@ function matRank(name){return MAT_RANK[name]||"low"}
 var saveOK=false;        /* at least one durable store verified */
 var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
-  return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1},armor:1,records:{},tut:false,hr:false};
+  return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false};
 }
 function normalizeSave(d){
   var f=freshSave();
@@ -3512,7 +3571,7 @@ function normalizeSave(d){
     Object.keys(d.mats).forEach(function(k){
       var n=Math.floor(+d.mats[k]||0);if(n>0)f.mats[k]=n;
     });
-  ["sword","dual","bow"].forEach(function(id){
+  WEAPON_IDS.forEach(function(id){
     var lv=Math.floor(+(d.weapons&&d.weapons[id])||1);
     f.weapons[id]=clamp(lv,1,MAX_LV);
   });
@@ -3540,7 +3599,7 @@ function normalizeSave(d){
 function saveScore(f){
   var n=f.zenny/1000+f.armor;
   Object.keys(f.mats).forEach(function(k){n+=f.mats[k]});
-  ["sword","dual","bow"].forEach(function(id){n+=f.weapons[id]});
+  WEAPON_IDS.forEach(function(id){n+=f.weapons[id]});
   Object.keys(f.records).forEach(function(k){
     n+=f.records[k].hunts+f.records[k].wins*10;
   });
@@ -3570,7 +3629,7 @@ function mergeSaves(a,b){
   f.armor=Math.max(a.armor,b.armor);
   f.tut=!!(a.tut||b.tut);
   f.hr=!!(a.hr||b.hr);
-  ["sword","dual","bow"].forEach(function(id){
+  WEAPON_IDS.forEach(function(id){
     f.weapons[id]=Math.max(a.weapons[id],b.weapons[id]);
   });
   [a,b].forEach(function(s){
@@ -3593,7 +3652,7 @@ var RANK_ORDER_SAVE={S:4,A:3,B:2,C:1};
 function saveHasProgress(f){
   return !!(f&&(f.hr||f.zenny>0||f.armor>1||Object.keys(f.mats).length||
     Object.keys(f.records).length||
-    ["sword","dual","bow"].some(function(id){return f.weapons[id]>1})));
+    WEAPON_IDS.some(function(id){return f.weapons[id]>1})));
 }
 function encodeSave(f){
   var json=JSON.stringify(f);
@@ -4039,13 +4098,15 @@ function recordQuest(won,rank,elapsed){
 /* Reflect levels / records on the quest board. */
 function refreshMetaUI(){
   var stats={
-    sword:"Lv"+weaponLv("sword")+"・防"+defOf("sword")+"・近接",
-    dual:"Lv"+weaponLv("dual")+"・防"+defOf("dual")+"・高速",
-    bow:"Lv"+weaponLv("bow")+"・防"+defOf("bow")+"・被ダメ1.5倍"
+    sword:"Lv"+weaponLv("sword")+"・防"+defOf("sword"),
+    dual:"Lv"+weaponLv("dual")+"・防"+defOf("dual"),
+    bow:"Lv"+weaponLv("bow")+"・防"+defOf("bow")+"（低）",
+    tachi:"Lv"+weaponLv("tachi")+"・防"+defOf("tachi")
   };
   $("wStatSword").textContent=stats.sword;
   $("wStatDual").textContent=stats.dual;
   $("wStatBow").textContent=stats.bow;
+  $("wStatTachi").textContent=stats.tachi;
   var chip=$("weaponChip");
   chip.textContent=WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon)+(weapon==="dual"?"・高速":"");
   chip.classList.toggle("lowDef",weapon==="bow");
@@ -4141,7 +4202,7 @@ function renderWorkshop(){
     c.innerHTML=pair[0]+" "+pair[1];wallet.appendChild(c);
   });
   var uw=$("upWeapons");uw.innerHTML="";
-  ["sword","dual","bow"].forEach(function(id){
+  WEAPON_IDS.forEach(function(id){
     var lv=weaponLv(id);
     uw.appendChild(upRow(WEAPONS[id].name,lv,
       "攻撃力 +"+atkPct(lv)+"%"+
@@ -4174,7 +4235,7 @@ function renderWorkshop(){
   var rt=$("recordTable");rt.innerHTML="";
   var table=document.createElement("table");table.className="recTable";
   var head=document.createElement("tr");
-  ["モンスター","大剣","双剣","弓"].forEach(function(t){
+  ["モンスター","大剣","太刀","双剣","弓"].forEach(function(t){
     var th=document.createElement("th");th.textContent=t;head.appendChild(th);
   });
   table.appendChild(head);
@@ -4185,7 +4246,7 @@ function renderWorkshop(){
       lastRank=rk;
       var gr=document.createElement("tr");
       var gtd=document.createElement("td");
-      gtd.colSpan=4;gtd.className="mon";
+      gtd.colSpan=5;gtd.className="mon";
       gtd.textContent=rk==="high"?"◆ 上位クエスト":"◆ 下位クエスト";
       gr.appendChild(gtd);table.appendChild(gr);
     }
@@ -4193,7 +4254,7 @@ function renderWorkshop(){
     var td=document.createElement("td");td.className="mon";
     td.textContent=bossLocked(m)?"？？？？？？（未解放）":m.name;
     tr.appendChild(td);
-    ["sword","dual","bow"].forEach(function(wid){
+    WEAPON_IDS.forEach(function(wid){
       var r=recOf(m.id,wid),cell=document.createElement("td");
       if(r.wins>0){
         var best=document.createElement("span");best.className="best";
@@ -4241,7 +4302,8 @@ function closeWorkshop(){
 var WEAPON_OPS={
   sword:"「斬る」タップで斬撃／長押しして離すと溜め斬り（MAXで次は真・溜め斬り）／「回避」でローリング",
   dual:"「連斬」押しっぱなしで連撃／ゲージMAXで鬼人化（攻撃・移動アップ）／「回避」は回転斬りで連撃が続く",
-  bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／「回避」でローリング、距離を保つ"
+  bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／「回避」でローリング、距離を保つ",
+  tachi:"「斬る」タップ連斬で抜刀ゲージ上昇（連続ヒットで加速）／長押しで納刀構え、攻撃が当たる瞬間に指を離すと抜刀カウンター（ゲージ40消費で強化）／カウンターできなければ攻撃は出ない"
 };
 function renderWeaponOps(id){
   var ops=$("weaponOps");ops.innerHTML="";
@@ -4253,23 +4315,28 @@ function renderWeaponOps(id){
   ops.classList.remove("opsIn");void ops.offsetWidth;ops.classList.add("opsIn");
 }
 function selectWeapon(id){
-  weapon=id;var bow=id==="bow",dual=id==="dual";
+  weapon=id;var bow=id==="bow",dual=id==="dual",tachi=id==="tachi";
   H.atkHeld=false;H.combo=-1;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;
   H.isTrueCharge=false;setTrueChargeReady(false);
-  $("dualGaugeWrap").style.display=dual?"block":"none";
+  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;
+  H.chain=0;H.chainT=0;setSheathTag(null);
+  $("dualGaugeWrap").style.display=(dual||tachi)?"block":"none";
+  $("dualGaugeWrap").classList.toggle("tachi",tachi);
   hRefs.sword.visible=id==="sword";
   hRefs.dualR.visible=dual;hRefs.dualL.visible=dual;
   hRefs.bow.visible=bow;
   hRefs.quiver.visible=bow;
+  hRefs.tachi.visible=tachi;
+  hRefs.scabbard.visible=tachi;
   hRefs.nock.visible=false;hRefs.setDraw(0);
   hRefs.arc.material.opacity=0;
-  hRefs.armorMat.color.setHex(bow?0x4a6b46:dual?0x6e2a3a:0x3a5a8c);
-  [["weapSword","sword"],["weapDual","dual"],["weapBow","bow"]].forEach(function(pair){
+  hRefs.armorMat.color.setHex(bow?0x4a6b46:dual?0x6e2a3a:tachi?0x1f4a44:0x3a5a8c);
+  [["weapSword","sword"],["weapDual","dual"],["weapBow","bow"],["weapTachi","tachi"]].forEach(function(pair){
     $(pair[0]).classList.toggle("sel",id===pair[1]);
     $(pair[0]).setAttribute("aria-pressed",String(id===pair[1]));
   });
   $("atkLabel").textContent=bow?"射る":dual?"連斬":"斬る";
-  $("atkSub").textContent=bow?"BOW SHOT":dual?"DUAL":"ATTACK";
+  $("atkSub").textContent=bow?"BOW SHOT":dual?"DUAL":tachi?"TACHI":"ATTACK";
   renderWeaponOps(id);
   refreshMetaUI();
 }
@@ -4391,10 +4458,46 @@ function setTrueChargeReady(on){
   H.trueChargeReady=!!on;H.trueChargeT=on?6:0;
   var tag=$("trueChargeTag");if(tag)tag.classList.toggle("show",!!on);
 }
-function hunterAttack(chargeLvl){
+/* ---- tachi: sheath stance & draw counter ----
+   Holding attack past the tap threshold sheathes the blade. A monster
+   hit that would connect while sheathed does not land at once: it opens
+   a short 見切り window (slight slow-mo, 「今だ！離せ！」). Releasing in
+   the window negates the hit and answers with a draw counter. There is
+   no plain draw slash: releasing outside the window just drops the
+   stance without attacking, and letting the window lapse takes the
+   pending hit in full. One-hit-kill event attacks (9999) cannot be
+   countered -- dodge those. */
+function setSheathTag(mode){
+  var tag=$("sheathTag");if(!tag)return;
+  tag.classList.toggle("show",!!mode);
+  tag.classList.toggle("urgent",mode==="urgent");
+  tag.textContent=mode==="urgent"?"今だ！指を離せ！":"納刀構え…攻撃に合わせて離せ！";
+}
+function clearCounterPending(){
+  H.counterPending=null;H.counterWindow=0;
+  if(H.counterSlow){H.counterSlow=false;if(G.slowmo===.38)G.slowmo=1}
+}
+function counterPowerFromGauge(){
+  if(H.gauge>=40){H.gauge-=40;return 2}   /* empowered: spends the gauge */
+  return 1;                               /* plain counter, gauge refills on hit */
+}
+function counterFx(power){
+  var tp=H.pos.clone().add(new THREE.Vector3(0,1.5,0));
+  spawnParticles(tp,0x57d8b8,power>1?36:24,7,.6,.1,-1,2.4);
+  spawnParticles(tp,0xffffff,18,5.5,.45,.085,0,2);
+  if(power>1)spawnParticles(tp,0xffd76a,26,6,.65,.1,1,2.2);
+  G.shake=Math.min(.65,G.shake+.25);
+}
+function hunterAtkDur(){
+  if(weapon==="dual")return H.combo===5?.25:.15;
+  if(weapon==="tachi")return H.isCounter?.58:H.isDraw?.5:[.40,.40,.45,.52][Math.max(0,H.combo)]||.40;
+  return H.isTrueCharge?.72:H.charge>.12?.62:.46;
+}
+function hunterAttack(chargeLvl,opts){
+  opts=opts||{};
   if(G.mode!=="fight"||H.dead)return;
   if(H.action==="roll"||H.action==="drink"||H.action==="hurt")return;
-  if((H.action==="attack"||H.action==="shoot")&&H.actionT<(weapon==="dual"?.11:.26))return;
+  if((H.action==="attack"||H.action==="shoot")&&H.actionT<(weapon==="dual"?.11:weapon==="tachi"?.21:.26)&&!opts.counter)return;
   if(weapon==="bow"){
     if(distHD()<36&&!D.dead)H.heading=angLerp(H.heading,angleToDragon(),.92);
     H.action="shoot";H.actionT=0;H.charge=chargeLvl||0;H.combo=0;
@@ -4404,15 +4507,18 @@ function hunterAttack(chargeLvl){
     H.vel.addScaledVector(bf,-.7-H.charge*1.1);
     return;
   }
-  var dual=weapon==="dual";
-  /* soft lock: face dragon when close */
-  if(distHD()<8.5&&D.pos.y<3.5)H.heading=angLerp(H.heading,angleToDragon(),dual?.95:.85);
+  var dual=weapon==="dual",tachi=weapon==="tachi";
+  /* soft lock: face dragon when close (counter/draw track from further) */
+  if(distHD()<(opts.counter||opts.draw?11:8.5)&&D.pos.y<3.5)
+    H.heading=angLerp(H.heading,angleToDragon(),dual||tachi?.95:.85);
   H.action="attack";H.actionT=0;H.attackHitDone=false;H.attackHit2Done=false;
-  H.charge=dual?0:(chargeLvl||0);
-  H.combo=dual?(H.combo+1)%6:H.charge>.12?0:(H.combo+1)%3;
-  H.comboT=.85;
+  H.isDraw=!!opts.draw;H.isCounter=opts.counter||0;
+  H.charge=dual||tachi?0:(chargeLvl||0);
+  H.combo=dual?(H.combo+1)%6:tachi?(opts.draw||opts.counter?0:(H.combo+1)%4):
+    H.charge>.12?0:(H.combo+1)%3;
+  H.comboT=.9;
   /* 真・溜め斬り: second charged slash after a MAX one */
-  H.isTrueCharge=!dual&&H.trueChargeReady&&H.charge>.12;
+  H.isTrueCharge=weapon==="sword"&&H.trueChargeReady&&H.charge>.12;
   if(H.isTrueCharge){
     setTrueChargeReady(false);
     banner("真・溜め斬り！","威力・怯み 1.2倍",1000);
@@ -4422,29 +4528,37 @@ function hunterAttack(chargeLvl){
     spawnParticles(tp,0xdff6ff,34,6.5,.65,.11,-1,2.6);
     spawnParticles(tp,0xffd76a,26,5,.6,.1,1,2.2);
     spawnParticles(tp,0x57c8ff,20,7.5,.5,.09,0,1.8);
-  }else if(!dual){
+  }else if(weapon==="sword"){
     if(H.charge>=.99)setTrueChargeReady(true);       /* MAX primes the chain */
     else if(H.charge<=.12)setTrueChargeReady(false); /* tap breaks it */
     /* a partial charged slash with no chain primed does nothing special;
        with a chain primed it is the second slash, handled above */
   }
   if(dual)SFX.slashDual();
+  else if(H.isCounter){SFX.counter();buzz([25,25,60]);counterFx(H.isCounter);
+    banner(H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
+      H.isCounter>1?"ゲージ40消費 ― 一閃":"見切った ― 一閃",1100);
+    H.iframes=Math.max(H.iframes,.65)}
+  else if(H.isDraw){SFX.drawSlash();buzz(16)}
+  else if(tachi)SFX.drawSlash();
   else if(H.isTrueCharge){/* SFX.trueCharged already played */}
   else if(H.charge>.12)SFX.charged();else SFX.slash();
-  /* step in (dual blades take a short step each slash, staying glued) */
+  /* step in (dual blades take a short step each slash, staying glued;
+     the tachi counter lunges furthest, answering the attack) */
   var f=new THREE.Vector3(Math.sin(H.heading),0,Math.cos(H.heading));
-  H.vel.addScaledVector(f,dual?1.7:H.isTrueCharge?3.1:H.charge>.12?2.2:3.4);
+  H.vel.addScaledVector(f,dual?1.7:H.isCounter?4.4:H.isDraw?3.6:tachi?2.4:
+    H.isTrueCharge?3.1:H.charge>.12?2.2:3.4);
 }
 function resolveHunterHit(rollHit){
   if(D.dead)return false;
   var d=distHD();
-  var dual=weapon==="dual";
-  var reach=D.pos.y>3.5?0:dual?5.9:6.4;
+  var dual=weapon==="dual",tachi=weapon==="tachi";
+  var reach=D.pos.y>3.5?0:dual?5.9:H.isCounter?8.6:tachi?6.9:6.4;
   if(d>reach)return false;
   var toD=angleToDragon();
   /* the dodge slash spins both blades around the hunter, so it connects
      whatever direction the roll is travelling */
-  if(!rollHit&&Math.abs(angDiff(H.heading,toD))>(dual?1.9:1.25)&&d>2.6)return false;
+  if(!rollHit&&Math.abs(angDiff(H.heading,toD))>(dual?1.9:tachi?1.5:1.25)&&d>2.6)return false;
   /* which part? nearest part anchor */
   var anchors=partAnchors();
   var best=null,bestD=1e9;
@@ -4453,7 +4567,10 @@ function resolveHunterHit(rollHit){
     if(dd<a.rad+2.2&&dd<bestD){bestD=dd;best=a}
   });
   if(!best)best=anchors[4];
-  var base=rollHit?26*(H.gaugeBuff?1.45:1):dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):H.charge>.12?85+H.charge*150:[48,54,72][H.combo];
+  var base=rollHit?26*(H.gaugeBuff?1.45:1):
+    dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):
+    tachi?(H.isCounter?(H.isCounter>1?235:165):H.isDraw?78:[34,38,44,58][H.combo]):
+    H.charge>.12?85+H.charge*150:[48,54,72][H.combo];
   var crit=Math.random()<.13;
   var dmg=base*best.mult*rand(.92,1.08)*(crit?1.5:1);
   if(D.state==="stagger"||D.state==="crash")dmg*=1.5;
@@ -4465,7 +4582,9 @@ function resolveHunterHit(rollHit){
   var poiseBase=dmg;
   dmg=Math.round(dmg*trueMul);
   damageDragon(dmg,best.name,best.pos,crit,
-    trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:trueMul}:null);
+    trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:trueMul}:
+    H.isCounter?{counter:H.isCounter,poiseBase:poiseBase,poiseMul:H.isCounter>1?1.6:1.3}:
+    H.isDraw?{draw:true}:null);
   return true;
 }
 function damageDragon(dmg,part,pos,crit,opts){
@@ -4475,6 +4594,14 @@ function damageDragon(dmg,part,pos,crit,opts){
   D.hp-=dmg;G.stats.dmg+=dmg;
   /* dual blades: every landed hit fills the combo gauge; at MAX the hunter
      enters 鬼人化 (attack up, faster feet, cheaper stamina) until it drains */
+  if(weapon==="tachi"){
+    /* chain: hits landed in quick succession raise the gauge faster */
+    H.gaugeIdle=0;
+    H.chain=H.chainT>0?H.chain+1:1;H.chainT=2.4;
+    var gain=(opts&&opts.counter)?(opts.counter>1?8:24):
+      (opts&&opts.draw)?10:5+Math.min(H.chain,10)*1.1+(crit?2:0);
+    H.gauge=clamp(H.gauge+gain,0,100);
+  }
   if(weapon==="dual"){
     H.gaugeIdle=0;
     H.gauge=clamp(H.gauge+(H.gaugeBuff?1:4)+(crit?1:0),0,100);
@@ -4487,9 +4614,10 @@ function damageDragon(dmg,part,pos,crit,opts){
     }
   }
   var isTrue=!!(opts&&opts.trueCharge);
+  var isCounterHit=!!(opts&&opts.counter);
   SFX.hit(dmg>110);
-  G.hitstop=isTrue?.13:dmg>130?.09:dmg<40?.012:.045;
-  G.shake=Math.min(.65,G.shake+(isTrue?.42:dmg>110?.3:dmg<40?.05:.14));
+  G.hitstop=isTrue||isCounterHit?.13:dmg>130?.09:dmg<40?.012:.045;
+  G.shake=Math.min(.65,G.shake+(isTrue||isCounterHit?.42:dmg>110?.3:dmg<40?.05:.14));
   spawnParticles(pos,0xffd76a,crit||isTrue?16:10,4.5,.5,.09,7,2);
   spawnParticles(pos,0xc23a1e,8,3,.6,.1,8,1);
   if(isTrue){
@@ -4498,7 +4626,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     spawnParticles(pos,0xffffff,16,5,.45,.09,2,2);
     buzz([25,25,60]);
   }
-  spawnDmgNum(pos,dmg,(crit||isTrue)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
+  spawnDmgNum(pos,dmg,(crit||isTrue||isCounterHit)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
   /* part damage */
   if(D.parts[part]&&!D.parts[part].broken){
     D.parts[part].hp-=dmg;
@@ -4590,6 +4718,7 @@ function tryDodge(){
   if(H.action==="roll"||H.action==="hurt")return false;
   if(H.st<rollCost())return false;
   H.dodgeBuf=0;
+  clearCounterPending(); /* rolling out of the 見切り window evades the pending hit */
   cancelCharge(); /* rolling out of a held charge cancels it, no shot on release */
   H.st-=rollCost();H.stDelay=.7;
   var mv=moveVector();
@@ -4625,6 +4754,7 @@ function hunterDodge(){
 function hunterDrink(){
   if(G.mode!=="fight"||H.dead||H.action)return;
   if(H.potions<=0||H.hp>=H.maxHp)return;
+  cancelCharge(); /* sheathing hands go to the potion instead */
   H.action="drink";H.actionT=0;H.drinkDone=false;
   if(weapon==="sword")setTrueChargeReady(false);
 }
@@ -4658,12 +4788,31 @@ function hunterFlash(){
   }
   updateHUD();
 }
-function hurtHunter(dmg,fromPos,knock){
+function hurtHunter(dmg,fromPos,knock,force){
   if(G.mode!=="fight"||H.dead||H.iframes>0)return false;
+  /* tachi draw counter: a hit arriving while sheathed opens the
+     見切り window instead of landing. Event one-hit attacks (9999)
+     and forced pending hits bypass this. */
+  if(weapon==="tachi"&&!force&&dmg<9000){
+    if(H.counterPending)return false; /* already in the 見切り window */
+    var heldMs=H.charging?(performance.now()-chargeStart):0;
+    if(H.charging&&(H.sheath||heldMs>=260)){
+      H.sheath=true;
+      H.counterPending={dmg:dmg,fromPos:fromPos.clone(),knock:knock};
+      H.counterWindow=.42;H.counterSlow=true;G.slowmo=.38;
+      setSheathTag("urgent");
+      banner("見切った！","今、指を離せ！",750);
+      SFX.ping();buzz([20,30,20]);
+      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0x57d8b8,22,4.5,.5,.09,-1,2);
+      updateHUD();
+      return false;
+    }
+  }
   dmg=Math.round(dmg*Q.dmg*(D.phase2?1.12:1)*WEAPONS[weapon].dmgTaken*armorMul()*
     (D.parts.wing.broken&&(cfg.id==="rai"||cfg.id==="gou"||cfg.id==="narga")?.82:1)*
     (D.parts.head.broken&&(cfg.id==="dia"||cfg.id==="joe"||cfg.id==="teo")?.85:1));
   H.hp-=dmg;G.stats.hitsTaken++;H.atkHeld=false;
+  clearCounterPending();cancelCharge();H.chain=0;H.chainT=0;
   if(weapon==="sword")setTrueChargeReady(false);
   H.iframes=.78;H.hurtT=.4;
   if(H.action==="drink")H.action=null;
@@ -5050,16 +5199,37 @@ function startCharge(){
   }
   if(H.action==="roll"||H.action==="drink"||H.action==="hurt")return;
   H.charging=true;H.chargePing=false;chargeStart=performance.now();
-  $("chargeWrap").style.opacity=1;
+  H.sheath=false;
+  /* tachi shows the sheath tag instead of the charge bar */
+  $("chargeWrap").style.opacity=weapon==="tachi"?0:1;
   $("chargeWrap").classList.toggle("true",weapon==="sword"&&H.trueChargeReady);
 }
 function cancelCharge(){
   if(!H.charging)return;
-  H.charging=false;$("chargeWrap").style.opacity=0;$("chargeWrap").classList.remove("full");$("chargeWrap").classList.remove("true");$("chargeFill").style.width="0";
+  H.charging=false;H.sheath=false;setSheathTag(null);
+  $("chargeWrap").style.opacity=0;$("chargeWrap").classList.remove("full");$("chargeWrap").classList.remove("true");$("chargeFill").style.width="0";
 }
 function releaseCharge(){
   if(weapon==="dual"){H.atkHeld=false;return}
   if(!H.charging)return;
+  if(weapon==="tachi"){
+    var heldT=(performance.now()-chargeStart)/1000;
+    if(H.counterPending&&H.counterWindow>0){
+      /* released inside the 見切り window: hit negated, counter slash */
+      clearCounterPending();cancelCharge();
+      hunterAttack(0,{counter:counterPowerFromGauge()});
+    }else if(heldT>=.28){
+      /* no counter, no attack: releasing the sheath stance outside
+         the 見切り window just stands back up. The draw slash only
+         exists as a counter. */
+      cancelCharge();
+    }else{
+      cancelCharge();
+      hunterAttack(0);               /* tap: combo slash, builds gauge */
+    }
+    updateHUD();
+    return;
+  }
   cancelCharge();
   /* bow: recovery starts the instant the button is released / the shot
      is loosed, so clear any post-spend delay right here */
@@ -5135,6 +5305,8 @@ addEventListener("wheel",function(e){
 function resetGame(){
   H.pos.set(0,0,16);H.heading=Math.PI;H.hp=H.maxHp;H.st=100;
   H.potions=6;H.flashes=3;H.action=null;H.dodgeBuf=0;H.combo=-1;H.comboT=0;H.atkHeld=false;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;H.iframes=0;H.dead=false;
+  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.chain=0;H.chainT=0;setSheathTag(null);
+  hRefs.tachi.visible=weapon==="tachi";hRefs.scabbard.visible=weapon==="tachi";
   H.isTrueCharge=false;setTrueChargeReady(false);
   H.vel.set(0,0,0);H.charging=false;
   D.pos.set(0,0,-12);D.heading=0;D.maxHp=Q.hp;D.hp=Q.hp;D.poise=0;D.poiseMax=Q.poise;
@@ -5493,8 +5665,12 @@ function showResult(){
         "担架でキャンプへ運ばれた…。弓は防御力が低い。距離を取って、大技は横へ回避じゃ。":
        weapon==="dual"?
         "担架でキャンプへ運ばれた…。双剣は張り付きすぎ注意じゃ。大技の前兆が見えたら、速い脚で離れて回避じゃ。":
+       weapon==="tachi"?
+        "担架でキャンプへ運ばれた…。太刀は長押し納刀、攻撃が当たる瞬間に離して抜刀カウンターじゃ。早すぎ・遅すぎは被弾するぞい。":
         "担架でキャンプへ運ばれた…。回復は早めに、大技は横へ回避じゃ。"):
-      (weapon==="dual"?"制限時間を過ぎた。連撃を止めず、頭部に張り付いて刻み続けるのじゃ。":"制限時間を過ぎた。弱点を狙い、溜め斬りで一気に削るのじゃ。");
+      (weapon==="dual"?"制限時間を過ぎた。連撃を止めず、頭部に張り付いて刻み続けるのじゃ。":
+       weapon==="tachi"?"制限時間を過ぎた。連斬でゲージを溜め、納刀カウンターで一気に削るのじゃ。":
+       "制限時間を過ぎた。弱点を狙い、溜め斬りで一気に削るのじゃ。");
   }
   $("recordNote").textContent=recordQuest(won,won?rank:null,G.elapsed);
   $("btnResultHighRank").style.display=
@@ -5510,6 +5686,7 @@ function showResult(){
 $("weapSword").addEventListener("click",function(){initAudio();selectWeapon("sword");SFX.slash()});
 $("weapBow").addEventListener("click",function(){initAudio();selectWeapon("bow");SFX.shoot()});
 $("weapDual").addEventListener("click",function(){initAudio();selectWeapon("dual");SFX.slashDual()});
+$("weapTachi").addEventListener("click",function(){initAudio();selectWeapon("tachi");SFX.drawSlash()});
 $("btnStart").addEventListener("click",function(){startQuest()});
 $("btnHighRank").addEventListener("click",pressHighRank);
 $("tabLow").addEventListener("click",function(){
@@ -5661,6 +5838,16 @@ $("btnMute").addEventListener("click",function(){
 function updateHunter(dt){
   if(H.iframes>0)H.iframes-=dt;
   if(H.hurtT>0)H.hurtT-=dt;
+  /* 見切り window runs in real time (slow-mo must not stretch it);
+     letting it lapse takes the pending hit in full */
+  if(H.counterPending&&G.mode==="fight"){
+    H.counterWindow-=(G.rawDt||dt);
+    if(H.counterWindow<=0){
+      var pend=H.counterPending;clearCounterPending();
+      banner("遅れた…","離すのが遅かった",900);
+      hurtHunter(pend.dmg,pend.fromPos,pend.knock,true);
+    }
+  }
   /* bow: drawing drains stamina (13/s x 0.9 = 11.7/s); recovery only
      starts once the shot is loosed (button released, action "shoot"),
      then runs at 28/s ignoring the usual post-spend delay. Other
@@ -5691,6 +5878,11 @@ function updateHunter(dt){
       H.gauge=Math.max(0,H.gauge-dt*5);
     }
   }
+  if(weapon==="tachi"&&G.mode==="fight"&&!H.dead){
+    H.gaugeIdle+=dt;
+    if(H.chainT>0){H.chainT-=dt;if(H.chainT<=0)H.chain=0}
+    if(H.gaugeIdle>5&&H.gauge>0)H.gauge=Math.max(0,H.gauge-dt*3.5);
+  }
   var mv=moveVector(),mag=inputMagnitude();
   var sprinting=(keys.ShiftLeft||keys.ShiftRight||mag>.92)&&H.st>1&&H.dodgeBuf<=0; /* a buffered dodge pauses sprint drain so stamina can pay for the roll */
   H.moving=0;
@@ -5699,7 +5891,32 @@ function updateHunter(dt){
     var lvl=chargeLevel(held);
     $("chargeFill").style.width=(lvl*100)+"%";
     if(lvl>=1&&!H.chargePing){H.chargePing=true;SFX.ping();buzz(14)}
-    if(weapon==="bow"){
+    if(weapon==="tachi"){
+      /* past the tap threshold the blade goes home: 納刀構え. Slow
+         shuffle, eyes on the dragon, stamina trickling away so the
+         stance cannot be camped forever. */
+      if(held>=.28&&!H.sheath){
+        H.sheath=true;setSheathTag(H.counterPending?"urgent":"sheath");
+        SFX.sheath();buzz(8);updateHUD();
+      }
+      if(H.sheath){
+        H.st=clamp(H.st-dt*5,0,100);H.stDelay=.4;
+        /* empty stamina drops the stance (no attack), but never
+           auto-releases into a counter during the 見切り window */
+        if(H.st<=0&&!H.counterPending){releaseCharge()}
+        else{
+          if(distHD()<14&&!D.dead)
+            H.heading=angLerp(H.heading,angleToDragon(),dt*6);
+          H.pos.addScaledVector(mv,dt*1.6);
+          if(mv.lengthSq()>.003){H.moving=.45;H.walkPhase+=dt*6}
+          if(Math.random()<.5)
+            spawnParticles(H.pos.clone().add(new THREE.Vector3(rand(-.35,.35),rand(.5,1.5),rand(-.35,.35))),0x57d8b8,1,.7,.4,.06,-1,1);
+        }
+      }else{
+        H.pos.addScaledVector(mv,dt*2.4);
+        if(mv.lengthSq()>.003){H.moving=.6;H.walkPhase+=dt*8}
+      }
+    }else if(weapon==="bow"){
       /* drawing the bow drains stamina (13/s x 0.9, at the top of
          updateHunter); recovery starts only once the shot is loosed.
          The hunter can keep walking (strafe / backpedal) while
@@ -5740,7 +5957,7 @@ function updateHunter(dt){
     H.actionT+=dt;
     if(H.action==="attack"){
       var dualAtk=weapon==="dual";
-      var dur=dualAtk?(H.combo===5?.25:.15):H.isTrueCharge?.72:H.charge>.12?.62:.46;
+      var dur=hunterAtkDur();
       if(!H.attackHitDone&&H.actionT>=dur*.42){
         H.attackHitDone=true;resolveHunterHit();
       }
@@ -5749,7 +5966,7 @@ function updateHunter(dt){
         H.attackHit2Done=true;
         var keepCombo=H.combo;H.combo=2;resolveHunterHit();H.combo=keepCombo;
       }
-      if(H.actionT>=dur){H.action=null;H.charge=0;H.isTrueCharge=false}
+      if(H.actionT>=dur){H.action=null;H.charge=0;H.isTrueCharge=false;H.isDraw=false;H.isCounter=0}
     }else if(H.action==="shoot"){
       if(H.actionT>=.38){H.action=null;H.charge=0}
     }else if(H.action==="roll"){
@@ -5789,6 +6006,11 @@ function updateHunter(dt){
       H.heading=angLerp(H.heading,Math.atan2(mv.x,mv.z),dt*11);
     H.moving=Math.max(H.moving,.85);
     H.walkPhase+=dt*11;
+  }else if(weapon==="tachi"&&H.action==="attack"&&!H.dead&&G.mode==="fight"&&mv.lengthSq()>.003){
+    H.pos.addScaledVector(mv,dt*3.4*Math.max(mag,.4));
+    if(distHD()<9&&D.pos.y<3.5&&!D.dead)
+      H.heading=angLerp(H.heading,angleToDragon(),dt*8);
+    H.moving=Math.max(H.moving,.7);H.walkPhase+=dt*10;
   }else if(!H.action&&!H.charging&&!H.dead&&G.mode==="fight"){
     if(mv.lengthSq()>.003){
       var moveMul=(WEAPONS[weapon].moveMul||1)+((weapon==="dual"&&H.gaugeBuff)?.24:0);
@@ -5878,8 +6100,39 @@ function updateHunter(dt){
     hRefs.arc.scale.setScalar(H.combo===5?1.25:.85);
     hRefs.arc.material.color.setHex(H.gaugeBuff?0xffd76a:0x9fe8ff);
     hRefs.dualEdgeMat.emissiveIntensity=H.gaugeBuff?2.6:1.6;
+  }else if(H.action==="attack"&&weapon==="tachi"){
+    var tdur=hunterAtkDur(),tap2=clamp(H.actionT/tdur,0,1);
+    var tsw=Math.pow(tap2,.5);
+    hRefs.tachi.visible=true;
+    if(H.isCounter||H.isDraw){ /* iaido draw: low crouch into a wide sweep */
+      armR.rotation.set(-1.35,lerp(1.7,-1.8,tsw),-.55);
+      hRefs.armL.rotation.set(-.6,0,.7);
+      hBody.rotation.y=lerp(.85,-.85,tap2);
+      hBody.rotation.x=lerp(.18,.34,tap2);
+      hBody.position.y=-.14+Math.sin(tap2*Math.PI)*.1;
+    }else if(H.combo===3){ /* spinning finisher */
+      hBody.rotation.y=tap2*Math.PI*2;
+      armR.rotation.set(-1.45,0,-1.2);
+      hRefs.armL.rotation.set(-.5,0,.9);
+      hBody.position.y=Math.sin(tap2*Math.PI)*.14;
+    }else if(H.combo===1){ /* reverse sweep */
+      armR.rotation.set(-1.5,lerp(-1.6,1.5,tsw),-.4);
+      hBody.rotation.y=lerp(-.7,.7,tap2);
+    }else if(H.combo===2){ /* diagonal rising cut */
+      armR.rotation.set(lerp(.7,-2.7,tsw),.5,-.3);
+      hBody.rotation.x=lerp(.24,-.16,tap2);
+    }else{ /* opening sweep */
+      armR.rotation.set(-1.5,lerp(1.5,-1.6,tsw),-.4);
+      hBody.rotation.y=lerp(.7,-.7,tap2);
+    }
+    hRefs.tachi.rotation.x=lerp(.9,-.2,tap2);
+    hRefs.arc.material.opacity=Math.sin(tap2*Math.PI)*(H.isCounter?.95:.8);
+    hRefs.arc.rotation.z=lerp(2.6,-.5,tap2);
+    hRefs.arc.scale.setScalar(H.isCounter?1.9:H.isDraw?1.5:1.15);
+    hRefs.arc.material.color.setHex(H.isCounter>1?0xffd76a:H.isCounter||H.isDraw?0x57d8b8:0xbff5e4);
+    hRefs.tachiEdgeMat.emissiveIntensity=H.isCounter?3.2:H.isDraw?2.2:1.4;
   }else if(H.action==="attack"){
-    var dur2=H.isTrueCharge?.72:H.charge>.12?.62:.46,ap=clamp(H.actionT/dur2,0,1);
+    var dur2=hunterAtkDur(),ap=clamp(H.actionT/dur2,0,1);
     var ease=ap<.35?ap/.35:1-(ap-.35)/.65;
     if(H.combo===1){ /* horizontal sweep */
       armR.rotation.set(-1.5,lerp(1.5,-1.6,Math.pow(ap,.6)),-.4);
@@ -5897,7 +6150,20 @@ function updateHunter(dt){
     hRefs.arc.scale.setScalar(H.isTrueCharge?1.95:H.charge>.12?1.45:1.05);
     hRefs.arc.material.color.setHex(H.isTrueCharge?0xeaf9ff:H.charge>.5?0xffd76a:0xbfe2ff);
   }else if(H.charging){
-    if(weapon==="bow"){
+    if(weapon==="tachi"){
+      if(H.sheath){
+        /* blade home, right hand on the handle, left hand guarding */
+        hRefs.tachi.visible=false;
+        armR.rotation.set(-.3,.85,-.85);
+        hRefs.armL.rotation.set(-.75,0,.55);
+        hBody.rotation.y=.48;hBody.rotation.x=.16;hBody.position.y=-.13;
+        hRefs.tachiEdgeMat.emissiveIntensity=H.counterWindow>0?3.4:1.8;
+      }else{
+        hRefs.tachi.visible=true;
+        armR.rotation.set(-.8,.5,-.7);
+        hBody.rotation.y=.3;hBody.position.y=-.06;
+      }
+    }else if(weapon==="bow"){
       var blvl=chargeLevel((performance.now()-chargeStart)/1000);
       hRefs.armL.rotation.set(-1.52,0,.12);
       armR.rotation.set(lerp(-1.45,-.5,blvl),0,lerp(-.1,-.9,blvl));
@@ -5928,6 +6194,12 @@ function updateHunter(dt){
       hRefs.dualR.rotation.x=1.95;hRefs.dualL.rotation.x=1.95;
       hBody.rotation.x=H.moving*.22;
       hRefs.dualEdgeMat.emissiveIntensity=.7;
+    }else if(weapon==="tachi"){
+      /* blade held low and diagonal, ready to sheath */
+      hRefs.tachi.visible=true;
+      armR.rotation.set(-.4+swing*.4,.35,-.62);
+      hRefs.tachi.rotation.x=.95;
+      hRefs.tachiEdgeMat.emissiveIntensity=H.gauge>=40?2.2:.9;
     }else{
       /* idle / run: sword shouldered */
       armR.rotation.set(-.55+swing*.35,0,-.42);
@@ -6814,6 +7086,7 @@ var lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   var rawDt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  G.rawDt=rawDt;
   var dt=rawDt*G.slowmo;
   if(G.hitstop>0){G.hitstop-=rawDt;dt*=.12}
   if(G.mode!=="paused"){
@@ -6851,6 +7124,12 @@ function loop(now){
           hRefs.armL.rotation.set(-.85+Math.sin(G.time*1.8)*.06,0,.85);
           hRefs.armR.rotation.set(-.85-Math.sin(G.time*1.8)*.06,0,-.85);
           hRefs.dualR.rotation.x=-.25;hRefs.dualL.rotation.x=-.25;
+        }else if(weapon==="tachi"){
+          /* iaido ready stance: blade low across the waist */
+          hRefs.armL.rotation.set(-.7,0,.55);
+          hRefs.armR.rotation.set(-.35+Math.sin(G.time*1.8)*.05,.75,-.8);
+          hRefs.tachi.rotation.x=1.15;hRefs.tachi.visible=true;
+          hBody.rotation.y=.4;
         }else{
           hRefs.armL.rotation.set(0,0,0);
           hRefs.armR.rotation.set(-.55,0,-.42);
