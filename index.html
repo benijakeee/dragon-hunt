@@ -606,6 +606,87 @@
   body.forceLand #chargeWrap{bottom:104px;width:78px;right:16px}
   body.forceLand #trueChargeTag{right:10px;bottom:168px;font-size:12px;padding:3px 8px}
   body.forceLand .rankBig{font-size:64px}
+  /* ---------- landscape top screen, dedicated compact layout ----------
+     Both landscape modes (CSS-rotated forceLand and a natively rotated
+     phone, flagged .landShort by applySize) share this block. The stage
+     is only ~360-430px tall here, so the portrait stack (header + rank
+     row + strip + overview + bottom bar) overflowed: the overview card,
+     anchored to the foot of a detail band squeezed to almost nothing,
+     spilled upward over the monster cards. Instead: the rank tab /
+     unlock button moves up into the header row (centred, between the
+     title and the icon buttons), every band gets a fixed compact
+     height, and the overview card is capped at the detail band's
+     height so it can never reach the strip. Portrait rules untouched. */
+  body:is(.forceLand,.landShort) #startOv{padding:6px 12px}
+  body:is(.forceLand,.landShort) #startOv .panel{position:relative}
+  body:is(.forceLand,.landShort) .menuHead{min-height:34px}
+  body:is(.forceLand,.landShort) .menuHead h1{font-size:18px;letter-spacing:.18em}
+  body:is(.forceLand,.landShort) #startOv .questTag{display:none}
+  body:is(.forceLand,.landShort) .headBtn{width:52px;height:34px;font-size:14px;gap:0}
+  body:is(.forceLand,.landShort) .headBtn small{font-size:8px}
+  body:is(.forceLand,.landShort) #rankRow{position:absolute;top:1px;left:50%;
+    transform:translateX(-50%);margin:0;z-index:4}
+  body:is(.forceLand,.landShort) .rankTab{padding:4px 22px;font-size:13px}
+  body:is(.forceLand,.landShort) #btnHighRank{min-height:32px;font-size:13px;padding:0 18px}
+  body:is(.forceLand,.landShort) #monsterGrid{margin-top:6px;gap:7px;padding:3px 2px 6px}
+  /* strip cards wide enough for the longest name （蒼翼火竜ヴォルレウス亜種，
+     12 chars) on one line — no ellipsis eating the monster's name */
+  body:is(.forceLand,.landShort) .monCard{flex-basis:188px;height:72px;min-height:0;padding:6px 10px 5px}
+  body:is(.forceLand,.landShort) .monCard .mEpi{font-size:9px;letter-spacing:.16em;margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body:is(.forceLand,.landShort) .monCard .mName{font-size:13px;letter-spacing:.01em;margin-top:1px;
+    white-space:nowrap;overflow:visible}
+  body:is(.forceLand,.landShort) .monCard .mDiff{font-size:10px;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body:is(.forceLand,.landShort) .monCard .mKind{font-size:10px;margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body:is(.forceLand,.landShort) #monsterStripWrap .stripArrow{height:40px}
+  /* the graphic band keeps whatever height is left; the overview is a
+     boldly wide, slim band across the foot of it, directly above the
+     weapon-select bar. Three columns — name + danger stars, target +
+     summary, place/reward chips — so the monster's full name always
+     fits on one line (the old narrow left column ellipsised it) and
+     the monster graphic gets the whole band above the card (the menu
+     camera centres it there — see updateCamera). The name column is
+     sized to its content and never shrinks; the summary column is
+     the one that gives way on narrower stages. */
+  body:is(.forceLand,.landShort) #detailWrap{margin-top:0;min-height:0;overflow:hidden}
+  body:is(.forceLand,.landShort) #startOv .questCard{width:100%;
+    max-height:calc(100% - 4px);overflow:hidden;margin:0;padding:7px 16px 6px;
+    outline-offset:-5px;display:grid;align-items:center;
+    grid-template-columns:minmax(max-content,auto) minmax(0,1fr) auto;
+    grid-template-areas:"head target meta" "head desc meta";
+    column-gap:18px;row-gap:1px}
+  body:is(.forceLand,.landShort) .ovHead{grid-area:head;flex-direction:column;
+    align-items:flex-start;flex-wrap:nowrap;gap:1px;min-width:0}
+  body:is(.forceLand,.landShort) #startOv .questCard h2{font-size:20px;line-height:1.15;
+    letter-spacing:.03em;white-space:nowrap;overflow:visible}
+  body:is(.forceLand,.landShort) .ovDiff{font-size:12px;line-height:1.25}
+  body:is(.forceLand,.landShort) #startOv .questCard .target{grid-area:target;
+    font-size:12px;letter-spacing:.02em;margin-top:0;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body:is(.forceLand,.landShort) #startOv .questCard p{grid-area:desc;min-width:0;
+    font-size:11.5px;line-height:1.45;margin-top:0}
+  body:is(.forceLand,.landShort) .ovMeta{grid-area:meta;flex-direction:column;
+    flex-wrap:nowrap;align-items:stretch;margin-top:0;gap:4px}
+  body:is(.forceLand,.landShort) .ovMeta span{font-size:10.5px;padding:1px 9px;
+    text-align:center}
+  /* place + reward only, stacked: a third chip would make the band
+     taller than the graphic above it can spare (the time chip is
+     already hidden on portrait phones) */
+  body:is(.forceLand,.landShort) #qTime{display:none}
+  body:is(.forceLand,.landShort) #bottomBar{margin-top:6px;padding:6px 8px;
+    column-gap:8px;row-gap:5px;grid-template-columns:minmax(0,1fr) 176px}
+  body:is(.forceLand,.landShort) #weaponGrid{gap:7px}
+  body:is(.forceLand,.landShort) .weapCard{flex-direction:row;min-height:34px;padding:4px 8px;gap:7px}
+  body:is(.forceLand,.landShort) .weapCard .wName{min-width:2.1em;font-size:17px}
+  body:is(.forceLand,.landShort) .weapCard .wInfo{align-items:flex-start;text-align:left}
+  body:is(.forceLand,.landShort) .weapCard .wStat{font-size:11px}
+  body:is(.forceLand,.landShort) .weapCard .wDesc{display:none}
+  body:is(.forceLand,.landShort) #weaponOps{grid-column:1;min-height:24px;
+    padding:2px 12px;border-radius:999px;font-size:11px;line-height:1.4}
+  body:is(.forceLand,.landShort) #btnStart{grid-column:2;grid-row:1/3;
+    min-height:44px;font-size:19px;margin:0}
 </style>
 </head>
 <body>
@@ -664,7 +745,7 @@
         <button class="headBtn" id="btnWorkshop" aria-label="工房・記録">
           <span aria-hidden="true">⚒</span><small>工房・記録</small>
         </button>
-        <button class="headBtn" id="btnLandscape" aria-label="横画面でプレイ">
+        <button class="headBtn" id="btnLandscape" aria-label="横画面・縦画面の切り替え">
           <span aria-hidden="true">⟳</span><small>横画面</small>
         </button>
       </div>
@@ -5235,6 +5316,11 @@ function viewW(){return forceLand?stageEl.clientWidth:innerWidth}
 function viewH(){return forceLand?stageEl.clientHeight:innerHeight}
 function applySize(){
   syncViewportVars();
+  /* natively rotated short landscape shares the compact top-screen
+     layout with the CSS-rotated forceLand mode (see the
+     body:is(.forceLand,.landShort) CSS block) */
+  document.body.classList.toggle("landShort",
+    !forceLand&&innerWidth>innerHeight&&innerHeight<=540);
   if(forceLand){
     stageEl.style.width=Math.max(1,innerHeight-bottomInset())+"px";
     stageEl.style.height=innerWidth+"px";
@@ -5457,10 +5543,11 @@ $("btnResultHighRank").addEventListener("click",function(){
   toMenu();
   pressHighRank();
 });
+/* Display switch only: 横画面 toggles landscape/portrait and never
+   starts the quest — 出発 (btnStart) is the sole way into a fight. */
 $("btnLandscape").addEventListener("click",function(){
   initAudio();
-  tryLandscape(true);
-  startQuest({skipLand:true});
+  toggleLandscape();
 });
 $("btnFs").addEventListener("click",toggleLandscape);
 $("btnWorkshop").addEventListener("click",function(){initAudio();openWorkshop("start")});
@@ -6638,16 +6725,26 @@ function updateDragon(dt){
 function updateCamera(dt){
   if(G.mode==="menu"){
     /* frame the selected monster large in the band between the strip
-       and the overview card: portrait centred, landscape right of the
-       card. Looking below the monster lifts it into that band. */
+       and the overview card. Looking below the monster lifts it into
+       that band. */
     var portrait=camera.aspect<1;
+    /* short landscape (rotated phone, either mode): the overview is a
+       wide slim band across the foot of the detail area, just above
+       the weapon bar, so centre the monster horizontally in the band
+       above it and pull back a little — at the old close framing its
+       head hid behind the strip and its feet behind the card.
+       Taller landscape windows keep the wider framing; portrait is
+       untouched. */
+    var shortLand=!portrait&&viewH()<=540;
     var ang=.42+Math.sin(G.time*.09)*.16;
-    var mr=(portrait?23.5:17.5)*(cfg.scale||1);
+    var mr=(portrait?23.5:shortLand?22:17.5)*(cfg.scale||1);
     var cx=Math.sin(ang)*mr,cz=-9+Math.cos(ang)*mr;
     camera.position.set(cx,(portrait?5.2:4.8)+Math.sin(G.time*.3)*.5,cz);
     /* portrait cards are slim now, so the band is tall: aim higher to
-       drop the monster into its centre instead of hugging the strip */
-    camera.lookAt(portrait?0:-3.4,portrait?.7:1.1,-9);
+       drop the monster into its centre instead of hugging the strip.
+       Looking left of / below the monster moves it right and up. */
+    camera.lookAt(portrait?0:shortLand?0:-3.4,
+      portrait?.7:shortLand?.2:1.1,-9);
     return;
   }
   if(G.lockOn&&G.mode==="fight"){
