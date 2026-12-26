@@ -333,6 +333,65 @@
   }
   .weapCard.sel{border-color:#ffe2a0;box-shadow:0 0 0 2px rgba(255,215,106,.55),0 12px 30px rgba(0,0,0,.55);background:linear-gradient(180deg,rgba(96,52,20,.96),rgba(44,24,10,.97))}
   .weapCard:active{transform:scale(.98)}
+  /* ---------- otomo settings (quest board) + speech ---------- */
+  #otomoBar{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:6px 12px;border:1px solid rgba(255,168,191,.4);border-radius:999px;
+    background:rgba(10,6,3,.55);font-size:12px;color:#e6d7b8}
+  #otomoBar .otoLabel{font-family:"Shippori Mincho B1",serif;font-weight:800;
+    font-size:14px;letter-spacing:.14em;color:#ffd9e2;white-space:nowrap}
+  .otoSeg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;
+    border:1px solid rgba(232,197,132,.5);background:rgba(16,9,4,.8)}
+  .otoTgl{border:0;background:transparent;color:#cdbb96;border-radius:999px;
+    font-weight:800;font-size:12.5px;padding:6px 14px;white-space:nowrap}
+  .otoTgl.on{background:linear-gradient(180deg,#d96a8a,#a83a5c);color:#fff5f8;
+    box-shadow:0 3px 10px rgba(200,80,120,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+  .otoTgl:active{transform:scale(.96)}
+  /* font-size >=16px so focusing never auto-zooms (see .saveCode) */
+  #otomoName{width:104px;height:32px;padding:2px 10px;border-radius:999px;
+    border:1px solid rgba(232,197,132,.5);background:rgba(10,6,3,.75);
+    color:#ffe9c9;font:inherit;font-size:16px;font-weight:700;text-align:center;
+    touch-action:manipulation;user-select:text;-webkit-user-select:text}
+  #otomoName:focus{outline:1px solid rgba(255,168,191,.8)}
+  .otoFurs{display:inline-flex;gap:6px;align-items:center}
+  .furDot{width:27px;height:27px;padding:0;border-radius:50%;
+    border:2.5px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .furDot.on{border-color:#ff8fab;transform:scale(1.18);
+    box-shadow:0 0 0 2px rgba(255,143,171,.55),0 2px 8px rgba(0,0,0,.5)}
+  .furDot:active{transform:scale(.94)}
+  .fur-milk{background:#fff1dc}.fur-chatora{background:#f6a94c}
+  .fur-kuro{background:#4a4453}.fur-gray{background:#aebfd0}
+  #otomoNote{margin-left:auto;font-weight:700;color:#ffc9d6;white-space:nowrap}
+  #otomoBar.off #otomoNote{color:#a08c66}
+  #otomoBar.off #otomoName,#otomoBar.off .otoFurs{opacity:.45}
+  #otomoSpeech{position:absolute;left:0;top:0;display:none;z-index:6;
+    transform:translate(-50%,-100%);pointer-events:none;text-align:center}
+  #otomoBubble{display:none;position:relative;margin:0 auto 4px;width:max-content;
+    max-width:220px;background:#fffaf0;color:#4a3a32;font-weight:800;font-size:13.5px;
+    line-height:1.4;padding:7px 12px;border-radius:14px;
+    box-shadow:0 5px 16px rgba(0,0,0,.45)}
+  #otomoBubble::after{content:"";position:absolute;left:50%;bottom:-7px;
+    transform:translateX(-50%);border:8px solid transparent;
+    border-top-color:#fffaf0;border-bottom:0}
+  #otomoTag{display:inline-block;background:rgba(20,12,6,.72);
+    border:1px solid rgba(255,168,191,.65);color:#ffd9e2;border-radius:999px;
+    font-size:10.5px;font-weight:800;letter-spacing:.1em;padding:1px 9px;
+    text-shadow:0 1px 3px #000}
+  .dmg.heal{color:#9fe8a8;font-size:21px}
+  .dmg.oto{color:#ffb7cd}
+  @media (max-width:640px){
+    #otomoBar{border-radius:12px;padding:6px 9px;gap:6px}
+    #otomoBar .otoLabel{font-size:13px}
+    .otoTgl{padding:6px 10px;font-size:12px}
+    #otomoName{width:92px;height:30px}
+    .furDot{width:24px;height:24px}
+    #otomoNote{margin-left:0;font-size:11px}
+  }
+  body.forceLand #otomoBar,body.landShort #otomoBar{padding:3px 10px;gap:6px;font-size:11px}
+  body.forceLand #otomoBar .otoLabel,body.landShort #otomoBar .otoLabel{font-size:12.5px}
+  body.forceLand .otoTgl,body.landShort .otoTgl{padding:4px 11px;font-size:11.5px}
+  body.forceLand #otomoName,body.landShort #otomoName{width:88px;height:26px}
+  body.forceLand .furDot,body.landShort .furDot{width:21px;height:21px}
+  body.forceLand #otomoNote,body.landShort #otomoNote{font-size:11px}
   /* ---------- workshop / records ---------- */
   #workOv{justify-content:center;background:rgba(10,5,2,.66);backdrop-filter:blur(3px);z-index:11}
   #workOv .panel{width:min(640px,96vw)}
@@ -700,7 +759,7 @@
   body.forceLand .weapCard .wDesc,body.landShort .weapCard .wDesc{display:none}
   body.forceLand #weaponOps,body.landShort #weaponOps{grid-column:1;min-height:24px;
     padding:2px 12px;border-radius:999px;font-size:11px;line-height:1.4}
-  body.forceLand #btnStart,body.landShort #btnStart{grid-column:2;grid-row:1/3;
+  body.forceLand #btnStart,body.landShort #btnStart{grid-column:2;grid-row:1/4;
     min-height:44px;font-size:19px;margin:0}
 </style>
 </head>
@@ -725,6 +784,7 @@
     <button class="iconBtn" id="btnFs" aria-label="横画面・全画面">⛶</button>
     <button class="iconBtn" id="btnPause" aria-label="一時停止">⏸</button>
   </div>
+  <div id="otomoSpeech"><div id="otomoBubble"></div><span id="otomoTag">もふまる</span></div>
   <div id="banner"><div class="rule"></div><div class="bMain" id="bannerMain"></div><div class="bSub" id="bannerSub"></div><div class="rule"></div></div>
   <div id="dmgLayer"></div>
   <div id="bossPlate">
@@ -821,6 +881,21 @@
         </button>
       </div>
       <div id="weaponOps" aria-live="polite" aria-label="選択中の武器の操作概要"></div>
+      <div id="otomoBar" aria-label="オトモ設定">
+        <span class="otoLabel">🐾 オトモ</span>
+        <div class="otoSeg" role="group" aria-label="オトモを連れて行くか">
+          <button type="button" id="otoOn" class="otoTgl on" aria-pressed="true">連れて行く</button>
+          <button type="button" id="otoOff" class="otoTgl" aria-pressed="false">行かない</button>
+        </div>
+        <input id="otomoName" maxlength="8" value="もふまる" aria-label="オトモの名前" autocomplete="off">
+        <div class="otoFurs" role="group" aria-label="毛色">
+          <button type="button" class="furDot fur-milk on" data-fur="milk" aria-label="毛色：ミルク" aria-pressed="true" title="ミルク"></button>
+          <button type="button" class="furDot fur-chatora" data-fur="chatora" aria-label="毛色：茶トラ" aria-pressed="false" title="茶トラ"></button>
+          <button type="button" class="furDot fur-kuro" data-fur="kuro" aria-label="毛色：くろねこ" aria-pressed="false" title="くろねこ"></button>
+          <button type="button" class="furDot fur-gray" data-fur="gray" aria-label="毛色：グレー" aria-pressed="false" title="グレー"></button>
+        </div>
+        <span id="otomoNote">同行中：小さく斬る・回復の笛</span>
+      </div>
       <button class="bigBtn" id="btnStart">出発する</button>
     </div>
   </div>
@@ -959,6 +1034,9 @@ var SFX={
     if(lvl>=.85){playTone(.5,"sine",1320,1980,.12,.02);playNoise(.42,"highpass",3200,6500,.14)}
   },
   ping:function(){playTone(.32,"sine",1568,1568,.16);playTone(.4,"sine",2093,2093,.12,.07)},
+  meow:function(){playTone(.2,"sine",820,1280,.1);playTone(.24,"sine",1280,920,.09,.15)},
+  horn:function(){playTone(.5,"triangle",659,659,.16);playTone(.5,"triangle",784,784,.16,.22);playTone(.8,"triangle",1047,1047,.18,.44);playTone(.8,"sine",523,523,.08,.44)},
+  otoDown:function(){playTone(.3,"sine",1100,420,.13);playNoise(.18,"lowpass",700,200,.16)},
   charged:function(){playNoise(.3,"bandpass",900,3200,.4);playTone(.3,"sawtooth",160,420,.08)},
   trueCharged:function(){playNoise(.45,"bandpass",700,4200,.5);playTone(.45,"sawtooth",140,560,.12);playTone(.55,"sine",1568,2093,.14,.02);playTone(.5,"sine",98,44,.32,.05)},
   sheath:function(){playNoise(.09,"highpass",3200,5200,.1);playTone(.12,"sine",1180,880,.07)},
@@ -2912,12 +2990,16 @@ function computeQ(){
      Par stretches a little less than the raw toughness, because the
      Lv6-10 gear this unlocks claws most of the defence back. */
   var high=cfg.rank==="high";
+  /* bringing the otomo along: monster HP (part HP too, so breaks land
+     at the same point in the hunt) x1.2. SAVE is not loaded yet on the
+     first computeQ() at boot; selectMonster recomputes before play. */
+  var oto=(typeof SAVE!=="undefined"&&SAVE&&SAVE.otomo&&SAVE.otomo.on)?1.2:1;
   Q={
-    hp:Math.round(cfg.hp*(high?1.5:1)),dmg:cfg.dmg*(high?1.3:1),
+    hp:Math.round(cfg.hp*(high?1.5:1)*oto),dmg:cfg.dmg*(high?1.3:1),
     def:high?1.3:1,spd:cfg.spd,poise:cfg.poise,
-    parts:{head:Math.round(cfg.parts.head*(high?1.5:1)),
-           wing:Math.round(cfg.parts.wing*(high?1.5:1)),
-           tail:Math.round(cfg.parts.tail*(high?1.5:1))},
+    parts:{head:Math.round(cfg.parts.head*(high?1.5:1)*oto),
+           wing:Math.round(cfg.parts.wing*(high?1.5:1)*oto),
+           tail:Math.round(cfg.parts.tail*(high?1.5:1)*oto)},
     par:high?Math.round(cfg.par*1.14/5)*5:cfg.par,rewardNum:rewardNum,
     rewardStr:rewardNum.toLocaleString()+" z",
     diff:cfg.diff,rare:cfg.rareChance==null?.55:cfg.rareChance,
@@ -3579,7 +3661,8 @@ function matRank(name){return MAT_RANK[name]||"low"}
 var saveOK=false;        /* at least one durable store verified */
 var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
-  return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false};
+  return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false,
+    otomo:{on:true,fur:"milk",name:"もふまる"}};
 }
 function normalizeSave(d){
   var f=freshSave();
@@ -3612,6 +3695,13 @@ function normalizeSave(d){
     f.tut=pastHunts>0;
   }else f.tut=!!d.tut;
   f.hr=!!d.hr;
+  if(d.otomo&&typeof d.otomo==="object"){
+    f.otomo.on=d.otomo.on!==false;
+    if(["milk","chatora","kuro","gray"].indexOf(d.otomo.fur)>=0)
+      f.otomo.fur=d.otomo.fur;
+    if(typeof d.otomo.name==="string"&&d.otomo.name.trim())
+      f.otomo.name=d.otomo.name.trim().slice(0,8);
+  }
   return f;
 }
 /* rough progress amount: breaks ties between same-timestamp copies
@@ -3649,6 +3739,10 @@ function mergeSaves(a,b){
   f.armor=Math.max(a.armor,b.armor);
   f.tut=!!(a.tut||b.tut);
   f.hr=!!(a.hr||b.hr);
+  /* otomo settings are a preference, not progress: newest copy wins */
+  var otoSrc=(a.t>=b.t?a:b).otomo;
+  if(otoSrc)f.otomo={on:otoSrc.on!==false,fur:otoSrc.fur||"milk",
+    name:otoSrc.name||"もふまる"};
   WEAPON_IDS.forEach(function(id){
     f.weapons[id]=Math.max(a.weapons[id],b.weapons[id]);
   });
@@ -4115,6 +4209,771 @@ function recordQuest(won,rank,elapsed){
   persist();
   return note;
 }
+/* ================= otomo companion (もふまる) =================
+   A Palico-style companion cat: follows at the hunter's side, dashes
+   in for small slashes, blows a healing horn when the hunter is hurt,
+   and gets knocked flat (stars and all) instead of ever dying.
+   Bringing it along raises monster HP x1.2 (see computeQ). The look
+   carries over from the otomo prototype space: one floppy ear, blep
+   tongue, single fang, X bandage, potbelly, oversized sword+shield
+   and simple round black eyes. */
+var OTOMO_FURS={
+  milk:{fur:0xfff1dc,stripe:0xf2a65a,belly:0xffffff,label:"ミルク"},
+  chatora:{fur:0xf6a94c,stripe:0xd96f26,belly:0xfff3df,label:"茶トラ"},
+  kuro:{fur:0x4a4453,stripe:0x2e2938,belly:0x9a92a8,label:"くろねこ"},
+  gray:{fur:0xaebfd0,stripe:0x71879c,belly:0xf4f8fb,label:"グレー"}
+};
+function otomoOn(){return !!(SAVE&&SAVE.otomo&&SAVE.otomo.on)}
+function otomoName(){
+  var n=SAVE&&SAVE.otomo&&SAVE.otomo.name;
+  return (typeof n==="string"&&n.trim())?n.trim():"もふまる";
+}
+var OTO={
+  pos:new THREE.Vector3(2,0,17.5),heading:Math.PI,state:"follow",phase:"",t:0,
+  atkCd:3.5,healCd:0,iframes:0,walkPhase:0,moving:0,speed:0,
+  velX:0,velZ:0,anchorHeading:Math.PI,bubbleT:0,sayCd:0,startSayT:0,
+  hitDone:false,healDone:false,noteT:0,tripCd:18,celebrated:false,
+  pose:{y:0,z:0,lean:0,roll:0,squash:1,armR:-.35,armL:.35,headTilt:0,headYaw:0,eye:1,rotY:0}
+};
+var otomoGroup=new THREE.Group();otomoGroup.visible=false;scene.add(otomoGroup);
+var oBody=new THREE.Group();otomoGroup.add(oBody);
+var oRefs={};
+var OTO_MATS={};
+(function buildOtomo(){
+  function oMat(c,r,m){
+    return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.85:r,metalness:m||0});
+  }
+  var furMat=oMat(0xfff1dc,.9),stripeMat=oMat(0xf2a65a,.9),bellyMat=oMat(0xffffff,.9);
+  OTO_MATS.fur=furMat;OTO_MATS.stripe=stripeMat;OTO_MATS.belly=bellyMat;
+  var pinkMat=oMat(0xffa8bf,.55),padMat=oMat(0xff8fab,.45),darkMat=oMat(0x3a2a26,.5);
+  var steelMat=oMat(0xa8cbdc,.42,.3),bladeMat=oMat(0xdfeaf2,.35,.35);
+  var goldMat=oMat(0xf4c95d,.3,.7),redMat=oMat(0xe4574d,.8),brownMat=oMat(0x9a6a44,.85);
+  var tealMat=oMat(0x3fa7a0,.8),leafMat=oMat(0x6fbf5e,.8),tongueMat=oMat(0xff8fa8,.35);
+  var bandageMat=oMat(0xf2c894,.9);
+  var blushMat=new THREE.MeshStandardMaterial({color:0xff9eb5,roughness:1,
+    transparent:true,opacity:.7,depthWrite:false});
+  oRefs.blushMat=blushMat;
+  function ball(parent,mat,r,sx,sy,sz,x,y,z){
+    var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mat);
+    m.scale.set(sx,sy,sz);m.position.set(x,y,z);
+    m.castShadow=true;parent.add(m);return m;
+  }
+  function capsule(parent,mat,r,len,x,y,z){
+    var m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,14),mat);
+    m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+  }
+  function pads(parent,x,y,z,s){
+    var g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s||1);
+    ball(g,padMat,.055,1.15,.9,.4,0,-.02,0);
+    ball(g,padMat,.027,1,1.15,.4,-.062,.055,0);
+    ball(g,padMat,.029,1,1.2,.4,0,.075,0);
+    ball(g,padMat,.027,1,1.15,.4,.062,.055,0);
+    parent.add(g);return g;
+  }
+  /* tail curling up the side, striped tip */
+  var tail=new THREE.Group();tail.position.set(.34,.52,-.28);oBody.add(tail);
+  oRefs.tail=tail;
+  var tailCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,0,0),new THREE.Vector3(.3,.02,-.2),
+    new THREE.Vector3(.46,.32,-.24),new THREE.Vector3(.42,.66,-.12),
+    new THREE.Vector3(.22,.9,.02)]);
+  var tailMesh=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,24,.125,10),furMat);
+  tailMesh.castShadow=true;tail.add(tailMesh);
+  ball(tail,stripeMat,.16,1,1.1,1,.22,.92,.02);
+  [.45,.68].forEach(function(u){
+    var p=tailCurve.getPoint(u);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(.128,.036,8,18),stripeMat);
+    ring.position.copy(p);
+    ring.lookAt(p.clone().add(tailCurve.getTangent(u)));
+    tail.add(ring);
+  });
+  /* backpack: rolled blanket, fish, onigiri, bone */
+  var pack=new THREE.Group();pack.position.set(0,.88,-.44);pack.scale.setScalar(1.24);
+  oBody.add(pack);oRefs.pack=pack;
+  ball(pack,brownMat,.34,.95,1.08,.55,0,0,0);
+  ball(pack,oMat(0xb58255,.85),.3,.95,.6,.5,0,.24,-.04);
+  var roll=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.52,14),tealMat);
+  roll.rotation.z=Math.PI/2;roll.position.set(0,.42,0);roll.castShadow=true;pack.add(roll);
+  ball(pack,oMat(0x2e7f78,.8),.11,.35,1,1,-.27,.42,0);
+  ball(pack,oMat(0x2e7f78,.8),.11,.35,1,1,.27,.42,0);
+  var fish=new THREE.Group();fish.position.set(.3,.34,-.08);fish.rotation.z=-.7;pack.add(fish);
+  ball(fish,oMat(0xa9cfe8,.4,.3),.09,1.7,.75,.35,0,0,0);
+  var fishTail=new THREE.Mesh(new THREE.ConeGeometry(.085,.16,10),oMat(0x7fb2d9,.5));
+  fishTail.scale.z=.3;fishTail.rotation.z=Math.PI/2;fishTail.position.x=-.19;fish.add(fishTail);
+  ball(fish,darkMat,.016,1,1,.6,.1,.025,.032);
+  var oni=new THREE.Group();oni.position.set(-.3,.52,-.02);oni.rotation.z=.45;pack.add(oni);
+  ball(oni,oMat(0xffffff,.95),.14,1,1.18,.78,0,0,0);
+  var nori=new THREE.Mesh(new THREE.BoxGeometry(.14,.13,.17),oMat(0x2e4a3a,.9));
+  nori.position.set(0,-.09,.01);oni.add(nori);
+  var boneG=new THREE.Group();boneG.position.set(.04,.58,.08);boneG.rotation.z=-.5;pack.add(boneG);
+  var boneMat=oMat(0xfff8ec,.85);
+  boneG.add(new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.24,8),boneMat));
+  [[-.045,.13],[.045,.13],[-.045,-.13],[.045,-.13]].forEach(function(bp){
+    ball(boneG,boneMat,.05,1,1,1,bp[0],bp[1],0);
+  });
+  /* torso: round body, potbelly under a too-small chest plate */
+  ball(oBody,furMat,.45,1.05,.95,.92,0,.76,0);
+  oRefs.belly=ball(oBody,bellyMat,.32,.9,1.05,.62,0,.66,.26);
+  ball(oBody,steelMat,.36,1.05,.75,.6,0,1.02,.16);
+  pads(oBody,0,1.02,.39,1.1);
+  var belt=new THREE.Mesh(new THREE.TorusGeometry(.43,.055,10,32),brownMat);
+  belt.rotation.x=Math.PI/2;belt.scale.set(1,.9,1);belt.position.y=.52;oBody.add(belt);
+  var buckle=new THREE.Mesh(new THREE.BoxGeometry(.15,.11,.05),goldMat);
+  buckle.position.set(0,.52,.4);oBody.add(buckle);
+  var pouch=ball(oBody,oMat(0xb58255,.85),.11,1,1.1,.7,-.4,.46,.16);
+  pouch.rotation.z=.2;
+  [-1,1].forEach(function(s){ball(oBody,steelMat,.185,1,.82,1,s*.46,1.06,0)});
+  /* scarf + bell */
+  var scarf=new THREE.Mesh(new THREE.TorusGeometry(.33,.115,12,32),redMat);
+  scarf.rotation.x=Math.PI/2;scarf.scale.set(1,.9,1);
+  scarf.position.set(0,1.2,.02);scarf.castShadow=true;oBody.add(scarf);
+  ball(oBody,redMat,.1,1,.9,1,.24,1.14,.3);
+  var scarfFlap=new THREE.Group();scarfFlap.position.set(.26,1.1,.32);oBody.add(scarfFlap);
+  oRefs.scarfFlap=scarfFlap;
+  capsule(scarfFlap,redMat,.1,.34,0,-.22,0).scale.z=.45;
+  capsule(scarfFlap,oMat(0xffd66e,.8),.102,.03,0,-.4,0).scale.z=.46;
+  var bell=new THREE.Group();bell.position.set(-.14,1.1,.36);oBody.add(bell);
+  oRefs.bell=bell;
+  ball(bell,goldMat,.072,1,.95,1,0,0,0);
+  var bellSlit=new THREE.Mesh(new THREE.TorusGeometry(.06,.011,6,18),oMat(0x8a6a20,.5,.5));
+  bellSlit.rotation.x=Math.PI/2-.4;bellSlit.position.y=-.028;bell.add(bellSlit);
+  /* clown-big feet with toe beans */
+  [-1,1].forEach(function(s){
+    capsule(oBody,furMat,.145,.1,s*.25,.3,.04);
+    var foot=ball(oBody,furMat,.22,1.12,.58,1.5,s*.27,.13,.18);
+    foot.rotation.y=s*.38;
+    pads(oBody,s*.34,.12,.5,1.05).rotation.y=s*.38;
+  });
+  /* arms */
+  function makeArm(side){
+    var g=new THREE.Group();g.position.set(side*.42,1,.02);oBody.add(g);
+    capsule(g,furMat,.13,.15,0,-.14,0).rotation.z=side*.15;
+    ball(g,furMat,.17,1,.92,1,side*.05,-.34,.01);
+    return g;
+  }
+  oRefs.armR=makeArm(1);oRefs.armL=makeArm(-1);
+  pads(oRefs.armR,.05,-.34,.16,.95);
+  /* oversized sword in the right paw */
+  var sword=new THREE.Group();
+  sword.position.set(.07,-.34,.16);sword.rotation.set(-.18,0,-.6);
+  sword.scale.setScalar(1.5);oRefs.armR.add(sword);oRefs.sword=sword;
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(.032,.036,.17,10),brownMat);
+  grip.position.y=.02;sword.add(grip);
+  ball(sword,padMat,.045,1,1,1,0,-.085,0);
+  var guard=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.035,16),goldMat);
+  guard.scale.z=.55;guard.position.y=.12;sword.add(guard);
+  var bladeShape=new THREE.Shape();
+  bladeShape.moveTo(-.055,0);bladeShape.lineTo(.055,0);
+  bladeShape.lineTo(.038,.4);bladeShape.lineTo(0,.6);
+  bladeShape.lineTo(-.038,.4);bladeShape.closePath();
+  var blade=new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape,
+    {depth:.028,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:1}),bladeMat);
+  blade.position.set(0,.14,-.014);blade.castShadow=true;sword.add(blade);
+  var fuller=new THREE.Mesh(new THREE.BoxGeometry(.014,.34,.006),oMat(0xb9d2e2,.3,.6));
+  fuller.position.set(0,.32,.026);sword.add(fuller);
+  /* healing horn, swapped in for the sword while it plays */
+  var horn=new THREE.Group();
+  horn.position.set(.07,-.3,.2);horn.rotation.set(-1.1,0,-.5);
+  horn.visible=false;oRefs.armR.add(horn);oRefs.horn=horn;
+  var hornTube=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.42,10),tealMat);
+  hornTube.position.y=.18;horn.add(hornTube);
+  var hornBell=new THREE.Mesh(new THREE.ConeGeometry(.13,.2,14),goldMat);
+  hornBell.position.y=.46;horn.add(hornBell);
+  ball(horn,padMat,.04,1,1,1,0,-.05,0);
+  /* round paw shield on the left paw */
+  var shield=new THREE.Group();
+  shield.position.set(-.18,-.3,.2);shield.rotation.set(-.1,.35,.1);
+  oRefs.armL.add(shield);
+  var shieldFace=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.055,28),steelMat);
+  shieldFace.rotation.x=Math.PI/2;shieldFace.castShadow=true;shield.add(shieldFace);
+  ball(shield,steelMat,.36,1,1,.3,0,0,.01);
+  var shieldRim=new THREE.Mesh(new THREE.TorusGeometry(.37,.04,10,36),goldMat);
+  shieldRim.position.z=.03;shield.add(shieldRim);
+  pads(shield,0,0,.12,2.1);
+  /* head: huge and wide, cheeks, chin */
+  var head=new THREE.Group();head.position.set(0,1.55,0);oBody.add(head);
+  oRefs.head=head;
+  ball(head,furMat,.66,1.16,.9,.94,0,0,0);
+  ball(head,bellyMat,.21,1.2,.72,.7,-.19,-.18,.44);
+  ball(head,bellyMat,.21,1.2,.72,.7,.19,-.18,.44);
+  ball(head,bellyMat,.16,1,.7,.7,0,-.32,.42);
+  /* ears: left one flopped right over, right one up with a tuft */
+  oRefs.ears=[];
+  [-1,1].forEach(function(s){
+    var ear=new THREE.Group();ear.position.set(s*.44,.46,-.02);
+    ear.rotation.z=s<0?.18:-.3;head.add(ear);oRefs.ears.push(ear);
+    if(s<0){
+      var fOuter=new THREE.Mesh(new THREE.ConeGeometry(.28,.62,20),furMat);
+      fOuter.scale.z=.55;fOuter.position.set(-.16,-.02,0);fOuter.rotation.z=1.85;
+      fOuter.castShadow=true;ear.add(fOuter);
+      var fInner=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,16),pinkMat);
+      fInner.scale.z=.3;fInner.position.set(-.14,-.03,.1);fInner.rotation.z=1.85;ear.add(fInner);
+      var fTuft=new THREE.Mesh(new THREE.ConeGeometry(.035,.12,8),stripeMat);
+      fTuft.position.set(-.44,-.14,0);fTuft.rotation.z=2.2;ear.add(fTuft);
+    }else{
+      var outer=new THREE.Mesh(new THREE.ConeGeometry(.28,.62,20),furMat);
+      outer.scale.z=.58;outer.position.y=.22;outer.castShadow=true;ear.add(outer);
+      var inner=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,16),pinkMat);
+      inner.scale.z=.32;inner.position.set(0,.16,.1);ear.add(inner);
+      var tuft=new THREE.Mesh(new THREE.ConeGeometry(.035,.12,8),stripeMat);
+      tuft.position.set(.03,.54,0);tuft.rotation.z=-.35;ear.add(tuft);
+    }
+  });
+  [[-.15,.49,.32],[0,.54,.28],[.15,.49,.32]].forEach(function(p,idx){
+    var lock=ball(head,furMat,.1,.75,1.35,.6,p[0],p[1],p[2]);
+    lock.rotation.set(.5,0,(idx-1)*-.45);
+  });
+  [-.16,0,.16].forEach(function(x){
+    var st=capsule(head,stripeMat,.022,.06,x,.45,.42);
+    st.rotation.x=-.85;st.scale.z=.4;
+  });
+  var leaf=new THREE.Group();leaf.position.set(.52,.44,.3);
+  leaf.rotation.set(-.3,.4,-.7);head.add(leaf);
+  ball(leaf,leafMat,.11,1.5,.55,.18,.08,.05,0);
+  ball(leaf,oMat(0x8fd07a,.8),.09,1.4,.5,.18,-.02,.12,.02).rotation.z=.7;
+  ball(leaf,padMat,.035,1,1,1,0,0,.03);
+  /* simple round plush eyes: solid dark oval + one highlight */
+  oRefs.eyes=[];
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Group();eye.position.set(s*.3,.05,.545);head.add(eye);
+    eye.rotation.y=s*.32;
+    ball(eye,oMat(0x33241e,.22),.088,.86,1.12,.42,0,0,0).castShadow=false;
+    ball(eye,oMat(0xffffff,.1),.026,1,1,.5,-.028,.038,.032).castShadow=false;
+    oRefs.eyes.push(eye);
+  });
+  oRefs.brows=[];
+  [-1,1].forEach(function(s){
+    var brow=capsule(head,darkMat,.02,.09,s*.3,.22,.53);
+    brow.rotation.z=Math.PI/2+s*.55;brow.scale.set(1,1,.5);
+    brow.visible=false;oRefs.brows.push(brow);
+  });
+  ball(head,padMat,.045,1.25,.8,.6,0,-.075,.595);
+  oRefs.tongue=ball(head,tongueMat,.06,.62,1.15,.32,.1,-.27,.57);
+  oRefs.tongue.rotation.z=-.25;
+  var fang=new THREE.Mesh(new THREE.ConeGeometry(.028,.095,10),oMat(0xffffff,.35));
+  fang.position.set(-.085,-.205,.575);fang.rotation.z=Math.PI;head.add(fang);
+  var bandage=new THREE.Group();
+  bandage.position.set(-.5,.02,.5);bandage.rotation.y=-.62;head.add(bandage);
+  [.65,-.65].forEach(function(rz){
+    var strip=new THREE.Mesh(new THREE.BoxGeometry(.21,.058,.02),bandageMat);
+    strip.rotation.z=rz;bandage.add(strip);
+  });
+  bandage.add(new THREE.Mesh(new THREE.BoxGeometry(.075,.075,.024),oMat(0xfff3df,.9)));
+  [-1,1].forEach(function(s){
+    var mouth=new THREE.Mesh(new THREE.TorusGeometry(.047,.013,6,16,Math.PI),
+      oMat(0xa85a5a,.6));
+    mouth.position.set(s*.047,-.135,.585);
+    mouth.rotation.z=Math.PI;mouth.rotation.y=s*.15;head.add(mouth);
+    for(var w=0;w<3;w++){
+      var whisker=new THREE.Mesh(new THREE.CylinderGeometry(.006,.003,.34,5),
+        new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,
+          transparent:true,opacity:.85}));
+      whisker.position.set(s*.57,-.1+(w-1)*.055,.44);
+      whisker.rotation.z=Math.PI/2+s*(w-1)*.16;
+      whisker.rotation.y=-s*.35;
+      head.add(whisker);
+    }
+    var blush=ball(head,blushMat,.1,1.35,.62,.35,s*.46,-.14,.46);
+    blush.rotation.y=s*.55;blush.castShadow=false;
+  });
+  /* slash crescent shown on its strike */
+  oRefs.slashMat=new THREE.MeshBasicMaterial({color:0xbdf3ff,transparent:true,
+    opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  var slash=new THREE.Mesh(new THREE.TorusGeometry(.85,.1,8,32,2.1),oRefs.slashMat);
+  slash.scale.z=.3;slash.position.set(.1,1.15,.85);slash.rotation.z=2.4;
+  otomoGroup.add(slash);oRefs.slash=slash;
+  /* dizzy stars orbiting the head while it is down */
+  oRefs.starMat=new THREE.MeshStandardMaterial({color:0xffd23e,emissive:0xffaa00,
+    emissiveIntensity:.55,roughness:.35,transparent:true,opacity:0});
+  var stars=new THREE.Group();stars.position.y=2.35;stars.visible=false;
+  otomoGroup.add(stars);oRefs.stars=stars;oRefs.starList=[];
+  for(var si=0;si<5;si++){
+    var shape=new THREE.Shape();
+    for(var sj=0;sj<10;sj++){
+      var sr=sj%2?.045:.11,sa=sj/10*Math.PI*2-Math.PI/2;
+      if(sj===0)shape.moveTo(Math.cos(sa)*sr,Math.sin(sa)*sr);
+      else shape.lineTo(Math.cos(sa)*sr,Math.sin(sa)*sr);
+    }
+    shape.closePath();
+    var star=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,
+      {depth:.035,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1}),
+      oRefs.starMat);
+    var sAng=si/5*Math.PI*2;
+    star.position.set(Math.cos(sAng)*.55,0,Math.sin(sAng)*.55);
+    star.rotation.y=-sAng+Math.PI/2;
+    stars.add(star);oRefs.starList.push(star);
+  }
+  otomoGroup.scale.setScalar(.54);
+})();
+function applyOtomoFur(){
+  var f=OTOMO_FURS[(SAVE.otomo&&SAVE.otomo.fur)||"milk"]||OTOMO_FURS.milk;
+  OTO_MATS.fur.color.setHex(f.fur);
+  OTO_MATS.stripe.color.setHex(f.stripe);
+  OTO_MATS.belly.color.setHex(f.belly);
+}
+function sayOtomo(text,dur){
+  if(!otomoOn())return;
+  $("otomoBubble").textContent=text;
+  $("otomoBubble").style.display="block";
+  OTO.bubbleT=dur||2.4;
+}
+function hideOtomoSpeech(){
+  var el=$("otomoSpeech");if(el)el.style.display="none";
+}
+function resetOtomo(){
+  OTO.heading=H.heading;OTO.anchorHeading=H.heading;
+  var anch=otomoAnchor();
+  OTO.pos.set(anch.x,0,anch.z);
+  OTO.state="follow";OTO.phase="";OTO.t=0;
+  OTO.atkCd=3.5;OTO.healCd=0;OTO.iframes=0;OTO.moving=0;OTO.speed=0;
+  OTO.velX=0;OTO.velZ=0;OTO.bubbleT=0;OTO.sayCd=0;OTO.celebrated=false;
+  OTO.tripCd=rand(14,24);OTO.startSayT=otomoOn()?.9:0;
+  otomoGroup.visible=false;
+  hideOtomoSpeech();
+  if(oRefs.slashMat)oRefs.slashMat.opacity=0;
+  if(oRefs.stars)oRefs.stars.visible=false;
+}
+function knockOtomo(fromPos){
+  if(OTO.state==="down"||OTO.iframes>0)return;
+  var dx=OTO.pos.x-fromPos.x,dz=OTO.pos.z-fromPos.z;
+  var d=Math.hypot(dx,dz);
+  if(d<.01){dx=rand(-1,1);dz=rand(-1,1);d=Math.hypot(dx,dz)}
+  OTO.velX=dx/d*9.5;OTO.velZ=dz/d*9.5;
+  OTO.state="down";OTO.phase="";OTO.t=0;OTO.moving=0;
+  sayOtomo(Math.random()<.5?"いたいにゃ〜！":"め、まわるにゃ…",2.2);
+  SFX.otoDown();
+  spawnParticles(OTO.pos.clone().add(new THREE.Vector3(0,.8,0)),
+    0xffd23e,14,4,.6,.09,6,2.4);
+}
+/* Is a monster attack connecting with the cat right now? Coarse
+   proximity checks per attack state; the cat never takes damage,
+   it just gets bowled over and recovers. */
+function otomoDanger(){
+  if(D.dead||OTO.iframes>0||OTO.state==="down")return null;
+  var dx=OTO.pos.x-D.pos.x,dz=OTO.pos.z-D.pos.z;
+  var d=Math.hypot(dx,dz),sc=(Q&&Q.scale)||1,st=D.state;
+  var hit=false;
+  if(st==="charge"&&D.t>.25&&d<4.4*sc)hit=true;
+  else if((st==="bite"||st==="tail"||st==="backhop")&&D.t>.3&&d<6.8*sc)hit=true;
+  else if((st==="leap"||st==="asuka"||st==="dive")&&D.t>.4&&D.pos.y<1.6&&d<5*sc)hit=true;
+  else if(st==="nova"&&d<9.5)hit=true;
+  else if(st==="breath"&&D.t>.55&&d<12*sc){
+    var a=Math.atan2(dx,dz);
+    if(Math.abs(angDiff(D.heading,a))<.55)hit=true;
+  }
+  else if(st==="roar"&&cfg.roarShock&&D.t>.5&&D.t<.95&&d<8.5)hit=true;
+  if(hit)return D.pos;
+  for(var i=0;i<projectiles.length;i++){
+    var p=projectiles[i].m.position;
+    if(p.y<2.2&&Math.hypot(OTO.pos.x-p.x,OTO.pos.z-p.z)<1.7)return p;
+  }
+  return null;
+}
+function moveOtomoToward(tx,tz,speed,dt,stopDist){
+  var dx=tx-OTO.pos.x,dz=tz-OTO.pos.z;
+  var d=Math.hypot(dx,dz);
+  OTO.moving=0;OTO.speed=0;
+  if(d<=(stopDist||.4))return d;
+  var step=Math.min(d-(stopDist||.4),speed*dt);
+  OTO.pos.x+=dx/d*step;OTO.pos.z+=dz/d*step;
+  OTO.heading=angLerp(OTO.heading,Math.atan2(dx,dz),Math.min(1,dt*10));
+  OTO.walkPhase+=dt*speed*2.7;
+  OTO.moving=1;OTO.speed=speed;
+  return d;
+}
+function otomoAnchor(){
+  var fx=Math.sin(OTO.anchorHeading),fz=Math.cos(OTO.anchorHeading);
+  /* hunter's left-rear: right vector is (fz,-fx) */
+  return {x:H.pos.x-fz*2.3-fx*1.3,z:H.pos.z+fx*2.3-fz*1.3};
+}
+function updateOtomo(dt){
+  if(!otomoOn()){otomoGroup.visible=false;hideOtomoSpeech();return}
+  otomoGroup.visible=true;
+  if(OTO.iframes>0)OTO.iframes-=dt;
+  if(OTO.sayCd>0)OTO.sayCd-=dt;
+  if(OTO.startSayT>0){
+    OTO.startSayT-=dt;
+    if(OTO.startSayT<=0)sayOtomo("いくにゃー！まかせてにゃ！",2.4);
+  }
+  var danger=otomoDanger();
+  if(danger)knockOtomo(danger);
+  OTO.t+=dt;
+  var sc=(Q&&Q.scale)||1;
+  var distDragon=Math.hypot(OTO.pos.x-D.pos.x,OTO.pos.z-D.pos.z);
+  var distHunter=Math.hypot(OTO.pos.x-H.pos.x,OTO.pos.z-H.pos.z);
+  OTO.anchorHeading=angLerp(OTO.anchorHeading,H.heading,dt*1.8);
+
+  if(D.dead&&!OTO.celebrated){
+    OTO.celebrated=true;OTO.state="follow";
+    sayOtomo("やったー！にゃー！",2.8);SFX.meow();
+  }
+
+  if(OTO.state==="down"){
+    OTO.pos.x+=OTO.velX*dt;OTO.pos.z+=OTO.velZ*dt;
+    var decay=Math.pow(.02,dt);
+    OTO.velX*=decay;OTO.velZ*=decay;
+    OTO.moving=0;
+    if(OTO.t>=2.7){
+      OTO.state="follow";OTO.t=0;OTO.iframes=2.5;
+      OTO.atkCd=Math.max(OTO.atkCd,2.5);
+      if(Math.random()<.6)sayOtomo("へっちゃらにゃ！たぶん！",2);
+    }
+  }else if(OTO.state==="trip"){
+    OTO.pos.x+=OTO.velX*dt;OTO.pos.z+=OTO.velZ*dt;
+    OTO.velX*=Math.pow(.05,dt);OTO.velZ*=Math.pow(.05,dt);
+    OTO.moving=0;
+    if(OTO.t>=1.15){OTO.state="follow";OTO.t=0;OTO.iframes=Math.max(OTO.iframes,.8)}
+  }else if(OTO.state==="heal"){
+    OTO.moving=0;
+    OTO.heading=angLerp(OTO.heading,
+      Math.atan2(H.pos.x-OTO.pos.x,H.pos.z-OTO.pos.z),dt*8);
+    OTO.noteT-=dt;
+    if(OTO.noteT<=0){
+      OTO.noteT=.22;
+      spawnParticles(OTO.pos.clone().add(new THREE.Vector3(rand(-.4,.4),1.5,rand(-.4,.4))),
+        Math.random()<.5?0x9fe8a8:0xffb7cd,3,1.6,.8,.09,-1.5,2);
+    }
+    if(!OTO.healDone&&OTO.t>=.85){
+      OTO.healDone=true;
+      var healed=Math.min(40,H.maxHp-H.hp);
+      if(healed>0&&!H.dead){
+        H.hp+=healed;
+        spawnDmgNum(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),
+          "+"+Math.round(healed),"heal");
+        spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),
+          0x9fe8a8,26,3.5,.9,.1,-1,2.6);
+        updateHUD();
+      }
+    }
+    if(OTO.t>=1.7){OTO.state="follow";OTO.t=0}
+  }else if(OTO.state==="attack"){
+    if(OTO.phase==="chase"){
+      var dx=OTO.pos.x-D.pos.x,dz=OTO.pos.z-D.pos.z;
+      var dd=Math.hypot(dx,dz)||1;
+      var tx=D.pos.x+dx/dd*(3.1*sc+.6),tz=D.pos.z+dz/dd*(3.1*sc+.6);
+      moveOtomoToward(tx,tz,9.2,dt,.3);
+      if(distDragon<4.6*sc+1.2||OTO.t>4.5){
+        OTO.phase="strike";OTO.t=0;OTO.hitDone=false;
+      }
+      if(D.dead||D.pos.y>3.5){OTO.state="follow";OTO.t=0;OTO.atkCd=2}
+    }else if(OTO.phase==="strike"){
+      OTO.heading=angLerp(OTO.heading,
+        Math.atan2(D.pos.x-OTO.pos.x,D.pos.z-OTO.pos.z),dt*14);
+      var lunge=Math.max(0,7*(1-OTO.t/.6));
+      OTO.pos.x+=Math.sin(OTO.heading)*lunge*dt;
+      OTO.pos.z+=Math.cos(OTO.heading)*lunge*dt;
+      OTO.moving=1;OTO.speed=lunge;
+      if(!OTO.hitDone&&OTO.t>=.26){
+        OTO.hitDone=true;
+        if(!D.dead&&D.pos.y<3.5&&distDragon<6.4*sc+1){
+          var dmg=15*rand(.9,1.15);
+          if(D.state==="stagger"||D.state==="crash")dmg*=1.3;
+          var hitPos=OTO.pos.clone().add(new THREE.Vector3(
+            Math.sin(OTO.heading)*1.3,1.15,Math.cos(OTO.heading)*1.3));
+          damageDragon(Math.round(dmg),null,hitPos,false,
+            {otomo:true,poiseBase:26});
+          SFX.slashDual();
+          if(OTO.sayCd<=0&&Math.random()<.45){
+            sayOtomo(Math.random()<.5?"えいっ！":"にゃにゃにゃーっ！",1.4);
+            OTO.sayCd=6;
+          }
+        }else if(OTO.sayCd<=0){
+          sayOtomo("あれ？当たってないにゃ",1.8);OTO.sayCd=6;
+        }
+      }
+      if(OTO.t>=.6){OTO.phase="retreat";OTO.t=0}
+    }else{ /* retreat */
+      var anch=otomoAnchor();
+      moveOtomoToward(anch.x,anch.z,8.4,dt,.5);
+      if(OTO.t>=.75){
+        OTO.state="follow";OTO.phase="";OTO.t=0;
+        OTO.atkCd=rand(3.8,6);
+      }
+    }
+  }else{ /* follow */
+    if(OTO.atkCd>0)OTO.atkCd-=dt;
+    if(OTO.healCd>0)OTO.healCd-=dt;
+    if(OTO.tripCd>0)OTO.tripCd-=dt;
+    var wantHeal=!H.dead&&!D.dead&&OTO.healCd<=0&&H.hp<=H.maxHp*.45;
+    if(wantHeal&&distHunter<6.5){
+      OTO.state="heal";OTO.t=0;OTO.healDone=false;OTO.noteT=0;OTO.moving=0;
+      OTO.healCd=45;
+      sayOtomo("まかせてにゃ！回復の笛にゃ♪",2.6);
+      SFX.horn();
+    }else{
+      var anchor=otomoAnchor();
+      var tx=wantHeal?H.pos.x:anchor.x,tz=wantHeal?H.pos.z:anchor.z;
+      var dAnchor=Math.hypot(tx-OTO.pos.x,tz-OTO.pos.z);
+      if(distHunter>16){
+        OTO.pos.set(anchor.x,0,anchor.z);
+        spawnParticles(OTO.pos.clone().add(new THREE.Vector3(0,.8,0)),
+          0xfff1dc,16,3,.6,.1,4,2);
+        sayOtomo("まってにゃ〜！",1.8);
+      }else{
+        var speed=wantHeal?10:dAnchor>7?10:dAnchor>3?7.2:dAnchor>1.2?4.6:2.6;
+        moveOtomoToward(tx,tz,speed,dt,wantHeal?2.2:.5);
+      }
+      /* keep out of the monster's body while just following */
+      if(!D.dead&&distDragon<3.4*sc&&D.pos.y<3){
+        var px=OTO.pos.x-D.pos.x,pz=OTO.pos.z-D.pos.z;
+        var pd=Math.hypot(px,pz)||1;
+        OTO.pos.x=D.pos.x+px/pd*3.4*sc;
+        OTO.pos.z=D.pos.z+pz/pd*3.4*sc;
+      }
+      /* idle face: watch the monster, or the hunter when it is far */
+      if(!OTO.moving){
+        var look=D.dead?H.pos:(distHD()<24?D.pos:H.pos);
+        OTO.heading=angLerp(OTO.heading,
+          Math.atan2(look.x-OTO.pos.x,look.z-OTO.pos.z),dt*4);
+        if(OTO.sayCd<=0&&Math.random()<dt*.02){
+          sayOtomo(["おなかすいたにゃ〜","ドラゴン、でかい…にゃ",
+            "ぼくがまもるにゃ！たぶん！"][Math.floor(Math.random()*3)],2.2);
+          OTO.sayCd=14;
+        }
+      }
+      /* the occasional pratfall at full trot */
+      if(OTO.moving&&OTO.speed>6&&OTO.tripCd<=0&&Math.random()<dt*.25){
+        OTO.state="trip";OTO.t=0;OTO.tripCd=rand(16,26);
+        OTO.velX=Math.sin(OTO.heading)*4.5;
+        OTO.velZ=Math.cos(OTO.heading)*4.5;
+        sayOtomo("いまのは わざとにゃ",1.8);
+        SFX.otoDown();
+      }
+      /* dash in for a slash every few seconds */
+      else if(OTO.atkCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
+          ["fly","dive","takeoff","apoc","nova","burrow"].indexOf(D.state)<0&&
+          (distHD()<26||distDragon<18)){
+        OTO.state="attack";OTO.phase="chase";OTO.t=0;
+      }else if(OTO.atkCd<=0)OTO.atkCd=.6;
+    }
+  }
+  resolveCollisions(OTO.pos,.45);
+  var rr=Math.hypot(OTO.pos.x,OTO.pos.z);
+  if(rr>30){OTO.pos.x*=30/rr;OTO.pos.z*=30/rr}
+  animateOtomo(dt);
+  updateOtomoSpeech(dt);
+}
+function animateOtomo(dt){
+  var t=G.time,pose=OTO.pose;
+  var d={y:0,z:0,lean:0,roll:0,squash:1,armR:-.35,armL:.35,
+    headTilt:0,headYaw:0,eye:1,rotY:0};
+  var hopY=0,tailSpeed=2.2,tailAmp=.22,slashOn=0,dizzy=0;
+  var healing=OTO.state==="heal";
+  oRefs.horn.visible=healing;
+  oRefs.sword.visible=!healing;
+  oRefs.brows.forEach(function(b){b.visible=OTO.state==="attack"});
+
+  if(OTO.state==="down"){
+    var p=OTO.t;
+    hopY=p<.45?Math.sin(p/.45*Math.PI)*1.1:0;
+    var fall=clamp((p-.3)/.35,0,1),getup=clamp((p-2.25)/.4,0,1);
+    d.lean=1.25*fall-1.25*getup;
+    d.roll=Math.sin(p*7)*.5*(1-fall)+.25*fall*(1-getup);
+    d.y=-.15*fall+.15*getup;
+    d.armR=-2.4*fall+2.05*getup;d.armL=2.4*fall-2.05*getup;
+    d.eye=fall>.4&&getup<.5?.12:.9;
+    dizzy=fall*(1-getup);
+    tailSpeed=6;tailAmp=.35;
+  }else if(OTO.state==="trip"){
+    var tp=OTO.t;
+    var tfall=clamp(tp/.18,0,1),tget=clamp((tp-.75)/.35,0,1);
+    d.lean=1.15*tfall-1.15*tget;
+    d.y=-.12*tfall+.12*tget+.15*Math.sin(tget*Math.PI);
+    d.armR=-2.5*tfall+2.15*tget;d.armL=2.5*tfall-2.15*tget;
+    d.eye=tfall>.5&&tget<.5?.15:.9;
+    dizzy=tfall*(1-tget)*.8;
+    tailSpeed=6;tailAmp=.35;
+  }else if(healing){
+    d.y=Math.abs(Math.sin(t*5))*.09;
+    d.squash=1+.05*Math.sin(t*5);
+    d.roll=.08*Math.sin(t*5);
+    d.armR=-2.15+.25*Math.sin(t*5);   /* horn to the mouth */
+    d.armL=1.5+.4*Math.sin(t*5+1.2);  /* waving along */
+    d.headTilt=.18*Math.sin(t*2.5);
+    d.eye=.14;
+    tailSpeed=7;tailAmp=.4;
+  }else if(OTO.state==="attack"&&OTO.phase==="strike"){
+    var sp=clamp(OTO.t/.6,0,1);
+    hopY=Math.sin(sp*Math.PI)*.55;
+    d.lean=.55*Math.sin(sp*Math.PI);
+    d.rotY=-.6+sp*2.2;                 /* overspinning slash */
+    d.armR=-2.6+sp*4.2;
+    d.armL=.9-sp*.6;
+    d.squash=1+.14*Math.sin(sp*Math.PI);
+    d.eye=.65;
+    slashOn=Math.sin(clamp((OTO.t-.12)/.4,0,1)*Math.PI);
+    tailSpeed=5;tailAmp=.3;
+  }else if(OTO.moving){
+    var run=clamp(OTO.speed/8,.4,1.25);
+    d.y=Math.abs(Math.sin(OTO.walkPhase))*.13*run;
+    d.squash=1+.05*Math.sin(OTO.walkPhase*2)*run;
+    d.roll=.11*Math.sin(OTO.walkPhase)*run;
+    d.lean=.14*run+(OTO.state==="attack"?.16:0);
+    d.armR=-.45+.75*Math.sin(OTO.walkPhase)*run;
+    d.armL=.45-.75*Math.sin(OTO.walkPhase)*run;
+    d.headTilt=.06*Math.sin(OTO.walkPhase);
+    tailSpeed=6.5;tailAmp=.34;
+    if(OTO.state==="attack"&&OTO.phase==="retreat")
+      hopY=Math.abs(Math.sin(OTO.t*9))*.3;
+  }else{
+    /* idle: breathing, looking around, butt-wiggle, a sneeze gag */
+    d.y=.035*Math.sin(t*2.3);
+    d.squash=1+.03*Math.sin(t*2.3);
+    d.roll=.06*Math.sin(t*2.3+.4);
+    d.armR=-.42+.13*Math.sin(t*2.3);
+    d.armL=.42-.13*Math.sin(t*2.3+.6);
+    d.headTilt=.1*Math.sin(t*1.1);
+    d.headYaw=.2*Math.sin(t*.5);
+    var wig=t%8.5;
+    var wigAmt=clamp((wig-3)/.3,0,1)*(1-clamp((wig-4.2)/.4,0,1));
+    d.rotY=.14*Math.sin(t*9)*wigAmt;
+    var snWind=clamp((wig-7.2)/.5,0,1),achoo=clamp((wig-7.75)/.2,0,1),
+        snRec=clamp((wig-8.1)/.35,0,1);
+    d.lean+=(-.16*snWind*(1-achoo)+.38*achoo)*(1-snRec);
+    d.eye*=1-.85*Math.max(snWind,achoo)*(1-snRec);
+    if(D.dead){ /* victory hops */
+      d.y=Math.abs(Math.sin(t*6))*.3;
+      d.armR=-2.7+.4*Math.sin(t*12);d.armL=2.7-.4*Math.sin(t*12+1.2);
+      d.eye=.12;tailSpeed=7;tailAmp=.4;
+    }
+  }
+  /* blinking */
+  if(d.eye>.5&&dizzy===0){
+    var bp=t%3.4;
+    if(bp<.14)d.eye*=.08+.92*Math.abs(bp/.14*2-1);
+  }
+  var lambda=OTO.state==="attack"?16:10;
+  function damp(cur,target,lam){
+    return cur+(target-cur)*(1-Math.exp(-lam*dt));
+  }
+  pose.y=damp(pose.y,d.y,lambda);pose.z=damp(pose.z,d.z,lambda);
+  pose.lean=damp(pose.lean,d.lean,lambda);pose.roll=damp(pose.roll,d.roll,lambda);
+  pose.squash=damp(pose.squash,d.squash,lambda);
+  pose.armR=damp(pose.armR,d.armR,lambda+3);
+  pose.armL=damp(pose.armL,d.armL,lambda+3);
+  pose.headTilt=damp(pose.headTilt,d.headTilt,lambda);
+  pose.headYaw=damp(pose.headYaw,d.headYaw,lambda);
+  pose.eye=damp(pose.eye,d.eye,22);
+  var dy=d.rotY-pose.rotY;
+  dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  pose.rotY+=dy*(1-Math.exp(-lambda*dt));
+
+  otomoGroup.position.set(OTO.pos.x,hopY,OTO.pos.z);
+  otomoGroup.rotation.y=OTO.heading;
+  oBody.position.y=pose.y;oBody.position.z=pose.z;
+  oBody.rotation.set(pose.lean,pose.rotY,pose.roll);
+  var bulge=1/Math.sqrt(Math.max(.4,pose.squash));
+  oBody.scale.set(bulge,pose.squash,bulge);
+  oRefs.armR.rotation.z=pose.armR;
+  oRefs.armL.rotation.z=pose.armL;
+  oRefs.armR.rotation.x=OTO.moving?-.3*Math.sin(OTO.walkPhase):-.06*Math.sin(t*2.1);
+  oRefs.head.rotation.z=pose.headTilt;
+  oRefs.head.rotation.y=pose.headYaw;
+  oRefs.eyes.forEach(function(e){e.scale.y=Math.max(.06,pose.eye)});
+  oRefs.tail.rotation.y=Math.sin(t*tailSpeed)*tailAmp;
+  oRefs.tail.rotation.z=Math.sin(t*tailSpeed*.7+1)*.1;
+  var twitch=(t%4.3)<.16?Math.sin((t%4.3)/.16*Math.PI)*.22:0;
+  oRefs.ears[0].rotation.z=.18+twitch*1.7+(OTO.moving?.14*Math.sin(OTO.walkPhase):0);
+  oRefs.ears[1].rotation.z=-.3-((t%5.7)<.16?Math.sin((t%5.7)/.16*Math.PI)*.22:0);
+  oRefs.scarfFlap.rotation.x=.18*Math.sin(t*2.6)-pose.lean*1.2;
+  oRefs.scarfFlap.rotation.z=.12*Math.sin(t*2.2+.8);
+  oRefs.bell.rotation.z=.3*Math.sin(t*(OTO.moving?9:3.2));
+  if(!healing)
+    oRefs.sword.rotation.z=-.6+(OTO.state==="attack"?0:.1*Math.sin(t*3.1-1.2));
+  var jig=Math.sin(t*(OTO.moving?9:4.6)-1.3);
+  oRefs.belly.scale.set(.9*(1+.05*jig),1.05*(1-.04*jig),.62*(1+.05*jig));
+  oRefs.pack.rotation.z=.1*Math.sin(t*2.3-1.1)+pose.roll*.6;
+  oRefs.pack.rotation.x=.07*Math.sin(t*2.3-.6)-pose.lean*.35;
+  var tongueLen=dizzy>.3?1.8:healing?1.25:1+.08*Math.sin(t*3.4);
+  oRefs.tongue.scale.set(.62,1.15*tongueLen,.32);
+  oRefs.tongue.rotation.z=-.25+.16*Math.sin(t*(OTO.state==="attack"?13:3.2));
+  oRefs.slashMat.opacity=slashOn*.85;
+  var ss=.8+slashOn*.45;
+  oRefs.slash.scale.set(ss,ss,.3);
+  oRefs.slash.rotation.z=2.4-slashOn*.9;
+  oRefs.stars.visible=dizzy>.03;
+  if(oRefs.stars.visible){
+    oRefs.stars.rotation.y+=dt*3.4*dizzy;
+    oRefs.stars.position.y=2.35-pose.lean*.7+pose.y;
+    oRefs.stars.scale.setScalar(.4+.6*dizzy);
+    oRefs.starMat.opacity=dizzy;
+    oRefs.starList.forEach(function(st,idx){
+      st.position.y=Math.sin(t*5+idx*1.3)*.07;
+      st.rotation.z+=dt*2.5;
+    });
+  }
+}
+function updateOtomoSpeech(dt){
+  var el=$("otomoSpeech");
+  if(!el)return;
+  if(OTO.bubbleT>0){
+    OTO.bubbleT-=dt;
+    if(OTO.bubbleT<=0)$("otomoBubble").style.display="none";
+  }
+  _v.copy(OTO.pos).add(new THREE.Vector3(0,1.62,0)).project(camera);
+  if(_v.z>1||_v.x<-1.05||_v.x>1.05||_v.y<-1.05||_v.y>1.05){
+    el.style.display="none";return;
+  }
+  el.style.display="block";
+  el.style.left=((_v.x*.5+.5)*viewW())+"px";
+  el.style.top=((-_v.y*.5+.5)*viewH())+"px";
+  $("otomoTag").textContent=otomoName();
+}
+/* ---- quest-board otomo settings ---- */
+function refreshOtomoUI(){
+  if(!$("otomoBar"))return;
+  var on=otomoOn();
+  $("otoOn").classList.toggle("on",on);
+  $("otoOff").classList.toggle("on",!on);
+  $("otoOn").setAttribute("aria-pressed",String(on));
+  $("otoOff").setAttribute("aria-pressed",String(!on));
+  var input=$("otomoName");
+  if(document.activeElement!==input)input.value=otomoName();
+  var fur=(SAVE.otomo&&SAVE.otomo.fur)||"milk";
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#otomoBar .furDot"),function(b){
+      b.classList.toggle("on",b.getAttribute("data-fur")===fur);
+      b.setAttribute("aria-pressed",String(b.getAttribute("data-fur")===fur));
+    });
+  $("otomoBar").classList.toggle("off",!on);
+  $("otomoNote").textContent=on
+    ?"同行中：小さく斬る・回復の笛"
+    :"ソロ狩猟";
+  applyOtomoFur();
+}
+function setOtomoOn(on){
+  if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる"};
+  if(SAVE.otomo.on===on)return;
+  SAVE.otomo.on=on;
+  persist();
+  initAudio();SFX.meow();
+  selectMonster(cfgIdx);   /* recompute Q (HP x1.2) + overview text */
+  refreshMetaUI();
+}
+$("otoOn").addEventListener("click",function(){setOtomoOn(true)});
+$("otoOff").addEventListener("click",function(){setOtomoOn(false)});
+Array.prototype.forEach.call(
+  document.querySelectorAll("#otomoBar .furDot"),function(b){
+    b.addEventListener("click",function(){
+      if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる"};
+      SAVE.otomo.fur=b.getAttribute("data-fur");
+      persist();initAudio();SFX.meow();
+      refreshOtomoUI();
+    });
+  });
+$("otomoName").addEventListener("change",function(){
+  if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる"};
+  var v=this.value.trim().slice(0,8);
+  SAVE.otomo.name=v||"もふまる";
+  this.value=SAVE.otomo.name;
+  persist();initAudio();SFX.meow();
+  refreshOtomoUI();
+});
+$("otomoName").addEventListener("keydown",function(e){
+  e.stopPropagation();
+  if(e.key==="Enter")this.blur();
+});
+
 /* Reflect levels / records on the quest board. */
 function refreshMetaUI(){
   var stats={
@@ -4166,6 +5025,7 @@ function refreshMetaUI(){
   $("tabHigh").classList.toggle("on",boardRank==="high");
   $("tabLow").setAttribute("aria-selected",String(boardRank!=="high"));
   $("tabHigh").setAttribute("aria-selected",String(boardRank==="high"));
+  refreshOtomoUI();
   var startBtn=$("btnStart"),lockedSel=bossLocked(cfg);
   startBtn.disabled=lockedSel;
   startBtn.textContent=lockedSel?"🔒 未解放":"出発する";
@@ -4678,12 +5538,14 @@ function resolveHunterHit(rollHit){
 }
 function damageDragon(dmg,part,pos,crit,opts){
   if(D.dead)return;
-  /* Q.def is the 上位 defence correction (x1.3 on high rank, x1 below) */
-  dmg=Math.max(1,Math.round(dmg*atkMul()/((Q&&Q.def)||1)));
+  /* Q.def is the 上位 defence correction (x1.3 on high rank, x1 below).
+     The otomo's slashes are flat: no weapon-level attack multiplier. */
+  var isOtomo=!!(opts&&opts.otomo);
+  dmg=Math.max(1,Math.round(dmg*(isOtomo?1:atkMul())/((Q&&Q.def)||1)));
   D.hp-=dmg;G.stats.dmg+=dmg;
   /* dual blades: every landed hit fills the combo gauge; at MAX the hunter
      enters 鬼人化 (attack up, faster feet, cheaper stamina) until it drains */
-  if(weapon==="tachi"){
+  if(weapon==="tachi"&&!isOtomo){
     /* chain: hits landed in quick succession raise the gauge faster */
     H.gaugeIdle=0;
     H.chain=H.chainT>0?H.chain+1:1;H.chainT=2.4;
@@ -4691,7 +5553,7 @@ function damageDragon(dmg,part,pos,crit,opts){
       (opts&&opts.draw)?8:4+Math.min(H.chain,10)*.8+(crit?2:0);
     H.gauge=clamp(H.gauge+gain,0,100);
   }
-  if(weapon==="dual"){
+  if(weapon==="dual"&&!isOtomo){
     H.gaugeIdle=0;
     H.gauge=clamp(H.gauge+(H.gaugeBuff?1:4)+(crit?1:0),0,100);
     if(!H.gaugeBuff&&H.gauge>=100){
@@ -4704,9 +5566,10 @@ function damageDragon(dmg,part,pos,crit,opts){
   }
   var isTrue=!!(opts&&opts.trueCharge);
   var isCounterHit=!!(opts&&opts.counter);
-  SFX.hit(dmg>110);
-  G.hitstop=isTrue||isCounterHit?.13:dmg>130?.09:dmg<40?.012:.045;
-  G.shake=Math.min(.65,G.shake+(isTrue||isCounterHit?.42:dmg>110?.3:dmg<40?.05:.14));
+  if(!isOtomo)SFX.hit(dmg>110);
+  G.hitstop=isOtomo?.01:isTrue||isCounterHit?.13:dmg>130?.09:dmg<40?.012:.045;
+  if(!isOtomo)
+    G.shake=Math.min(.65,G.shake+(isTrue||isCounterHit?.42:dmg>110?.3:dmg<40?.05:.14));
   spawnParticles(pos,0xffd76a,crit||isTrue?16:10,4.5,.5,.09,7,2);
   spawnParticles(pos,0xc23a1e,8,3,.6,.1,8,1);
   if(isTrue){
@@ -4715,7 +5578,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     spawnParticles(pos,0xffffff,16,5,.45,.09,2,2);
     buzz([25,25,60]);
   }
-  spawnDmgNum(pos,dmg,(crit||isTrue||isCounterHit)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
+  spawnDmgNum(pos,dmg,isOtomo?"small oto":(crit||isTrue||isCounterHit)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
   /* part damage */
   if(D.parts[part]&&!D.parts[part].broken){
     D.parts[part].hp-=dmg;
@@ -4725,7 +5588,8 @@ function damageDragon(dmg,part,pos,crit,opts){
   /* poise -> stagger (bow arrows accumulate it at poiseMul rate) */
   if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&D.state!=="dive"&&
      D.state!=="takeoff"&&D.state!=="nova"&&D.state!=="apoc"){
-    D.poise+=((opts&&opts.poiseBase!=null)?opts.poiseBase*opts.poiseMul:dmg)*
+    D.poise+=isOtomo?(opts.poiseBase||20):
+      ((opts&&opts.poiseBase!=null)?opts.poiseBase*opts.poiseMul:dmg)*
       (part==="head"?1.5:1)*WEAPONS[weapon].poiseMul;
     /* bow: the stagger threshold itself is a further 0.8x, on top of
        the 0.494 poiseMul accumulation rate; damage is untouched */
@@ -5234,6 +6098,7 @@ function updatePowder(dt){
 /* ================= input ================= */
 var keys={},joyVec={x:0,y:0},joyActive=false;
 addEventListener("keydown",function(e){
+  if(e.target&&e.target.id==="otomoName")return;
   if(e.repeat)return;keys[e.code]=true;
   if(e.code==="KeyJ")startCharge();
   if(e.code==="Space"){e.preventDefault();hunterDodge()}
@@ -5245,6 +6110,7 @@ addEventListener("keydown",function(e){
   if(e.code==="Enter"&&G.mode==="menu")startQuest();
 });
 addEventListener("keyup",function(e){
+  if(e.target&&e.target.id==="otomoName")return;
   keys[e.code]=false;
   if(e.code==="KeyJ")releaseCharge();
 });
@@ -5486,6 +6352,7 @@ function resetGame(){
   $("hurtVignette").style.opacity=0;
   dragon.position.copy(D.pos);dragon.rotation.set(0,0,0);
   hunter.position.copy(H.pos);hunter.rotation.set(0,H.heading,0);
+  resetOtomo();
   updateHUD();
 }
 function selectMonster(idx){
@@ -7382,6 +8249,7 @@ function loop(now){
       }
       updateHunter(dt);
       updateDragon(dt);
+      updateOtomo(dt);
       updateProjectiles(dt);
       updatePowder(dt);
       updateArrows(dt);
@@ -7389,6 +8257,7 @@ function loop(now){
       updateHUD();
     }else{
       /* menu / result idle animation */
+      otomoGroup.visible=false;hideOtomoSpeech();
       updateDragon(dt);
       if(G.mode==="menu"){
         dragon.position.set(0,0,-9);dragon.rotation.y=-.55;
