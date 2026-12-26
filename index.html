@@ -616,31 +616,34 @@
      unlock button moves up into the header row (centred, between the
      title and the icon buttons), every band gets a fixed compact
      height, and the overview card is capped at the detail band's
-     height so it can never reach the strip. Portrait rules untouched. */
-  body:is(.forceLand,.landShort) #startOv{padding:6px 12px}
-  body:is(.forceLand,.landShort) #startOv .panel{position:relative}
-  body:is(.forceLand,.landShort) .menuHead{min-height:34px}
-  body:is(.forceLand,.landShort) .menuHead h1{font-size:18px;letter-spacing:.18em}
-  body:is(.forceLand,.landShort) #startOv .questTag{display:none}
-  body:is(.forceLand,.landShort) .headBtn{width:52px;height:34px;font-size:14px;gap:0}
-  body:is(.forceLand,.landShort) .headBtn small{font-size:8px}
-  body:is(.forceLand,.landShort) #rankRow{position:absolute;top:1px;left:50%;
+     height so it can never reach the strip. Portrait rules untouched.
+     Selectors are spelled out per class, never body:is(...): an engine
+     without :is() drops every such rule wholesale, which left the
+     overview in its old narrow stacked form overlapping the strip. */
+  body.forceLand #startOv,body.landShort #startOv{padding:6px 12px}
+  body.forceLand #startOv .panel,body.landShort #startOv .panel{position:relative}
+  body.forceLand .menuHead,body.landShort .menuHead{min-height:34px}
+  body.forceLand .menuHead h1,body.landShort .menuHead h1{font-size:18px;letter-spacing:.18em}
+  body.forceLand #startOv .questTag,body.landShort #startOv .questTag{display:none}
+  body.forceLand .headBtn,body.landShort .headBtn{width:52px;height:34px;font-size:14px;gap:0}
+  body.forceLand .headBtn small,body.landShort .headBtn small{font-size:8px}
+  body.forceLand #rankRow,body.landShort #rankRow{position:absolute;top:1px;left:50%;
     transform:translateX(-50%);margin:0;z-index:4}
-  body:is(.forceLand,.landShort) .rankTab{padding:4px 22px;font-size:13px}
-  body:is(.forceLand,.landShort) #btnHighRank{min-height:32px;font-size:13px;padding:0 18px}
-  body:is(.forceLand,.landShort) #monsterGrid{margin-top:6px;gap:7px;padding:3px 2px 6px}
+  body.forceLand .rankTab,body.landShort .rankTab{padding:4px 22px;font-size:13px}
+  body.forceLand #btnHighRank,body.landShort #btnHighRank{min-height:32px;font-size:13px;padding:0 18px}
+  body.forceLand #monsterGrid,body.landShort #monsterGrid{margin-top:6px;gap:7px;padding:3px 2px 6px}
   /* strip cards wide enough for the longest name （蒼翼火竜ヴォルレウス亜種，
      12 chars) on one line — no ellipsis eating the monster's name */
-  body:is(.forceLand,.landShort) .monCard{flex-basis:188px;height:72px;min-height:0;padding:6px 10px 5px}
-  body:is(.forceLand,.landShort) .monCard .mEpi{font-size:9px;letter-spacing:.16em;margin-top:1px;
+  body.forceLand .monCard,body.landShort .monCard{flex-basis:188px;height:72px;min-height:0;padding:6px 10px 5px}
+  body.forceLand .monCard .mEpi,body.landShort .monCard .mEpi{font-size:9px;letter-spacing:.16em;margin-top:1px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body:is(.forceLand,.landShort) .monCard .mName{font-size:13px;letter-spacing:.01em;margin-top:1px;
+  body.forceLand .monCard .mName,body.landShort .monCard .mName{font-size:13px;letter-spacing:.01em;margin-top:1px;
     white-space:nowrap;overflow:visible}
-  body:is(.forceLand,.landShort) .monCard .mDiff{font-size:10px;margin-top:2px;
+  body.forceLand .monCard .mDiff,body.landShort .monCard .mDiff{font-size:10px;margin-top:2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body:is(.forceLand,.landShort) .monCard .mKind{font-size:10px;margin-top:1px;
+  body.forceLand .monCard .mKind,body.landShort .monCard .mKind{font-size:10px;margin-top:1px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body:is(.forceLand,.landShort) #monsterStripWrap .stripArrow{height:40px}
+  body.forceLand #monsterStripWrap .stripArrow,body.landShort #monsterStripWrap .stripArrow{height:40px}
   /* the graphic band keeps whatever height is left; the overview is a
      boldly wide, slim band across the foot of it, directly above the
      weapon-select bar. Three columns — name + danger stars, target +
@@ -650,42 +653,42 @@
      camera centres it there — see updateCamera). The name column is
      sized to its content and never shrinks; the summary column is
      the one that gives way on narrower stages. */
-  body:is(.forceLand,.landShort) #detailWrap{margin-top:0;min-height:0;overflow:hidden}
-  body:is(.forceLand,.landShort) #startOv .questCard{width:100%;
+  body.forceLand #detailWrap,body.landShort #detailWrap{margin-top:0;min-height:0;overflow:hidden}
+  body.forceLand #startOv .questCard,body.landShort #startOv .questCard{width:100%;
     max-height:calc(100% - 4px);overflow:hidden;margin:0;padding:7px 16px 6px;
     outline-offset:-5px;display:grid;align-items:center;
     grid-template-columns:minmax(max-content,auto) minmax(0,1fr) auto;
     grid-template-areas:"head target meta" "head desc meta";
     column-gap:18px;row-gap:1px}
-  body:is(.forceLand,.landShort) .ovHead{grid-area:head;flex-direction:column;
+  body.forceLand .ovHead,body.landShort .ovHead{grid-area:head;flex-direction:column;
     align-items:flex-start;flex-wrap:nowrap;gap:1px;min-width:0}
-  body:is(.forceLand,.landShort) #startOv .questCard h2{font-size:20px;line-height:1.15;
+  body.forceLand #startOv .questCard h2,body.landShort #startOv .questCard h2{font-size:20px;line-height:1.15;
     letter-spacing:.03em;white-space:nowrap;overflow:visible}
-  body:is(.forceLand,.landShort) .ovDiff{font-size:12px;line-height:1.25}
-  body:is(.forceLand,.landShort) #startOv .questCard .target{grid-area:target;
+  body.forceLand .ovDiff,body.landShort .ovDiff{font-size:12px;line-height:1.25}
+  body.forceLand #startOv .questCard .target,body.landShort #startOv .questCard .target{grid-area:target;
     font-size:12px;letter-spacing:.02em;margin-top:0;min-width:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body:is(.forceLand,.landShort) #startOv .questCard p{grid-area:desc;min-width:0;
+  body.forceLand #startOv .questCard p,body.landShort #startOv .questCard p{grid-area:desc;min-width:0;
     font-size:11.5px;line-height:1.45;margin-top:0}
-  body:is(.forceLand,.landShort) .ovMeta{grid-area:meta;flex-direction:column;
+  body.forceLand .ovMeta,body.landShort .ovMeta{grid-area:meta;flex-direction:column;
     flex-wrap:nowrap;align-items:stretch;margin-top:0;gap:4px}
-  body:is(.forceLand,.landShort) .ovMeta span{font-size:10.5px;padding:1px 9px;
+  body.forceLand .ovMeta span,body.landShort .ovMeta span{font-size:10.5px;padding:1px 9px;
     text-align:center}
   /* place + reward only, stacked: a third chip would make the band
      taller than the graphic above it can spare (the time chip is
      already hidden on portrait phones) */
-  body:is(.forceLand,.landShort) #qTime{display:none}
-  body:is(.forceLand,.landShort) #bottomBar{margin-top:6px;padding:6px 8px;
+  body.forceLand #qTime,body.landShort #qTime{display:none}
+  body.forceLand #bottomBar,body.landShort #bottomBar{margin-top:6px;padding:6px 8px;
     column-gap:8px;row-gap:5px;grid-template-columns:minmax(0,1fr) 176px}
-  body:is(.forceLand,.landShort) #weaponGrid{gap:7px}
-  body:is(.forceLand,.landShort) .weapCard{flex-direction:row;min-height:34px;padding:4px 8px;gap:7px}
-  body:is(.forceLand,.landShort) .weapCard .wName{min-width:2.1em;font-size:17px}
-  body:is(.forceLand,.landShort) .weapCard .wInfo{align-items:flex-start;text-align:left}
-  body:is(.forceLand,.landShort) .weapCard .wStat{font-size:11px}
-  body:is(.forceLand,.landShort) .weapCard .wDesc{display:none}
-  body:is(.forceLand,.landShort) #weaponOps{grid-column:1;min-height:24px;
+  body.forceLand #weaponGrid,body.landShort #weaponGrid{gap:7px}
+  body.forceLand .weapCard,body.landShort .weapCard{flex-direction:row;min-height:34px;padding:4px 8px;gap:7px}
+  body.forceLand .weapCard .wName,body.landShort .weapCard .wName{min-width:2.1em;font-size:17px}
+  body.forceLand .weapCard .wInfo,body.landShort .weapCard .wInfo{align-items:flex-start;text-align:left}
+  body.forceLand .weapCard .wStat,body.landShort .weapCard .wStat{font-size:11px}
+  body.forceLand .weapCard .wDesc,body.landShort .weapCard .wDesc{display:none}
+  body.forceLand #weaponOps,body.landShort #weaponOps{grid-column:1;min-height:24px;
     padding:2px 12px;border-radius:999px;font-size:11px;line-height:1.4}
-  body:is(.forceLand,.landShort) #btnStart{grid-column:2;grid-row:1/3;
+  body.forceLand #btnStart,body.landShort #btnStart{grid-column:2;grid-row:1/3;
     min-height:44px;font-size:19px;margin:0}
 </style>
 </head>
@@ -4228,8 +4231,9 @@ function openWorkshop(from){
 function closeWorkshop(){
   $("workOv").classList.add("hidden");
   refreshMetaUI();
-  if(workReturn==="result")$("resultOv").classList.remove("hidden");
-  else{$("startOv").classList.remove("hidden");centerSelCard()}
+  if(workReturn==="result"){$("resultOv").classList.remove("hidden");reapplyLandscape()}
+  else{$("startOv").classList.remove("hidden");reapplyLandscape();
+    requestAnimationFrame(centerSelCard)}
 }
 
 /* Controls summary shown in the bottom bar for the selected weapon.
@@ -5289,6 +5293,15 @@ function pressHighRank(){
    rotation is unavailable or refused, rotate the stage with CSS instead
    (body.forceLand) so the tap always does something visible. */
 var forceLand=false;
+/* The player's landscape choice, remembered across a quest: native
+   fullscreen/orientation lock can drop out during or right after a
+   hunt (Chrome bars returning, fullscreen exit), and a transient
+   landscape resize turns forceLand off — either way the top screen
+   came back with the portrait stack squeezed into the rotated stage,
+   overview card spilling over the monster strip. While this is set,
+   returning to the menu/result re-applies the landscape layout
+   (reapplyLandscape). Only the 横画面 button clears it. */
+var landWanted=false;
 /* Feed the measured viewport to CSS so the rotated stage and the canvas
    agree on size even where dvh/dvw disagree with innerWidth/innerHeight
    (app webview tab bar) — that mismatch anchored the scene to one side. */
@@ -5318,7 +5331,7 @@ function applySize(){
   syncViewportVars();
   /* natively rotated short landscape shares the compact top-screen
      layout with the CSS-rotated forceLand mode (see the
-     body:is(.forceLand,.landShort) CSS block) */
+     forceLand/landShort CSS block) */
   document.body.classList.toggle("landShort",
     !forceLand&&innerWidth>innerHeight&&innerHeight<=540);
   if(forceLand){
@@ -5337,6 +5350,19 @@ function applySize(){
 function setForceLand(on){
   forceLand=!!on;
   document.body.classList.toggle("forceLand",forceLand);
+  applySize();
+  requestAnimationFrame(applySize);
+}
+/* Re-apply the landscape layout when coming back from a quest, the
+   result screen or the workshop. If the player chose 横画面 but the
+   stage is portrait again (fullscreen/orientation lock dropped, or a
+   transient resize cleared forceLand), restore the CSS rotation so
+   the wide overview band and compact top screen come back with it;
+   otherwise just re-measure — Chrome's bars showing/hiding during
+   the hunt can leave the stage's px size and the landShort flag
+   stale, which squeezed the detail band under the overview card. */
+function reapplyLandscape(){
+  if(landWanted&&!forceLand&&innerWidth<innerHeight){setForceLand(true);return}
   applySize();
   requestAnimationFrame(applySize);
 }
@@ -5368,14 +5394,16 @@ function tryLandscape(allowFallback){
   }catch(e){fallback()}
 }
 function toggleLandscape(){
-  if(forceLand){setForceLand(false);return}
+  if(forceLand){landWanted=false;setForceLand(false);return}
   if(document.fullscreenElement){
+    landWanted=false;
     try{
       var p=document.exitFullscreen&&document.exitFullscreen();
       if(p&&p.catch)p.catch(function(){});
     }catch(e){}
     return;
   }
+  landWanted=true;
   tryLandscape(true);
 }
 function startQuest(opts){
@@ -5403,7 +5431,10 @@ function toMenu(){
   $("workOv").classList.add("hidden");
   refreshMetaUI();
   $("startOv").classList.remove("hidden");
-  centerSelCard();
+  /* back from a quest (clear, failure or quit): restore the landscape
+     top-screen layout before centring the selected card in it */
+  reapplyLandscape();
+  requestAnimationFrame(centerSelCard);
 }
 function togglePause(){
   if(G.mode==="fight"){
@@ -5471,6 +5502,10 @@ function showResult(){
   refreshMetaUI();
   document.body.classList.remove("playing");
   $("resultOv").classList.remove("hidden");
+  /* quest just ended: keep the landscape layout through the result
+     screen too, so returning to the top never lands in the squeezed
+     portrait stack */
+  reapplyLandscape();
 }
 $("weapSword").addEventListener("click",function(){initAudio();selectWeapon("sword");SFX.slash()});
 $("weapBow").addEventListener("click",function(){initAudio();selectWeapon("bow");SFX.shoot()});
