@@ -1203,6 +1203,8 @@ var SFX={
   sheathClick:function(){playNoise(.035,"highpass",4200,6500,.22);playTone(.07,"sine",2637,1976,.14);playTone(.06,"triangle",392,196,.12)},
   drawSlash:function(){playNoise(.22,"bandpass",3400,800,.34);playTone(.2,"sine",1568,784,.09)},
   counter:function(){playNoise(.4,"bandpass",900,4600,.5);playTone(.42,"sawtooth",180,620,.1);playTone(.5,"sine",1760,2349,.15,.02);playTone(.45,"sine",110,48,.3,.04)},
+  /* empowered counter's three delayed cuts: each ダ sharper/heavier */
+  counterCut:function(n){playNoise(.09,"bandpass",4600-n*700,900,.34);playTone(.13,"triangle",280-n*45,58,.48);if(n>=3)playTone(.3,"sine",110,44,.34)},
   hit:function(big){playTone(.14,"triangle",big?150:210,55,.5);playNoise(.12,"lowpass",1400,300,.35)},
   hurt:function(){playTone(.25,"square",220,90,.22);playNoise(.2,"lowpass",900,200,.3)},
   /* each monster roars in its own voice */
@@ -3628,7 +3630,7 @@ var H={pos:new THREE.Vector3(0,0,16),heading:Math.PI,hp:150,maxHp:150,st:100,
   iframes:0,hurtT:0,vel:new THREE.Vector3(),rollDir:new THREE.Vector3(),dead:false,
   attackHitDone:false,attackHit2Done:false,rollHitDone:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,
   sheath:false,counterWindow:0,counterPending:null,counterSlow:false,isDraw:false,isCounter:0,chain:0,chainT:0,
-  counterReleaseBuf:0,chargeBuf:0,chargeBufAt:0,counterDelay:0,counterDelayPower:0,
+  counterReleaseBuf:0,chargeBuf:0,chargeBufAt:0,counterDelay:0,counterDelayPower:0,counterHitQueue:[],
   bladeSheathed:false,resheathDone:false,resheathOff:0,resheathStepDone:false,resheathSlideDone:false,
   counterDashDir:new THREE.Vector3(),counterDashSide:new THREE.Vector3(),
   counterDashOff:0,counterDashSideOff:0};
@@ -5848,7 +5850,7 @@ function selectWeapon(id){
   weapon=id;var bow=id==="bow",dual=id==="dual",tachi=id==="tachi";
   H.atkHeld=false;H.combo=-1;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;
   H.isTrueCharge=false;setTrueChargeReady(false);
-  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;
+  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];
   H.bladeSheathed=false;H.resheathDone=false;hRefs.tachi.rotation.z=0;
   H.chain=0;H.chainT=0;setSheathTag(null);
   $("dualGaugeWrap").style.display=(dual||tachi)?"block":"none";
@@ -6054,6 +6056,19 @@ var RESHEATH_STEP=.24,RESHEATH_SLIDE=.56,RESHEATH_CLICK=.72;
    frame-rate independent; the body collision is skipped for the
    whole counter action. */
 var COUNTER_DASH_TIME=.42,COUNTER_DASH_DIST=5.95,COUNTER_DASH_SIDE=1.89;
+/* Empowered counter only (gauge 40 spent): the dash itself deals no
+   damage -- しゅばっと斬り抜けてから、遅れて三つの斬撃がダダダ！と
+   入る. The first cut lands just as the dash ends (actionT .44, dash
+   over at .42); if it connects, cuts 2 and 3 are queued .12s apart
+   (real time, in updateHunter) and land even if the resheath is
+   cancelled into a tap slash or a dodge -- the cuts are already made.
+   The plain counter stays one hit mid-dash. Per-hit bases ascend so
+   the numbers build; x.6 each totals 142.2 (raised ~10% from the
+   first triple's 129.6) against the old single empowered hit's
+   188x.6=112.8, about 26% stronger before part/crit multipliers.
+   Gauge refund stays 6 in total (2 per cut). */
+var COUNTER_TRIPLE_AT=.44,COUNTER_TRIPLE_GAP=.12;
+var COUNTER_TRIPLE_BASE=[70,79,88];
 function startCounter(){
   H.counterDelay=COUNTER_DELAY;
   H.counterDelayPower=counterPowerFromGauge();
@@ -6078,6 +6093,10 @@ function hunterAttack(chargeLvl,opts){
   opts=opts||{};
   if(G.mode!=="fight"||H.dead)return;
   if(H.action==="roll"||H.action==="drink"||H.action==="hurt")return;
+  /* empowered counter: no tap-cancel until the first of the three cuts
+     has landed (it comes after the dash, later than the usual cancel
+     point) -- cancelling there would spend the gauge for nothing */
+  if(weapon==="tachi"&&H.isCounter>1&&H.action==="attack"&&!H.attackHitDone&&!opts.counter)return;
   if((H.action==="attack"||H.action==="shoot")&&H.actionT<(weapon==="dual"?.11:weapon==="tachi"?.21:.26)&&!opts.counter)return;
   if(weapon==="bow"){
     if(distHD()<36&&!D.dead)H.heading=angLerp(H.heading,angleToDragon(),.92);
@@ -6131,7 +6150,7 @@ function hunterAttack(chargeLvl,opts){
   if(dual)SFX.slashDual();
   else if(H.isCounter){SFX.counter();buzz([25,25,60]);counterFx(H.isCounter);
     banner(H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
-      H.isCounter>1?"ゲージ40消費 ― 斬り抜け":"一閃",1100);
+      H.isCounter>1?"ゲージ40消費 ― 三連斬":"一閃",1100);
     H.iframes=Math.max(H.iframes,.65)}
   else if(H.isDraw){SFX.drawSlash();buzz(16)}
   else if(tachi)SFX.drawSlash();
@@ -6144,20 +6163,25 @@ function hunterAttack(chargeLvl,opts){
   H.vel.addScaledVector(f,dual?1.7:H.isCounter?0:H.isDraw?3.6:tachi?2.4:
     H.isTrueCharge?3.1:H.charge>.12?2.2:3.4);
 }
-function resolveHunterHit(rollHit){
+function resolveHunterHit(rollHit,counterHit){
+  /* counterHit 1-3: one cut of the empowered counter's triple. Cut 1
+     takes the usual counter reach check; cuts 2-3 only exist because
+     cut 1 connected, so they always land (the hunter may already have
+     cancelled the resheath and moved on) unless the monster is dead. */
   if(D.dead)return false;
   var d=distHD();
   var dual=weapon==="dual",tachi=weapon==="tachi";
+  var counterPower=counterHit?2:H.isCounter;
   /* greatsword reach 7.04 = 6.4 x1.1 (longer blade, hits from a step
      further out); dual/tachi/counter reaches unchanged */
-  var reach=D.pos.y>3.5?0:dual?5.9:H.isCounter?8.6:tachi?6.9:7.04;
+  var reach=counterHit>1?999:D.pos.y>3.5?0:dual?5.9:counterPower?8.6:tachi?6.9:7.04;
   if(d>reach)return false;
   var toD=angleToDragon();
   /* the dodge slash spins both blades around the hunter, so it connects
      whatever direction the roll is travelling; the tachi counter cuts
      as it slips past the flank, so by the hit moment the monster is
      beside or behind the hunter and the facing check must not apply */
-  if(!rollHit&&!H.isCounter&&Math.abs(angDiff(H.heading,toD))>(dual?1.9:tachi?1.5:1.25)&&d>2.6)return false;
+  if(!rollHit&&!counterPower&&Math.abs(angDiff(H.heading,toD))>(dual?1.9:tachi?1.5:1.25)&&d>2.6)return false;
   /* which part? nearest part anchor */
   var anchors=partAnchors();
   var best=null,bestD=1e9;
@@ -6168,7 +6192,7 @@ function resolveHunterHit(rollHit){
   if(!best)best=anchors[4];
   var base=rollHit?26*(H.gaugeBuff?1.45:1):
     dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):
-    tachi?(H.isCounter?(H.isCounter>1?188:132)*.6:H.isDraw?64:[29,32,37,48][H.combo]):
+    tachi?(counterHit?COUNTER_TRIPLE_BASE[counterHit-1]*.6:H.isCounter?132*.6:H.isDraw?64:[31,35,40,52][H.combo]):
     H.charge>.12?85+H.charge*150:[48,54,72][H.combo];
   var crit=Math.random()<.13;
   var dmg=base*best.mult*rand(.92,1.08)*(crit?1.5:1);
@@ -6182,7 +6206,7 @@ function resolveHunterHit(rollHit){
   dmg=Math.round(dmg*trueMul);
   damageDragon(dmg,best.name,best.pos,crit,
     trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:trueMul}:
-    H.isCounter?{counter:H.isCounter,poiseBase:poiseBase,poiseMul:H.isCounter>1?1.35:1.1}:
+    counterPower?{counter:counterPower,counterHit:counterHit||0,poiseBase:poiseBase,poiseMul:counterPower>1?1.35:1.1}:
     H.isDraw?{draw:true}:null);
   return true;
 }
@@ -6199,7 +6223,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     /* chain: hits landed in quick succession raise the gauge faster */
     H.gaugeIdle=0;
     H.chain=H.chainT>0?H.chain+1:1;H.chainT=2.4;
-    var gain=(opts&&opts.counter)?(opts.counter>1?6:14):
+    var gain=(opts&&opts.counter)?(opts.counter>1?(opts.counterHit?2:6):14):
       (opts&&opts.draw)?8:4+Math.min(H.chain,10)*.8+(crit?2:0);
     H.gauge=clamp(H.gauge+gain,0,100);
   }
@@ -6216,12 +6240,23 @@ function damageDragon(dmg,part,pos,crit,opts){
   }
   var isTrue=!!(opts&&opts.trueCharge);
   var isCounterHit=!!(opts&&opts.counter);
-  if(!isOtomo)SFX.hit(dmg>110);
-  G.hitstop=isOtomo?.01:isTrue||isCounterHit?.13:dmg>130?.09:dmg<40?.012:.045;
+  var counterCut=(opts&&opts.counterHit)||0; /* 1-3: empowered triple */
+  if(counterCut)SFX.counterCut(counterCut);
+  else if(!isOtomo)SFX.hit(dmg>110);
+  /* triple cuts: light hitstop/shake on ダ・ダ, the full counter weight
+     on the last ダ！ */
+  G.hitstop=isOtomo?.01:counterCut?(counterCut>=3?.13:.05):
+    isTrue||isCounterHit?.13:dmg>130?.09:dmg<40?.012:.045;
   if(!isOtomo)
-    G.shake=Math.min(.65,G.shake+(isTrue||isCounterHit?.42:dmg>110?.3:dmg<40?.05:.14));
+    G.shake=Math.min(.65,G.shake+(counterCut?(counterCut>=3?.42:.2):
+      isTrue||isCounterHit?.42:dmg>110?.3:dmg<40?.05:.14));
   spawnParticles(pos,0xffd76a,crit||isTrue?16:10,4.5,.5,.09,7,2);
   spawnParticles(pos,0xc23a1e,8,3,.6,.1,8,1);
+  if(counterCut){
+    spawnParticles(pos,0x57d8b8,10+counterCut*4,5.5,.4,.09,4,2);
+    spawnParticles(pos,0xffd76a,6+counterCut*3,4.5,.45,.085,5,1.8);
+    buzz(counterCut>=3?[30,20,70]:16);
+  }
   if(isTrue){
     spawnParticles(pos,0xdff6ff,30,7,.7,.12,5,3);
     spawnParticles(pos,0x57c8ff,22,8.5,.55,.1,3,2.4);
@@ -6319,6 +6354,9 @@ function flashStamina(){
 function tryDodge(){
   if(G.mode!=="fight"||H.dead||H.counterDelay>0)return false;
   if(H.action==="roll"||H.action==="hurt")return false;
+  /* empowered counter: the roll waits (buffered by hunterDodge) until
+     the first triple cut lands; cuts 2-3 then follow through the roll */
+  if(weapon==="tachi"&&H.isCounter>1&&H.action==="attack"&&!H.attackHitDone)return false;
   if(H.st<rollCost())return false;
   H.dodgeBuf=0;
   clearCounterPending(); /* rolling out of the 見切り window evades the pending hit */
@@ -6956,7 +6994,7 @@ addEventListener("wheel",function(e){
 function resetGame(){
   H.pos.set(0,0,16);H.heading=Math.PI;H.hp=H.maxHp;H.st=100;
   H.potions=6;H.flashes=3;H.action=null;H.dodgeBuf=0;H.combo=-1;H.comboT=0;H.atkHeld=false;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;H.iframes=0;H.dead=false;
-  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.chain=0;H.chainT=0;setSheathTag(null);
+  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];H.chain=0;H.chainT=0;setSheathTag(null);
   H.bladeSheathed=false;H.resheathDone=false;hRefs.tachi.rotation.z=0;
   hRefs.tachi.visible=weapon==="tachi";hRefs.scabbard.visible=weapon==="tachi";
   H.isTrueCharge=false;setTrueChargeReady(false);
@@ -7516,6 +7554,17 @@ function updateHunter(dt){
       updateHUD();
     }
   }
+  /* empowered counter cuts 2-3: real-time timers so the ダダダ spacing
+     holds through hitstop; they land whatever the hunter does next */
+  if(H.counterHitQueue.length&&G.mode==="fight"){
+    for(var qi=H.counterHitQueue.length-1;qi>=0;qi--){
+      var qq=H.counterHitQueue[qi];qq.t-=(G.rawDt||dt);
+      if(qq.t<=0){
+        H.counterHitQueue.splice(qi,1);
+        if(!H.dead&&!D.dead)resolveHunterHit(false,qq.n);
+      }
+    }
+  }
   /* bow: drawing drains stamina (13/s x 0.9 = 11.7/s); recovery only
      starts once the shot is loosed (button released, action "shoot"),
      then runs at 28/s ignoring the usual post-spend delay. Other
@@ -7649,10 +7698,20 @@ function updateHunter(dt){
             .add(new THREE.Vector3(rand(-.25,.25),rand(.45,1.55),rand(-.25,.25))),
             Math.random()<.5?0x57d8b8:0xffffff,2,.6,.34,.09,-1,.4);
       }
-      /* counter hit lands mid-slash, before the resheath recovery */
-      var hitAt=(weapon==="tachi"&&H.isCounter)?COUNTER_SLASH*.48:dur*.42;
+      /* plain counter hit lands mid-slash; the empowered counter deals
+         nothing during the dash -- its first cut lands as the dash
+         ends, and cuts 2-3 queue behind it (ダダダ) */
+      var empoweredCounter=weapon==="tachi"&&H.isCounter>1;
+      var hitAt=empoweredCounter?COUNTER_TRIPLE_AT:
+        (weapon==="tachi"&&H.isCounter)?COUNTER_SLASH*.48:dur*.42;
       if(!H.attackHitDone&&H.actionT>=hitAt){
-        H.attackHitDone=true;resolveHunterHit();
+        H.attackHitDone=true;
+        if(empoweredCounter){
+          if(resolveHunterHit(false,1)){
+            H.counterHitQueue.push({t:COUNTER_TRIPLE_GAP,n:2});
+            H.counterHitQueue.push({t:COUNTER_TRIPLE_GAP*2,n:3});
+          }
+        }else resolveHunterHit();
       }
       /* dual finisher (spinning slash) lands a second, lighter hit */
       if(dualAtk&&H.combo===5&&!H.attackHit2Done&&H.actionT>=dur*.78){
