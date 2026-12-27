@@ -6196,7 +6196,9 @@ function resolveHunterHit(rollHit,counterHit){
   var base=rollHit?26*(H.gaugeBuff?1.45:1):
     dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):
     tachi?(counterHit?COUNTER_TRIPLE_BASE[counterHit-1]*.6:H.isCounter?132*.6:H.isDraw?64:[31,35,40,52][H.combo]):
-    H.charge>.12?85+H.charge*150:[48,54,72][H.combo];
+    /* greatsword attack +3% (normal combo and charged slash alike;
+       true charge x1.2 still applies on top) */
+    (H.charge>.12?85+H.charge*150:[48,54,72][H.combo])*1.03;
   var crit=Math.random()<.13;
   var dmg=base*best.mult*rand(.92,1.08)*(crit?1.5:1);
   if(D.state==="stagger"||D.state==="crash")dmg*=1.5;
