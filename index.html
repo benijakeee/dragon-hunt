@@ -361,8 +361,6 @@
   .furDot:active{transform:scale(.94)}
   .fur-milk{background:#fff1dc}.fur-chatora{background:#f6a94c}
   .fur-kuro{background:#4a4453}.fur-gray{background:#aebfd0}
-  #otomoNote{margin-left:auto;font-weight:700;color:#ffc9d6;white-space:nowrap}
-  #otomoBar.off #otomoNote{color:#a08c66}
   #otomoBar.off #otomoName,#otomoBar.off .otoFurs{opacity:.45}
   #otomoSpeech{position:absolute;left:0;top:0;display:none;z-index:6;
     transform:translate(-50%,-100%);pointer-events:none;text-align:center}
@@ -385,14 +383,12 @@
     .otoTgl{padding:6px 10px;font-size:12px}
     #otomoName{width:92px;height:30px}
     .furDot{width:24px;height:24px}
-    #otomoNote{margin-left:0;font-size:11px}
   }
   body.forceLand #otomoBar,body.landShort #otomoBar{padding:3px 10px;gap:6px;font-size:11px}
   body.forceLand #otomoBar .otoLabel,body.landShort #otomoBar .otoLabel{font-size:12.5px}
   body.forceLand .otoTgl,body.landShort .otoTgl{padding:4px 11px;font-size:11.5px}
   body.forceLand #otomoName,body.landShort #otomoName{width:88px;height:26px}
   body.forceLand .furDot,body.landShort .furDot{width:21px;height:21px}
-  body.forceLand #otomoNote,body.landShort #otomoNote{font-size:11px}
   /* ---------- workshop / records ---------- */
   #workOv{justify-content:center;background:rgba(10,5,2,.66);backdrop-filter:blur(3px);z-index:11}
   #workOv .panel{width:min(640px,96vw)}
@@ -762,6 +758,119 @@
     padding:2px 12px;border-radius:999px;font-size:11px;line-height:1.4}
   body.forceLand #btnStart,body.landShort #btnStart{grid-column:2;grid-row:1/4;
     min-height:44px;font-size:19px;margin:0}
+
+  /* ---------- decluttered top screen (symbol icons / one-line info) ----------
+     もふまる・工房・記録 (+横画面) are pictogram-only buttons at top
+     right; otomo settings live behind the cat icon, the monster
+     overview is name + one line, and the selected weapon gets one
+     short line with the full controls behind ⓘ. */
+  .headBtn{width:48px;height:48px;border-radius:10px;padding:0;position:relative}
+  .headBtn svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .headBtn svg .fillDot{fill:currentColor;stroke:none}
+  #btnOtomo{color:#ffd9e2;border-color:rgba(255,168,191,.65)}
+  #btnOtomo.on::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;
+    border-radius:50%;background:#ff8fab;box-shadow:0 0 7px rgba(255,143,171,.9)}
+  #btnOtomo.off{opacity:.5;filter:grayscale(.7)}
+  #btnRecords{color:#ffe9c9}
+  /* monster overview: name (+stars) and a single line only */
+  #startOv .questCard{width:min(500px,100%);padding:11px 18px 10px}
+  #startOv .questCard p,#startOv .ovMeta{display:none!important}
+  #startOv .questCard .target{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.forceLand #startOv .questCard,body.landShort #startOv .questCard{
+    display:block;width:min(470px,62%);padding:7px 16px 6px}
+  body.forceLand .ovHead,body.landShort .ovHead{flex-direction:row;align-items:baseline;gap:12px}
+  /* weapon cards: name + level only; description moves to the one line */
+  .weapCard .wDesc{display:none!important}
+  #weaponOps{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 6px 3px 16px;
+    white-space:nowrap;overflow:hidden;text-align:left}
+  #weaponOps b{margin-right:0;flex:none}
+  #weaponOps .opsShort{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #btnWeaponInfo{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;
+    background:transparent;color:#ffd76a;font-size:19px;line-height:1;display:grid;place-items:center}
+  #btnWeaponInfo:active{transform:scale(.9);background:rgba(255,215,106,.18)}
+  /* one big departure button */
+  #btnStart{min-height:72px;font-size:26px}
+  /* rank tab / unlock: small, and only once unlocked (JS hides the row) */
+  #rankRow{margin-top:9px}
+  .rankTab{font-size:13px;padding:4px 20px}
+  #btnHighRank{min-height:34px;font-size:13px;padding:0 20px}
+  /* otomo settings + weapon detail: small centred sheets over the board */
+  #otomoOv,#weaponOv{justify-content:center;align-items:center;z-index:12;
+    background:rgba(10,5,2,.62);backdrop-filter:blur(3px)}
+  #otomoOv .panel{width:min(440px,94vw)}
+  #weaponOv .panel{width:min(400px,94vw)}
+  #otomoOv .questCard,#weaponOv .questCard{margin-top:0}
+  #otomoOv h2,#weaponOv h2{font-size:21px}
+  #otomoBar{grid-column:auto;flex-direction:column;align-items:stretch;gap:9px;
+    margin-top:11px;padding:11px;border-radius:10px}
+  #otomoOv .bigBtn{min-height:48px;margin-top:10px;font-size:21px}
+  #otomoBar .otoLabel{text-align:center;font-size:15px}
+  #otomoBar .otoSeg{display:flex}
+  #otomoBar .otoTgl{flex:1;padding:9px 10px;font-size:13.5px}
+  #otomoName{width:100%;height:40px}
+  #otomoBar .otoFurs{justify-content:center;gap:12px}
+  #otomoBar .furDot{width:34px;height:34px}
+  .otoTypes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .otoTypeBtn{--otoAccent:#ffd76a;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+    justify-content:center;min-height:62px;padding:8px 11px;border-radius:8px;text-align:left;
+    border:1px solid rgba(232,197,132,.38);background:rgba(10,6,3,.58);color:#e6d7b8}
+  .otoTypeBtn svg{width:24px;height:24px;fill:none;stroke:var(--otoAccent);
+    stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .otoTypeBtn .otoTypeName{font-family:"Shippori Mincho B1",serif;font-size:16px;
+    font-weight:800;letter-spacing:.08em;color:#ffe9c9;line-height:1.25}
+  .otoTypeBtn[data-type="attack"]{--otoAccent:#ff8a66}
+  .otoTypeBtn[data-type="bomber"]{--otoAccent:#ffb03a}
+  .otoTypeBtn[data-type="heal"]{--otoAccent:#7fe0a8}
+  .otoTypeBtn[data-type="omni"]{--otoAccent:#ffe27a}
+  .otoTypeBtn.on{border-color:var(--otoAccent);
+    box-shadow:0 0 0 2px rgba(255,215,106,.55),0 8px 20px rgba(0,0,0,.45);
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--otoAccent) 55%,transparent),0 8px 20px rgba(0,0,0,.45);
+    background:linear-gradient(180deg,rgba(74,45,20,.96),rgba(30,18,8,.97))}
+  .otoTypeBtn:active:not(:disabled){transform:scale(.98)}
+  .otoTypeBtn:disabled{opacity:.58;cursor:default}
+  .otoTypeBtn:disabled .otoTypeName{color:#cdbb96}
+  #otomoUnlock{padding:9px 12px;border:1px solid rgba(255,215,106,.42);
+    border-radius:8px;background:rgba(10,6,3,.5);font-size:12px;color:#e6d7b8}
+  .otoUnlockHead,.otoProg{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .otoUnlockHead{font-family:"Shippori Mincho B1",serif;font-size:15px;font-weight:800;
+    letter-spacing:.1em;color:#ffe9c9}
+  .otoUnlockHead b{color:#ff9a7a;white-space:nowrap}
+  #otomoUnlock.unlocked .otoUnlockHead b{color:#ffd76a}
+  .otoProg{margin-top:7px;line-height:1.45}
+  .otoProg b{color:#ffd76a;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .otoProgBar{height:7px;margin-top:4px;border-radius:999px;overflow:hidden;
+    background:rgba(255,233,201,.14);border:1px solid rgba(232,197,132,.25)}
+  .otoProgBar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#c94a1e,#ffd76a);transition:width .35s ease}
+  #otomoUnlockNote{margin-top:7px;line-height:1.55;color:#cdbb96}
+  @media (prefers-reduced-motion:reduce){.otoProgBar i{transition:none}}
+  @media (max-width:420px){
+    .otoTypeBtn{min-height:62px;padding:8px 9px}
+    .otoTypeBtn .otoTypeName{font-size:15px}
+  }
+  #weaponDetailText{font-size:15px;line-height:1.9;color:#e6d7b8;margin-top:10px}
+  #weaponDetailStat{margin-top:8px;font-weight:900;color:#ffd76a;letter-spacing:.06em}
+  /* workshop vs records: each icon shows only its own half */
+  #workOv.mode-record #workTarget,#workOv.mode-record #walletRow,
+  #workOv.mode-record .sec-work{display:none}
+  #workOv.mode-work .sec-record,#workOv.mode-work #btnWipe{display:none}
+  @media (max-width:640px){
+    .headBtn{width:42px;height:42px}
+    .headBtn svg{width:24px;height:24px}
+    .headBtns{gap:6px}
+    #startOv .questCard{padding:7px 12px 6px}
+    #weaponOps{min-height:34px;padding:2px 4px 2px 12px;border-radius:999px;font-size:11.5px}
+    #btnStart{min-height:58px;font-size:23px}
+    .rankTab{font-size:12.5px;padding:4px 18px}
+    #btnHighRank{min-height:32px;font-size:12.5px}
+  }
+  body.forceLand .headBtn,body.landShort .headBtn{width:40px;height:38px}
+  body.forceLand .headBtn svg,body.landShort .headBtn svg{width:23px;height:23px}
+  body.forceLand #btnStart,body.landShort #btnStart{grid-row:1/3;min-height:52px;font-size:21px}
+  body.forceLand #weaponOps,body.landShort #weaponOps{min-height:30px;padding:1px 4px 1px 12px}
+  body.forceLand .rankTab,body.landShort .rankTab{font-size:12.5px;padding:3px 18px}
+  body.forceLand #btnHighRank,body.landShort #btnHighRank{min-height:30px;font-size:12.5px;padding:0 16px}
 </style>
 </head>
 <body>
@@ -819,12 +928,10 @@
         <span class="questTag" id="questTag">討伐クエスト</span>
       </div>
       <div class="headBtns">
-        <button class="headBtn" id="btnWorkshop" aria-label="工房・記録">
-          <span aria-hidden="true">⚒</span><small>工房・記録</small>
-        </button>
-        <button class="headBtn" id="btnLandscape" aria-label="横画面・縦画面の切り替え">
-          <span aria-hidden="true">⟳</span><small>横画面</small>
-        </button>
+        <button class="headBtn on" id="btnOtomo" aria-label="もふまる設定" title="もふまる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10.5 4.6 4.8 9 7.2M18.5 10.5l.9-5.7L15 7.2"/><ellipse cx="12" cy="14.2" rx="7" ry="5.8"/><circle class="fillDot" cx="9.2" cy="13.6" r="1.15"/><circle class="fillDot" cx="14.8" cy="13.6" r="1.15"/><path d="M10.9 16.6h2.2M12 16.6v1M2.8 15.2l3 .5M3.4 18l2.8-.6M21.2 15.2l-3 .5M20.6 18l-2.8-.6"/></svg></button>
+        <button class="headBtn" id="btnWorkshop" aria-label="工房" title="工房"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 3.6 20.4 10.2 16.9 13.7 10.3 7.1z"/><path d="M10.3 7.1 8.2 5l2.1-2.1 3.5 3.5M11.6 12.4 4 20"/></svg></button>
+        <button class="headBtn" id="btnRecords" aria-label="狩猟記録" title="記録"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M15 3v5.2L13 6.7l-2 1.5V3M9.2 12.4h5.6M9.2 15.8h5.6"/></svg></button>
+        <button class="headBtn" id="btnLandscape" aria-label="横画面・縦画面の切り替え" title="横画面"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="7" width="18.8" height="10" rx="2"/><path d="M7.5 12h7M12.3 9.6 14.7 12l-2.4 2.4"/></svg></button>
       </div>
     </div>
     <!-- rank row: nothing before ヴェル・ボレス falls; then the unlock
@@ -882,21 +989,6 @@
         </button>
       </div>
       <div id="weaponOps" aria-live="polite" aria-label="選択中の武器の操作概要"></div>
-      <div id="otomoBar" aria-label="オトモ設定">
-        <span class="otoLabel">🐾 オトモ</span>
-        <div class="otoSeg" role="group" aria-label="オトモを連れて行くか">
-          <button type="button" id="otoOn" class="otoTgl on" aria-pressed="true">連れて行く</button>
-          <button type="button" id="otoOff" class="otoTgl" aria-pressed="false">行かない</button>
-        </div>
-        <input id="otomoName" maxlength="8" value="もふまる" aria-label="オトモの名前" autocomplete="off">
-        <div class="otoFurs" role="group" aria-label="毛色">
-          <button type="button" class="furDot fur-milk on" data-fur="milk" aria-label="毛色：ミルク" aria-pressed="true" title="ミルク"></button>
-          <button type="button" class="furDot fur-chatora" data-fur="chatora" aria-label="毛色：茶トラ" aria-pressed="false" title="茶トラ"></button>
-          <button type="button" class="furDot fur-kuro" data-fur="kuro" aria-label="毛色：くろねこ" aria-pressed="false" title="くろねこ"></button>
-          <button type="button" class="furDot fur-gray" data-fur="gray" aria-label="毛色：グレー" aria-pressed="false" title="グレー"></button>
-        </div>
-        <span id="otomoNote">同行中：斬る・爆弾を投げる・回復の笛</span>
-      </div>
       <button class="bigBtn" id="btnStart">出発する</button>
     </div>
   </div>
@@ -924,31 +1016,31 @@
   </div>
 </div>
 
-<div class="overlay hidden" id="workOv">
+<div class="overlay hidden mode-work" id="workOv">
   <div class="panel">
     <div class="questCard" style="margin-top:0">
-      <h2>⚒ 工房・狩猟記録</h2>
-      <div class="target">◆ 武器・防具は最大Lv10。Lv5→6は上限突破（ヴェル・ボレスの素材がたくさん必要）、Lv6以降は上位モンスターの素材で強化できる</div>
+      <h2 id="workTitle">⚒ 工房</h2>
+      <div class="target" id="workTarget">◆ 武器・防具は最大Lv10。Lv5→6は上限突破（ヴェル・ボレスの素材がたくさん必要）、Lv6以降は上位モンスターの素材で強化できる</div>
       <div class="wallet" id="walletRow"></div>
-      <div class="workSec">
+      <div class="workSec sec-work">
         <h3>武器強化</h3>
         <div id="upWeapons"></div>
       </div>
-      <div class="workSec">
+      <div class="workSec sec-work">
         <h3>防具強化</h3>
         <div id="upArmor"></div>
       </div>
-      <div class="workSec">
+      <div class="workSec sec-work">
         <h3>所持素材</h3>
         <div class="matList" id="matList"></div>
         <div class="matNote">金枠＝ヴェル・ボレス素材（上限突破用）／赤枠＝上位素材（Lv7以降）／★＝上位レア素材（Lv9・10で必要）。下位素材はLv5までの強化に使う。</div>
       </div>
-      <div class="workSec">
+      <div class="workSec sec-record">
         <h3 id="recordHead">記録 ― モンスター × 武器</h3>
         <div id="recordTable"></div>
       </div>
-      <div class="saveNote" id="saveNote"></div>
-      <div class="workSec">
+      <div class="saveNote sec-record" id="saveNote"></div>
+      <div class="workSec sec-record">
         <h3>セーブコード（控え・引き継ぎ）</h3>
         <textarea class="saveCode" id="saveCode" rows="3" spellcheck="false"
           aria-label="セーブコード"></textarea>
@@ -962,6 +1054,67 @@
     </div>
     <button class="bigBtn" id="btnWorkClose">戻る</button>
     <button class="dangerBtn" id="btnWipe">記録・素材・強化をすべて消す</button>
+  </div>
+</div>
+
+
+<div class="overlay hidden" id="otomoOv">
+  <div class="panel">
+    <div class="questCard">
+      <h2>もふまる</h2>
+      <div id="otomoBar" aria-label="オトモ設定">
+        <span class="otoLabel">🐾 オトモ</span>
+        <div class="otoSeg" role="group" aria-label="オトモを連れて行くか">
+          <button type="button" id="otoOn" class="otoTgl on" aria-pressed="true">連れて行く</button>
+          <button type="button" id="otoOff" class="otoTgl" aria-pressed="false">行かない</button>
+        </div>
+        <div class="otoTypes" role="group" aria-label="オトモの種類">
+          <button type="button" class="otoTypeBtn" data-type="attack" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M4 4v5M4 4h5M15 15l5 5M13.5 13.5l3 3M20 4L9 15M20 4v5M20 4h-5M9 15l-5 5M10.5 13.5l-3 3"/></svg>
+            <span class="otoTypeName">攻撃特化猫</span>
+          </button>
+          <button type="button" class="otoTypeBtn" data-type="bomber" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="15" r="6"/><path d="M13.8 10.6c.6-2.4 2.2-4 4.7-4.6M18.5 3v3M21 4.5h-3M19.8 2.7l-1.8 1.8M7.2 12.6c.9-.7 2-1 3.1-.8"/></svg>
+            <span class="otoTypeName">ボマー猫</span>
+          </button>
+          <button type="button" class="otoTypeBtn" data-type="heal" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9"/></svg>
+            <span class="otoTypeName">回復猫</span>
+          </button>
+          <button type="button" class="otoTypeBtn" data-type="omni" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 18l-1.2-9L9 12l3-7 3 7 5.2-3L19 18"/><path d="M12 8.5v.1"/></svg>
+            <span class="otoTypeName">万能猫</span>
+          </button>
+        </div>
+        <div id="otomoUnlock">
+          <div class="otoUnlockHead"><span>万能猫の解放</span><b id="otomoUnlockState">未解放</b></div>
+          <div class="otoProg"><span>ヴェル・ボレス素材 合計</span><b id="otoVelProg">0 / 30</b></div>
+          <div class="otoProgBar"><i id="otoVelBar"></i></div>
+          <div class="otoProg"><span>上位討伐（ヴェル・オリジン以外）</span><b id="otoHighProg">0 / 5</b></div>
+          <div class="otoProgBar"><i id="otoHighBar"></i></div>
+          <div id="otomoUnlockNote">両方そろうと解放。解放後は素材を使っても選べる。</div>
+        </div>
+        <input id="otomoName" maxlength="8" value="もふまる" aria-label="オトモの名前" autocomplete="off">
+        <div class="otoFurs" role="group" aria-label="毛色">
+          <button type="button" class="furDot fur-milk on" data-fur="milk" aria-label="毛色：ミルク" aria-pressed="true" title="ミルク"></button>
+          <button type="button" class="furDot fur-chatora" data-fur="chatora" aria-label="毛色：茶トラ" aria-pressed="false" title="茶トラ"></button>
+          <button type="button" class="furDot fur-kuro" data-fur="kuro" aria-label="毛色：くろねこ" aria-pressed="false" title="くろねこ"></button>
+          <button type="button" class="furDot fur-gray" data-fur="gray" aria-label="毛色：グレー" aria-pressed="false" title="グレー"></button>
+        </div>
+      </div>
+    </div>
+    <button class="bigBtn" id="btnOtomoClose">戻る</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="weaponOv">
+  <div class="panel">
+    <div class="questCard">
+      <h2 id="weaponDetailName">大剣</h2>
+      <div id="weaponDetailStat"></div>
+      <p id="weaponDetailText" style="display:block"></p>
+    </div>
+    <button class="bigBtn" id="btnWeaponClose">戻る</button>
   </div>
 </div>
 
@@ -3665,7 +3818,7 @@ var saveOK=false;        /* at least one durable store verified */
 var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
   return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false,
-    otomo:{on:true,fur:"milk",name:"もふまる"}};
+    otomo:{on:true,fur:"milk",name:"もふまる",type:"bomber",omni:false}};
 }
 function normalizeSave(d){
   var f=freshSave();
@@ -3704,6 +3857,9 @@ function normalizeSave(d){
       f.otomo.fur=d.otomo.fur;
     if(typeof d.otomo.name==="string"&&d.otomo.name.trim())
       f.otomo.name=d.otomo.name.trim().slice(0,8);
+    if(["attack","bomber","heal","omni"].indexOf(d.otomo.type)>=0)
+      f.otomo.type=d.otomo.type;
+    f.otomo.omni=!!d.otomo.omni;
   }
   return f;
 }
@@ -3745,7 +3901,11 @@ function mergeSaves(a,b){
   /* otomo settings are a preference, not progress: newest copy wins */
   var otoSrc=(a.t>=b.t?a:b).otomo;
   if(otoSrc)f.otomo={on:otoSrc.on!==false,fur:otoSrc.fur||"milk",
-    name:otoSrc.name||"もふまる"};
+    name:otoSrc.name||"もふまる",
+    type:["attack","bomber","heal","omni"].indexOf(otoSrc.type)>=0?otoSrc.type:"bomber",
+    /* the omni unlock is progress, not a preference: either copy having
+       it keeps it, even if the newer copy predates the unlock */
+    omni:!!((a.otomo&&a.otomo.omni)||(b.otomo&&b.otomo.omni))};
   WEAPON_IDS.forEach(function(id){
     f.weapons[id]=Math.max(a.weapons[id],b.weapons[id]);
   });
@@ -4096,6 +4256,33 @@ function highClearedCount(){
 function bossUnlocked(){return clearedCount()>=baseMonsters().length}
 function highUnlocked(){return clearedMon("vel")}
 function originUnlocked(){return highClearedCount()>=highBaseMonsters().length}
+/* 万能猫 unlock: hold 30 ヴェル・ボレス materials in total AND have
+   cleared every high-rank monster except ヴェル・オリジン itself.
+   Once met it is latched into the save (otomo.omni), so spending the
+   materials on limit breaks afterwards never re-locks the cat. */
+var OTOMO_OMNI_VEL_NEED=30;
+function otomoOmniProgress(){
+  return {velHave:matsOfRank("vel"),velNeed:OTOMO_OMNI_VEL_NEED,
+    highHave:highClearedCount(),highNeed:highBaseMonsters().length};
+}
+function otomoOmniConditionMet(){
+  var p=otomoOmniProgress();
+  return p.velHave>=p.velNeed&&p.highHave>=p.highNeed;
+}
+function otomoOmniUnlocked(){
+  return !!((SAVE.otomo&&SAVE.otomo.omni)||otomoOmniConditionMet());
+}
+/* Latch the unlock when the condition is met; also drop a stored
+   "omni" selection that was never unlocked (crafted/legacy import)
+   back to the default type. Returns true only on a fresh unlock. */
+function syncOtomoOmniUnlock(){
+  if(!SAVE.otomo)return false;
+  if(!SAVE.otomo.omni&&otomoOmniConditionMet()){
+    SAVE.otomo.omni=true;return true;
+  }
+  if(SAVE.otomo.type==="omni"&&!SAVE.otomo.omni)SAVE.otomo.type="bomber";
+  return false;
+}
 function bossLocked(m){
   if(!m)return false;
   if(m.id==="vel")return !bossUnlocked();
@@ -4182,6 +4369,7 @@ function recordQuest(won,rank,elapsed){
   var key=recKey(cfg.id,weapon);
   var r=SAVE.records[key]||(SAVE.records[key]={hunts:0,wins:0,best:null,rank:null});
   var bossWas=bossUnlocked(),highWas=highUnlocked(),originWas=originUnlocked();
+  var omniWas=otomoOmniUnlocked();
   r.hunts++;
   var note="";
   if(won){
@@ -4206,6 +4394,8 @@ function recordQuest(won,rank,elapsed){
       note+=" ／ ★★★ 終焉の黒龍ヴェル・ボレス解放！クエストボードで挑めるぞい";
     else if(!bossUnlocked())
       note+=" ／ 終焉の黒龍解放まであと"+(baseMonsters().length-clearedCount())+"種";
+    if(syncOtomoOmniUnlock()&&!omniWas)
+      note+=" ／ ★★★★ 万能猫解放！もふまる設定で選べるぞい";
   }else{
     note="記録を保存した（挑戦 "+r.hunts+" 回目）";
   }
@@ -4228,14 +4418,61 @@ var OTOMO_FURS={
   kuro:{fur:0x4a4453,stripe:0x2e2938,belly:0x9a92a8,label:"くろねこ"},
   gray:{fur:0xaebfd0,stripe:0x71879c,belly:0xf4f8fb,label:"グレー"}
 };
+/* Otomo types. Multipliers are against the original all-rounder cat
+   (slash 15, bomb 50-64, horn 40/55 on a 38s/16s cooldown, 100 HP):
+   attack = slash-led, no bombs, restrained horn;
+   bomber = bomb-led, the 5% giant 300 bomb is its signature,
+            and it NEVER heals (canHeal:false);
+   heal   = horn only: fast, strong horn, and it NEVER bombs or
+            slashes (bomb:false, canSlash:false);
+   omni   = everything, HP x10, attack x2, horn twice as often and
+            1.5x as strong (so its giant bomb lands for 600). */
+var OTOMO_TYPES={
+  attack:{label:"攻撃特化猫",canSlash:true,canHeal:true,
+    hpMul:1,atkMul:1.8,slashCdMul:.62,bomb:false,bombCdMul:1,bombMul:0,giant:false,
+    healCdMul:1.65,healMul:.7,healAt:.38,moveMul:1.08,giantMul:0,
+    scarf:0xd63a2e,blade:0xffd9c9,shield:0x5a4a52,accent:0xff8a66,
+    swordScale:1.28,hornScale:.85,shieldScale:1.05,packBombs:0,scale:.54,
+    startSay:"斬りまくるにゃ！まかせてにゃ！"},
+  bomber:{label:"ボマー猫",canSlash:true,canHeal:false,
+    hpMul:1,atkMul:.8,slashCdMul:1.45,bomb:true,bombCdMul:.45,bombMul:1.25,giant:true,
+    healCdMul:1,healMul:0,healAt:0,moveMul:1,giantMul:1,
+    scarf:0xe08a1e,blade:0xdfeaf2,shield:0xa8cbdc,accent:0xffb03a,
+    swordScale:.92,hornScale:.92,shieldScale:1,packBombs:3,scale:.54,
+    startSay:"爆弾まかせてにゃ！どっかーんにゃ！"},
+  heal:{label:"回復猫",canSlash:false,canHeal:true,
+    hpMul:1,atkMul:0,slashCdMul:1,bomb:false,bombCdMul:1,bombMul:0,giant:false,
+    healCdMul:.45,healMul:1.5,healAt:.65,moveMul:1.04,giantMul:0,
+    scarf:0x2e9a72,blade:0xd8f2e2,shield:0x9fd8bc,accent:0x7fe0a8,
+    swordScale:.82,hornScale:1.3,shieldScale:1.08,packBombs:0,scale:.54,
+    startSay:"回復まかせてにゃ♪すぐ吹くにゃ！"},
+  omni:{label:"万能猫",canSlash:true,canHeal:true,
+    hpMul:10,atkMul:2,slashCdMul:.6,bomb:true,bombCdMul:.5,bombMul:2,giant:true,
+    healCdMul:.5,healMul:1.5,healAt:.55,moveMul:1.1,giantMul:2,
+    scarf:0xfff3d6,blade:0xffe9a8,shield:0xf4c95d,accent:0xffe27a,
+    swordScale:1.22,hornScale:1.22,shieldScale:1.12,packBombs:3,scale:.58,
+    startSay:"全部まかせてにゃ！！いくにゃー！"}
+};
+function ensureOtomoSave(){
+  if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる",type:"bomber",omni:false};
+  if(!OTOMO_TYPES[SAVE.otomo.type])SAVE.otomo.type="bomber";
+  return SAVE.otomo;
+}
+function otomoTypeId(){
+  var id=SAVE&&SAVE.otomo&&SAVE.otomo.type;
+  if(id==="omni"&&!otomoOmniUnlocked())return "bomber";
+  return OTOMO_TYPES[id]?id:"bomber";
+}
+function otomoType(){return OTOMO_TYPES[otomoTypeId()]}
 function otomoOn(){return !!(SAVE&&SAVE.otomo&&SAVE.otomo.on)}
 function otomoName(){
   var n=SAVE&&SAVE.otomo&&SAVE.otomo.name;
   return (typeof n==="string"&&n.trim())?n.trim():"もふまる";
 }
-/* hunter below a third of HP: the horn becomes the cat's whole job */
+/* hunter below a third of HP: the horn becomes the cat's whole job
+   (never for the bomber cat, which does not heal at all) */
 function otomoUrgentHeal(){
-  return !H.dead&&!D.dead&&H.hp<H.maxHp/3;
+  return otomoType().canHeal&&!H.dead&&!D.dead&&H.hp<H.maxHp/3;
 }
 var OTO={
   pos:new THREE.Vector3(2,0,17.5),heading:Math.PI,state:"follow",phase:"",t:0,
@@ -4245,6 +4482,7 @@ var OTO={
   iframes:0,walkPhase:0,moving:0,speed:0,
   velX:0,velZ:0,anchorHeading:Math.PI,bubbleT:0,sayCd:0,startSayT:0,
   hitDone:false,healDone:false,noteT:0,tripCd:18,celebrated:false,
+  hp:100,maxHp:100,downTime:2.7,exhausted:false,
   pose:{y:0,z:0,lean:0,roll:0,squash:1,armR:-.35,armL:.35,headTilt:0,headYaw:0,eye:1,rotY:0}
 };
 var otoBombs=[];
@@ -4262,6 +4500,9 @@ var OTO_MATS={};
   var steelMat=oMat(0xa8cbdc,.42,.3),bladeMat=oMat(0xdfeaf2,.35,.35);
   var goldMat=oMat(0xf4c95d,.3,.7),redMat=oMat(0xe4574d,.8),brownMat=oMat(0x9a6a44,.85);
   var tealMat=oMat(0x3fa7a0,.8),leafMat=oMat(0x6fbf5e,.8),tongueMat=oMat(0xff8fa8,.35);
+  var scarfMat=oMat(0xe08a1e,.8),shieldMat=oMat(0xa8cbdc,.42,.3),hornMat=oMat(0x3fa7a0,.8);
+  OTO_MATS.scarf=scarfMat;OTO_MATS.shield=shieldMat;OTO_MATS.horn=hornMat;
+  OTO_MATS.blade=bladeMat;
   var bandageMat=oMat(0xf2c894,.9);
   var blushMat=new THREE.MeshStandardMaterial({color:0xff9eb5,roughness:1,
     transparent:true,opacity:.7,depthWrite:false});
@@ -4345,11 +4586,12 @@ var OTO_MATS={};
   [[-.045,.13],[.045,.13],[-.045,-.13],[.045,-.13]].forEach(function(bp){
     ball(boneG,boneMat,.05,1,1,1,bp[0],bp[1],0);
   });
-  /* spare bombs strapped to the pack, ready to lob */
-  [-1,1].forEach(function(s){
+  /* spare bombs strapped to the pack, ready to lob (count by type) */
+  oRefs.packBombs=[];
+  [[-.37,-.2,.02,.45],[.37,-.2,.02,-.45],[0,-.34,-.1,0]].forEach(function(bp){
     var mini=makeBomb(.78);
-    mini.position.set(s*.37,-.2,.02);mini.rotation.z=-s*.45;
-    pack.add(mini);
+    mini.position.set(bp[0],bp[1],bp[2]);mini.rotation.z=bp[3];
+    pack.add(mini);oRefs.packBombs.push(mini);
   });
   /* torso: round body, potbelly under a too-small chest plate */
   ball(oBody,furMat,.45,1.05,.95,.92,0,.76,0);
@@ -4364,13 +4606,13 @@ var OTO_MATS={};
   pouch.rotation.z=.2;
   [-1,1].forEach(function(s){ball(oBody,steelMat,.185,1,.82,1,s*.46,1.06,0)});
   /* scarf + bell */
-  var scarf=new THREE.Mesh(new THREE.TorusGeometry(.33,.115,12,32),redMat);
+  var scarf=new THREE.Mesh(new THREE.TorusGeometry(.33,.115,12,32),scarfMat);
   scarf.rotation.x=Math.PI/2;scarf.scale.set(1,.9,1);
   scarf.position.set(0,1.2,.02);scarf.castShadow=true;oBody.add(scarf);
-  ball(oBody,redMat,.1,1,.9,1,.24,1.14,.3);
+  ball(oBody,scarfMat,.1,1,.9,1,.24,1.14,.3);
   var scarfFlap=new THREE.Group();scarfFlap.position.set(.26,1.1,.32);oBody.add(scarfFlap);
   oRefs.scarfFlap=scarfFlap;
-  capsule(scarfFlap,redMat,.1,.34,0,-.22,0).scale.z=.45;
+  capsule(scarfFlap,scarfMat,.1,.34,0,-.22,0).scale.z=.45;
   capsule(scarfFlap,oMat(0xffd66e,.8),.102,.03,0,-.4,0).scale.z=.46;
   var bell=new THREE.Group();bell.position.set(-.14,1.1,.36);oBody.add(bell);
   oRefs.bell=bell;
@@ -4415,7 +4657,7 @@ var OTO_MATS={};
   var horn=new THREE.Group();
   horn.position.set(.07,-.3,.2);horn.rotation.set(-1.1,0,-.5);
   horn.visible=false;oRefs.armR.add(horn);oRefs.horn=horn;
-  var hornTube=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.42,10),tealMat);
+  var hornTube=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.42,10),hornMat);
   hornTube.position.y=.18;horn.add(hornTube);
   var hornBell=new THREE.Mesh(new THREE.ConeGeometry(.13,.2,14),goldMat);
   hornBell.position.y=.46;horn.add(hornBell);
@@ -4427,10 +4669,10 @@ var OTO_MATS={};
   /* round paw shield on the left paw */
   var shield=new THREE.Group();
   shield.position.set(-.18,-.3,.2);shield.rotation.set(-.1,.35,.1);
-  oRefs.armL.add(shield);
-  var shieldFace=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.055,28),steelMat);
+  oRefs.armL.add(shield);oRefs.shield=shield;
+  var shieldFace=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.055,28),shieldMat);
   shieldFace.rotation.x=Math.PI/2;shieldFace.castShadow=true;shield.add(shieldFace);
-  ball(shield,steelMat,.36,1,1,.3,0,0,.01);
+  ball(shield,shieldMat,.36,1,1,.3,0,0,.01);
   var shieldRim=new THREE.Mesh(new THREE.TorusGeometry(.37,.04,10,36),goldMat);
   shieldRim.position.z=.03;shield.add(shieldRim);
   pads(shield,0,0,.12,2.1);
@@ -4520,6 +4762,71 @@ var OTO_MATS={};
     var blush=ball(head,blushMat,.1,1.35,.62,.35,s*.46,-.14,.46);
     blush.rotation.y=s*.55;blush.castShadow=false;
   });
+  /* per-type gear: only one set shows at a time (applyOtomoTypeVisual) */
+  oRefs.gear={};
+  (function buildOtomoGear(){
+    /* attack: red headband with tails */
+    var atk=new THREE.Group();head.add(atk);oRefs.gear.attack=atk;
+    var band=new THREE.Mesh(new THREE.TorusGeometry(.6,.075,10,32),oMat(0xd63a2e,.8));
+    band.position.set(0,.3,.04);band.rotation.x=Math.PI/2-.28;band.scale.set(1.12,.92,1);
+    band.castShadow=true;atk.add(band);
+    ball(atk,oMat(0xd63a2e,.8),.09,1,.85,1,.52,.34,-.18);
+    [-.06,.1].forEach(function(off){
+      var tail=capsule(atk,oMat(0xd63a2e,.8),.055,.3,.56+off,.08,-.3);
+      tail.rotation.z=.35+off;tail.scale.z=.45;
+    });
+    /* bomber: goggles pushed up on the forehead */
+    var bom=new THREE.Group();head.add(bom);oRefs.gear.bomber=bom;
+    var strap=new THREE.Mesh(new THREE.TorusGeometry(.61,.045,8,32),brownMat);
+    strap.position.set(0,.36,.02);strap.rotation.x=Math.PI/2-.3;strap.scale.set(1.12,.92,1);
+    bom.add(strap);
+    [-1,1].forEach(function(s){
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(.165,.045,10,24),goldMat);
+      ring.position.set(s*.27,.42,.47);ring.rotation.y=s*.3;ring.castShadow=true;bom.add(ring);
+      var lens=ball(bom,oMat(0x9fd8e8,.18,.35),.15,1,1,.32,s*.27,.42,.46);
+      lens.rotation.y=s*.3;lens.castShadow=false;
+    });
+    var bridge=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.05),brownMat);
+    bridge.position.set(0,.44,.52);bom.add(bridge);
+    /* heal: flower by the ear + green-cross pouch on the belt */
+    var heal=new THREE.Group();head.add(heal);oRefs.gear.heal=heal;
+    var flower=new THREE.Group();flower.position.set(-.52,.5,.3);
+    flower.rotation.set(-.3,-.4,.4);heal.add(flower);
+    for(var fi=0;fi<5;fi++){
+      var fa=fi/5*Math.PI*2;
+      ball(flower,oMat(0xffc9d6,.75),.075,1,1,.45,
+        Math.cos(fa)*.1,Math.sin(fa)*.1,0);
+    }
+    ball(flower,goldMat,.06,1,1,.6,0,0,.04);
+    var crossPouch=new THREE.Group();crossPouch.position.set(.4,.46,.3);
+    crossPouch.rotation.y=.5;oBody.add(crossPouch);oRefs.gear.healPouch=crossPouch;
+    ball(crossPouch,oMat(0xfff8ec,.9),.13,1,1.1,.65,0,0,0);
+    var crossMat=oMat(0x2e9a72,.7);
+    var cv=new THREE.Mesh(new THREE.BoxGeometry(.055,.17,.03),crossMat);
+    cv.position.z=.085;crossPouch.add(cv);
+    var ch=new THREE.Mesh(new THREE.BoxGeometry(.17,.055,.03),crossMat);
+    ch.position.z=.085;crossPouch.add(ch);
+    /* omni: gold crown + halo */
+    var omni=new THREE.Group();head.add(omni);oRefs.gear.omni=omni;
+    var crown=new THREE.Group();crown.position.set(0,.66,-.02);
+    crown.rotation.z=.1;omni.add(crown);oRefs.crown=crown;
+    var crownBand=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.18,18,1,true),
+      oMat(0xf4c95d,.28,.75));
+    crownBand.castShadow=true;crown.add(crownBand);
+    for(var ci=0;ci<6;ci++){
+      var ca=ci/6*Math.PI*2;
+      var spike=new THREE.Mesh(new THREE.ConeGeometry(.085,.24,8),oMat(0xf4c95d,.28,.75));
+      spike.position.set(Math.cos(ca)*.3,.18,Math.sin(ca)*.3);
+      spike.castShadow=true;crown.add(spike);
+      ball(crown,oMat(ci%2?0xe4574d:0x57d8b8,.3,.2),.045,1,1,1,
+        Math.cos(ca)*.33,-.01,Math.sin(ca)*.33);
+    }
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,10,36),
+      new THREE.MeshStandardMaterial({color:0xffe27a,emissive:0xffc23a,
+        emissiveIntensity:.9,roughness:.3}));
+    halo.position.set(0,1.02,-.02);halo.rotation.x=Math.PI/2-.22;
+    omni.add(halo);oRefs.halo=halo;
+  })();
   /* slash crescent shown on its strike */
   oRefs.slashMat=new THREE.MeshBasicMaterial({color:0xbdf3ff,transparent:true,
     opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
@@ -4554,6 +4861,33 @@ function applyOtomoFur(){
   OTO_MATS.fur.color.setHex(f.fur);
   OTO_MATS.stripe.color.setHex(f.stripe);
   OTO_MATS.belly.color.setHex(f.belly);
+  applyOtomoTypeVisual();
+}
+/* Type shows in the gear: scarf colour, sword/horn/shield size, pack
+   bombs and one accessory set; the omni cat is a touch bigger. */
+function applyOtomoTypeVisual(){
+  var id=otomoTypeId(),t=OTOMO_TYPES[id];
+  if(OTO_MATS.scarf)OTO_MATS.scarf.color.setHex(t.scarf);
+  if(OTO_MATS.blade)OTO_MATS.blade.color.setHex(t.blade);
+  if(OTO_MATS.shield)OTO_MATS.shield.color.setHex(t.shield);
+  if(OTO_MATS.horn)OTO_MATS.horn.color.setHex(id==="heal"?0x2e9a72:
+    id==="omni"?0xf4c95d:0x3fa7a0);
+  if(oRefs.sword)oRefs.sword.scale.setScalar(1.5*t.swordScale);
+  if(oRefs.horn)oRefs.horn.scale.setScalar(t.hornScale);
+  if(oRefs.shield)oRefs.shield.scale.setScalar(t.shieldScale);
+  if(oRefs.packBombs)oRefs.packBombs.forEach(function(b,i){
+    b.visible=i<t.packBombs;
+    b.scale.setScalar(.78*(id==="bomber"||id==="omni"?1.18:1));
+  });
+  if(oRefs.gear){
+    if(oRefs.gear.attack)oRefs.gear.attack.visible=id==="attack";
+    if(oRefs.gear.bomber)oRefs.gear.bomber.visible=id==="bomber";
+    if(oRefs.gear.heal)oRefs.gear.heal.visible=id==="heal";
+    if(oRefs.gear.healPouch)oRefs.gear.healPouch.visible=id==="heal"||id==="omni";
+    if(oRefs.gear.omni)oRefs.gear.omni.visible=id==="omni";
+  }
+  if(oRefs.slashMat)oRefs.slashMat.color.setHex(t.accent);
+  otomoGroup.scale.setScalar(t.scale);
 }
 function sayOtomo(text,dur){
   if(!otomoOn())return;
@@ -4568,8 +4902,13 @@ function resetOtomo(){
   OTO.heading=H.heading;OTO.anchorHeading=H.heading;
   var anch=otomoAnchor();
   OTO.pos.set(anch.x,0,anch.z);
+  var type=otomoType();
   OTO.state="follow";OTO.phase="";OTO.t=0;
-  OTO.atkCd=3.5;OTO.healCd=0;OTO.bombCd=5.5;OTO.bombThrown=false;
+  OTO.maxHp=Math.round(100*type.hpMul);OTO.hp=OTO.maxHp;
+  OTO.downTime=2.7;OTO.exhausted=false;
+  OTO.atkCd=3.5*type.slashCdMul;OTO.healCd=0;
+  OTO.bombCd=5.5*type.bombCdMul;OTO.bombThrown=false;
+  applyOtomoTypeVisual();
   OTO.bombGiant=false;
   OTO.healUrgent=false;OTO.dPrevX=D.pos.x;OTO.dPrevZ=D.pos.z;
   OTO.dVelX=0;OTO.dVelZ=0;
@@ -4625,17 +4964,20 @@ function explodeOtomoBomb(b){
     spawnParticles(p,0xffffff,26,7,.6,.14,2,4);
   }
   var d=Math.hypot(D.pos.x-p.x,D.pos.z-p.z);
+  var bombMul=otomoType().bombMul,giantMul=otomoType().giantMul;
   if(!D.dead&&D.pos.y<4&&d<(giant?7.2:4.6)*sc+(giant?1:.6)){
     if(giant){
-      /* exactly 300 shown, even through high-rank defence */
-      damageDragon(Math.round(300*((Q&&Q.def)||1)),null,p,true,
-        {otomo:true,poiseBase:240,giant:true});
+      /* bomber: exactly 300 shown, even through high-rank defence;
+         the omni cat's x2 attack makes its giant bomb 600 */
+      damageDragon(Math.round(300*giantMul*((Q&&Q.def)||1)),null,p,true,
+        {otomo:true,poiseBase:240*Math.min(1.5,giantMul),giant:true});
       G.hitstop=Math.max(G.hitstop,.1);
       sayOtomo("どっかーーんにゃ！！",2.2);OTO.sayCd=5;
     }else{
-      var dmg=rand(50,64);
+      var dmg=rand(50,64)*bombMul;
       if(D.state==="stagger"||D.state==="crash")dmg*=1.25;
-      damageDragon(Math.round(dmg),null,p,false,{otomo:true,poiseBase:75});
+      damageDragon(Math.round(dmg),null,p,false,
+        {otomo:true,poiseBase:75*bombMul});
     }
   }else if(!D.dead&&(giant||OTO.sayCd<=0)){
     sayOtomo(giant?"でかいの、はずれたにゃ…":"はずれたにゃ…",1.8);
@@ -4666,8 +5008,13 @@ function updateOtomoBombs(dt){
     }
   }
 }
-function knockOtomo(fromPos){
+function knockOtomo(hit){
   if(OTO.state==="down"||OTO.iframes>0)return;
+  var fromPos=hit.pos||hit;
+  OTO.hp=Math.max(0,OTO.hp-(hit.dmg||24));
+  OTO.exhausted=OTO.hp<=0;
+  var urgent=otomoUrgentHeal();
+  OTO.downTime=OTO.exhausted?(urgent?4.5:6):(urgent?1.75:2.7);
   var dx=OTO.pos.x-fromPos.x,dz=OTO.pos.z-fromPos.z;
   var d=Math.hypot(dx,dz);
   if(d<.01){dx=rand(-1,1);dz=rand(-1,1);d=Math.hypot(dx,dz)}
@@ -4675,32 +5022,35 @@ function knockOtomo(fromPos){
   if(OTO.state==="bomb"&&!OTO.bombThrown)
     OTO.bombCd=Math.min(OTO.bombCd,3);
   OTO.state="down";OTO.phase="";OTO.t=0;OTO.moving=0;
-  sayOtomo(Math.random()<.5?"いたいにゃ〜！":"め、まわるにゃ…",2.2);
+  sayOtomo(OTO.exhausted?"つかれたにゃ…ちょっと休むにゃ":
+    Math.random()<.5?"いたいにゃ〜！":"め、まわるにゃ…",2.2);
   SFX.otoDown();
   spawnParticles(OTO.pos.clone().add(new THREE.Vector3(0,.8,0)),
     0xffd23e,14,4,.6,.09,6,2.4);
 }
 /* Is a monster attack connecting with the cat right now? Coarse
-   proximity checks per attack state; the cat never takes damage,
-   it just gets bowled over and recovers. */
+   proximity checks per attack state; the cat never dies, it gets
+   bowled over, and only a worn-out cat (HP empty) rests for long.
+   The omni cat's x10 HP makes that near-impossible. */
 function otomoDanger(){
   if(D.dead||OTO.iframes>0||OTO.state==="down")return null;
   var dx=OTO.pos.x-D.pos.x,dz=OTO.pos.z-D.pos.z;
   var d=Math.hypot(dx,dz),sc=(Q&&Q.scale)||1,st=D.state;
-  var hit=false;
-  if(st==="charge"&&D.t>.25&&d<4.4*sc)hit=true;
-  else if((st==="bite"||st==="tail"||st==="backhop")&&D.t>.3&&d<6.8*sc)hit=true;
-  else if((st==="leap"||st==="asuka"||st==="dive")&&D.t>.4&&D.pos.y<1.6&&d<5*sc)hit=true;
-  else if(st==="nova"&&d<9.5)hit=true;
+  var dmg=0;
+  if(st==="charge"&&D.t>.25&&d<4.4*sc)dmg=28;
+  else if((st==="bite"||st==="tail"||st==="backhop")&&D.t>.3&&d<6.8*sc)dmg=24;
+  else if((st==="leap"||st==="asuka"||st==="dive")&&D.t>.4&&D.pos.y<1.6&&d<5*sc)dmg=26;
+  else if(st==="nova"&&d<9.5)dmg=45;
   else if(st==="breath"&&D.t>.55&&d<12*sc){
     var a=Math.atan2(dx,dz);
-    if(Math.abs(angDiff(D.heading,a))<.55)hit=true;
+    if(Math.abs(angDiff(D.heading,a))<.55)dmg=32;
   }
-  else if(st==="roar"&&cfg.roarShock&&D.t>.5&&D.t<.95&&d<8.5)hit=true;
-  if(hit)return D.pos;
+  else if(st==="roar"&&cfg.roarShock&&D.t>.5&&D.t<.95&&d<8.5)dmg=18;
+  if(dmg)return {pos:D.pos,dmg:dmg*(cfg.rank==="high"?1.3:1)};
   for(var i=0;i<projectiles.length;i++){
     var p=projectiles[i].m.position;
-    if(p.y<2.2&&Math.hypot(OTO.pos.x-p.x,OTO.pos.z-p.z)<1.7)return p;
+    if(p.y<2.2&&Math.hypot(OTO.pos.x-p.x,OTO.pos.z-p.z)<1.7)
+      return {pos:p,dmg:16*(cfg.rank==="high"?1.3:1)};
   }
   return null;
 }
@@ -4728,7 +5078,7 @@ function updateOtomo(dt){
   if(OTO.sayCd>0)OTO.sayCd-=dt;
   if(OTO.startSayT>0){
     OTO.startSayT-=dt;
-    if(OTO.startSayT<=0)sayOtomo("いくにゃー！まかせてにゃ！",2.4);
+    if(OTO.startSayT<=0)sayOtomo(otomoType().startSay,2.4);
   }
   var danger=otomoDanger();
   if(danger)knockOtomo(danger);
@@ -4737,8 +5087,11 @@ function updateOtomo(dt){
   if(OTO.healCd>0)OTO.healCd-=dt;
   if(OTO.bombCd>0)OTO.bombCd-=dt;
   var urgent=otomoUrgentHeal();
-  /* below a third: never wait out a long horn cooldown */
-  if(urgent&&OTO.state!=="heal"&&OTO.healCd>5)OTO.healCd=5;
+  var type=otomoType();
+  /* below a third: never wait out a long horn cooldown (the cap still
+     scales with the type, so attack cats stay restrained) */
+  if(urgent&&OTO.state!=="heal"&&OTO.healCd>5*type.healCdMul)
+    OTO.healCd=5*type.healCdMul;
   if(dt>0){
     var dvx=(D.pos.x-OTO.dPrevX)/dt,dvz=(D.pos.z-OTO.dPrevZ)/dt;
     var dsp=Math.hypot(dvx,dvz);
@@ -4755,6 +5108,13 @@ function updateOtomo(dt){
     OTO.state="follow";OTO.phase="";OTO.t=0;OTO.moving=0;
     if(OTO.sayCd<=0){sayOtomo("たいへんにゃ！いくにゃ！",1.8);OTO.sayCd=4}
   }
+  /* role lock, whatever state it was left in: the bomber never heals,
+     the heal cat never bombs or slashes */
+  if((OTO.state==="heal"&&!type.canHeal)||
+     (OTO.state==="bomb"&&!type.bomb)||
+     (OTO.state==="attack"&&!type.canSlash)){
+    OTO.state="follow";OTO.phase="";OTO.t=0;OTO.moving=0;
+  }
   var sc=(Q&&Q.scale)||1;
   var distDragon=Math.hypot(OTO.pos.x-D.pos.x,OTO.pos.z-D.pos.z);
   var distHunter=Math.hypot(OTO.pos.x-H.pos.x,OTO.pos.z-H.pos.z);
@@ -4770,9 +5130,10 @@ function updateOtomo(dt){
     var decay=Math.pow(.02,dt);
     OTO.velX*=decay;OTO.velZ*=decay;
     OTO.moving=0;
-    if(OTO.t>=(urgent?1.75:2.7)){
+    if(OTO.t>=OTO.downTime){
+      if(OTO.exhausted){OTO.hp=OTO.maxHp;OTO.exhausted=false}
       OTO.state="follow";OTO.t=0;OTO.iframes=2.5;
-      OTO.atkCd=Math.max(OTO.atkCd,2.5);
+      OTO.atkCd=Math.max(OTO.atkCd,2.5*type.slashCdMul);
       if(Math.random()<.6)sayOtomo("へっちゃらにゃ！たぶん！",2);
     }
   }else if(OTO.state==="trip"){
@@ -4792,7 +5153,7 @@ function updateOtomo(dt){
     }
     if(!OTO.healDone&&OTO.t>=(OTO.healUrgent?.68:.85)){
       OTO.healDone=true;
-      var healed=Math.min(OTO.healUrgent?55:40,H.maxHp-H.hp);
+      var healed=Math.min((OTO.healUrgent?55:40)*type.healMul,H.maxHp-H.hp);
       if(healed>0&&!H.dead){
         H.hp+=healed;
         spawnDmgNum(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),
@@ -4814,14 +5175,14 @@ function updateOtomo(dt){
     }
     if(OTO.state==="bomb"&&OTO.t>=1.15){
       OTO.state="follow";OTO.phase="";OTO.t=0;
-      OTO.atkCd=Math.max(OTO.atkCd,2.2);
+      OTO.atkCd=Math.max(OTO.atkCd,2.2*type.slashCdMul);
     }
   }else if(OTO.state==="attack"){
     if(OTO.phase==="chase"){
       var dx=OTO.pos.x-D.pos.x,dz=OTO.pos.z-D.pos.z;
       var dd=Math.hypot(dx,dz)||1;
       var tx=D.pos.x+dx/dd*(3.1*sc+.6),tz=D.pos.z+dz/dd*(3.1*sc+.6);
-      moveOtomoToward(tx,tz,9.2,dt,.3);
+      moveOtomoToward(tx,tz,9.2*type.moveMul,dt,.3);
       if(distDragon<4.6*sc+1.2||OTO.t>4.5){
         OTO.phase="strike";OTO.t=0;OTO.hitDone=false;
       }
@@ -4836,12 +5197,12 @@ function updateOtomo(dt){
       if(!OTO.hitDone&&OTO.t>=.26){
         OTO.hitDone=true;
         if(!D.dead&&D.pos.y<3.5&&distDragon<6.4*sc+1){
-          var dmg=15*rand(.9,1.15);
+          var dmg=15*type.atkMul*rand(.9,1.15);
           if(D.state==="stagger"||D.state==="crash")dmg*=1.3;
           var hitPos=OTO.pos.clone().add(new THREE.Vector3(
             Math.sin(OTO.heading)*1.3,1.15,Math.cos(OTO.heading)*1.3));
           damageDragon(Math.round(dmg),null,hitPos,false,
-            {otomo:true,poiseBase:26});
+            {otomo:true,poiseBase:26*type.atkMul});
           SFX.slashDual();
           if(OTO.sayCd<=0&&Math.random()<.45){
             sayOtomo(Math.random()<.5?"えいっ！":"にゃにゃにゃーっ！",1.4);
@@ -4854,22 +5215,22 @@ function updateOtomo(dt){
       if(OTO.t>=.6){OTO.phase="retreat";OTO.t=0}
     }else{ /* retreat */
       var anch=otomoAnchor();
-      moveOtomoToward(anch.x,anch.z,8.4,dt,.5);
+      moveOtomoToward(anch.x,anch.z,8.4*type.moveMul,dt,.5);
       if(OTO.t>=.75){
         OTO.state="follow";OTO.phase="";OTO.t=0;
-        OTO.atkCd=rand(3.8,6);
+        OTO.atkCd=rand(3.8,6)*type.slashCdMul;
       }
     }
   }else{ /* follow */
     if(OTO.tripCd>0)OTO.tripCd-=dt;
-    var wantHeal=!H.dead&&!D.dead&&H.hp<=H.maxHp*.45;
+    var wantHeal=type.canHeal&&!H.dead&&!D.dead&&H.hp<=H.maxHp*type.healAt;
     /* below a third the cat seeks the hunter even while the horn is
        still cooling down, and does nothing else until it has blown */
     var seekHeal=wantHeal&&(urgent||OTO.healCd<=0);
     if(seekHeal&&OTO.healCd<=0&&distHunter<(urgent?9.5:6.5)){
       OTO.state="heal";OTO.t=0;OTO.healDone=false;OTO.noteT=0;OTO.moving=0;
       OTO.healUrgent=urgent;
-      OTO.healCd=urgent?16:38;
+      OTO.healCd=(urgent?16:38)*type.healCdMul;
       sayOtomo(urgent?"たいへんにゃ！回復の笛にゃ♪"
                      :"まかせてにゃ！回復の笛にゃ♪",2.6);
       SFX.horn();
@@ -4915,13 +5276,14 @@ function updateOtomo(dt){
         sayOtomo("いまのは わざとにゃ",1.8);
         SFX.otoDown();
       }
-      /* lob a bomb from mid-range whenever one is ready */
-      else if(!seekHeal&&OTO.bombCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
+      /* lob a bomb from mid-range whenever one is ready (never for
+         the attack cat; the 5% giant is bomber/omni only) */
+      else if(!seekHeal&&type.bomb&&OTO.bombCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
           ["fly","dive","takeoff","apoc","nova","burrow"].indexOf(D.state)<0&&
           distDragon>=4&&distDragon<23){
         OTO.state="bomb";OTO.phase="";OTO.t=0;OTO.bombThrown=false;
-        OTO.moving=0;OTO.bombCd=rand(10,14);
-        OTO.bombGiant=Math.random()<.05;
+        OTO.moving=0;OTO.bombCd=rand(10,14)*type.bombCdMul;
+        OTO.bombGiant=type.giant&&Math.random()<.05;
         if(OTO.bombGiant){
           sayOtomo("でっかいの、いくにゃ！！",2);OTO.sayCd=5;
         }else if(OTO.sayCd<=0){
@@ -4929,8 +5291,8 @@ function updateOtomo(dt){
           OTO.sayCd=5;
         }
       }
-      /* dash in for a slash every few seconds */
-      else if(!seekHeal&&OTO.atkCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
+      /* dash in for a slash every few seconds (never the heal cat) */
+      else if(!seekHeal&&type.canSlash&&OTO.atkCd<=0&&!D.dead&&!H.dead&&D.pos.y<3.5&&
           ["fly","dive","takeoff","apoc","nova","burrow"].indexOf(D.state)<0&&
           (distHD()<26||distDragon<18)){
         OTO.state="attack";OTO.phase="chase";OTO.t=0;
@@ -4950,7 +5312,8 @@ function animateOtomo(dt){
   var hopY=0,tailSpeed=2.2,tailAmp=.22,slashOn=0,dizzy=0;
   var healing=OTO.state==="heal",bombing=OTO.state==="bomb";
   oRefs.horn.visible=healing;
-  oRefs.sword.visible=!healing&&!bombing;
+  /* the heal cat carries no sword: it never attacks */
+  oRefs.sword.visible=!healing&&!bombing&&otomoType().canSlash;
   if(oRefs.heldBomb){
     oRefs.heldBomb.visible=bombing&&!OTO.bombThrown;
     oRefs.heldBomb.scale.setScalar(OTO.bombGiant?3.3:1.15);
@@ -4967,7 +5330,7 @@ function animateOtomo(dt){
     var p=OTO.t;
     hopY=p<.45?Math.sin(p/.45*Math.PI)*1.1:0;
     var fall=clamp((p-.3)/.35,0,1),
-        getup=clamp((p-((otomoUrgentHeal()?1.75:2.7)-.45))/.4,0,1);
+        getup=clamp((p-(OTO.downTime-.45))/.4,0,1);
     d.lean=1.25*fall-1.25*getup;
     d.roll=Math.sin(p*7)*.5*(1-fall)+.25*fall*(1-getup);
     d.y=-.15*fall+.15*getup;
@@ -5098,6 +5461,10 @@ function animateOtomo(dt){
   var twitch=(t%4.3)<.16?Math.sin((t%4.3)/.16*Math.PI)*.22:0;
   oRefs.ears[0].rotation.z=.18+twitch*1.7+(OTO.moving?.14*Math.sin(OTO.walkPhase):0);
   oRefs.ears[1].rotation.z=-.3-((t%5.7)<.16?Math.sin((t%5.7)/.16*Math.PI)*.22:0);
+  if(oRefs.halo&&oRefs.gear&&oRefs.gear.omni.visible){
+    oRefs.halo.rotation.z=t*1.6;
+    oRefs.halo.position.y=1.02+.05*Math.sin(t*2.4);
+  }
   oRefs.scarfFlap.rotation.x=.18*Math.sin(t*2.6)-pose.lean*1.2;
   oRefs.scarfFlap.rotation.z=.12*Math.sin(t*2.2+.8);
   oRefs.bell.rotation.z=.3*Math.sin(t*(OTO.moving?9:3.2));
@@ -5145,7 +5512,10 @@ function updateOtomoSpeech(dt){
 /* ---- quest-board otomo settings ---- */
 function refreshOtomoUI(){
   if(!$("otomoBar"))return;
-  var on=otomoOn();
+  ensureOtomoSave();
+  syncOtomoOmniUnlock();   /* latch a met condition (existing saves too) */
+  var on=otomoOn(),typeId=otomoTypeId(),type=OTOMO_TYPES[typeId];
+  var omniOpen=otomoOmniUnlocked();
   $("otoOn").classList.toggle("on",on);
   $("otoOff").classList.toggle("on",!on);
   $("otoOn").setAttribute("aria-pressed",String(on));
@@ -5158,14 +5528,37 @@ function refreshOtomoUI(){
       b.classList.toggle("on",b.getAttribute("data-fur")===fur);
       b.setAttribute("aria-pressed",String(b.getAttribute("data-fur")===fur));
     });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#otomoBar .otoTypeBtn"),function(b){
+      var id=b.getAttribute("data-type"),sel=id===typeId;
+      b.classList.toggle("on",sel);
+      b.setAttribute("aria-pressed",String(sel));
+      if(id==="omni"){
+        b.disabled=!omniOpen;
+        b.setAttribute("aria-label","万能猫"+(omniOpen?"":"（未解放）"));
+      }
+    });
+  var prog=otomoOmniProgress();
+  $("otomoUnlock").classList.toggle("unlocked",omniOpen);
+  $("otomoUnlockState").textContent=omniOpen?"解放済み":"未解放";
+  $("otoVelProg").textContent=prog.velHave+" / "+prog.velNeed;
+  $("otoVelBar").style.width=
+    Math.min(100,prog.velHave/prog.velNeed*100)+"%";
+  $("otoHighProg").textContent=prog.highHave+" / "+prog.highNeed;
+  $("otoHighBar").style.width=
+    (prog.highNeed?Math.min(100,prog.highHave/prog.highNeed*100):100)+"%";
+  $("otomoUnlockNote").textContent=omniOpen
+    ?"解放済み。ヴェル・ボレス素材を使っても万能猫は選べる。"
+    :"両方そろうと解放。解放後は素材を使っても選べる。";
   $("otomoBar").classList.toggle("off",!on);
-  $("otomoNote").textContent=on
-    ?"同行中：斬る・爆弾を投げる・回復の笛"
-    :"ソロ狩猟";
+  var ob=$("btnOtomo");
+  if(ob){ob.classList.toggle("on",on);ob.classList.toggle("off",!on);
+    ob.setAttribute("aria-label",otomoName()+"設定・"+type.label+
+      (on?"（同行中）":"（待機中）"));}
   applyOtomoFur();
 }
 function setOtomoOn(on){
-  if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる"};
+  ensureOtomoSave();
   if(SAVE.otomo.on===on)return;
   SAVE.otomo.on=on;
   persist();
@@ -5176,16 +5569,29 @@ function setOtomoOn(on){
 $("otoOn").addEventListener("click",function(){setOtomoOn(true)});
 $("otoOff").addEventListener("click",function(){setOtomoOn(false)});
 Array.prototype.forEach.call(
+  document.querySelectorAll("#otomoBar .otoTypeBtn"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-type");
+      if(id==="omni"&&!otomoOmniUnlocked())return;
+      ensureOtomoSave();
+      if(SAVE.otomo.type===id)return;
+      SAVE.otomo.type=id;
+      persist();initAudio();SFX.meow();
+      resetOtomo();          /* HP / cooldowns / gear follow the type */
+      refreshOtomoUI();
+    });
+  });
+Array.prototype.forEach.call(
   document.querySelectorAll("#otomoBar .furDot"),function(b){
     b.addEventListener("click",function(){
-      if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる"};
+      ensureOtomoSave();
       SAVE.otomo.fur=b.getAttribute("data-fur");
       persist();initAudio();SFX.meow();
       refreshOtomoUI();
     });
   });
 $("otomoName").addEventListener("change",function(){
-  if(!SAVE.otomo)SAVE.otomo={on:true,fur:"milk",name:"もふまる"};
+  ensureOtomoSave();
   var v=this.value.trim().slice(0,8);
   SAVE.otomo.name=v||"もふまる";
   this.value=SAVE.otomo.name;
@@ -5385,8 +5791,12 @@ function renderWorkshop(){
   wipeArmed=false;
   $("btnWipe").textContent="記録・素材・強化をすべて消す";
 }
-function openWorkshop(from){
+function openWorkshop(from,mode){
   workReturn=from||"start";
+  var rec=mode==="record";
+  $("workOv").classList.toggle("mode-record",rec);
+  $("workOv").classList.toggle("mode-work",!rec);
+  $("workTitle").textContent=rec?"狩猟記録":"⚒ 工房";
   renderWorkshop();
   $("startOv").classList.add("hidden");
   $("resultOv").classList.add("hidden");
@@ -5406,15 +5816,32 @@ var WEAPON_OPS={
   sword:"「斬る」タップで斬撃／長押しして離すと溜め斬り（MAXで次は真・溜め斬り）／「回避」でローリング",
   dual:"「連斬」押しっぱなしで連撃／ゲージMAXで鬼人化（攻撃・移動アップ）／「回避」は回転斬りで連撃が続く",
   bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／「回避」でローリング、距離を保つ",
-  tachi:"「斬る」タップ連斬で抜刀ゲージ上昇（連続ヒットで加速）／長押しで納刀構え、攻撃が当たる瞬間に指を離すと抜刀カウンター（大きく踏み込んですれ違いざまに斬り抜ける／ゲージ40消費で強化、斬撃後は納刀して構える）／カウンターできなければ攻撃は出ない"
+  tachi:"「斬る」タップ連斬でゲージ上昇／長押しで納刀構え。敵の攻撃が当たる瞬間に指を離すとカウンター。／「回避」でローリング"
+};
+var WEAPON_SHORT={
+  sword:"長押し溜め斬り→真・溜め斬り",
+  tachi:"連斬でゲージ／納刀カウンター",
+  dual:"連撃でゲージMAX→鬼人化",
+  bow:"遠距離・移動やや速い。溜め射ちが強力"
 };
 function renderWeaponOps(id){
   var ops=$("weaponOps");ops.innerHTML="";
   var b=document.createElement("b");
-  b.textContent=WEAPONS[id].name+"の操作";
+  b.textContent=WEAPONS[id].name;
   var s=document.createElement("span");
-  s.textContent=WEAPON_OPS[id];
-  ops.appendChild(b);ops.appendChild(s);
+  s.className="opsShort";s.textContent=WEAPON_SHORT[id];
+  var info=document.createElement("button");
+  info.type="button";info.id="btnWeaponInfo";info.textContent="ⓘ";
+  info.setAttribute("aria-label",WEAPONS[id].name+"の操作を詳しく見る");
+  info.title="操作の詳細";
+  info.addEventListener("click",function(){
+    initAudio();SFX.ping();
+    $("weaponDetailName").textContent=WEAPONS[weapon].name+"の操作";
+    $("weaponDetailStat").textContent="Lv"+weaponLv(weapon)+"・防御力"+defOf(weapon);
+    $("weaponDetailText").textContent=WEAPON_OPS[weapon];
+    $("weaponOv").classList.remove("hidden");
+  });
+  ops.appendChild(b);ops.appendChild(s);ops.appendChild(info);
   ops.classList.remove("opsIn");void ops.offsetWidth;ops.classList.add("opsIn");
 }
 function selectWeapon(id){
@@ -5571,7 +5998,7 @@ function setTrueChargeReady(on){
    sheath pose (slow-mo kept, hunter glowing), answers with a draw
    counter -- activation deliberately a touch late, not instant. The
    counter is a committed pass-through: the hunter lunges far forward,
-   slips past the monster's flank and cuts as he passes （すれ違いざま),
+   slips past the monster's flank and cuts as he passes,
    ending beyond it with his back turned. After
    the draw slash the blade is resheathed (納刀モーション) and stays in
    the scabbard, hand on the handle, until the next slash draws it;
@@ -5688,7 +6115,7 @@ function hunterAttack(chargeLvl,opts){
   H.isTrueCharge=weapon==="sword"&&H.trueChargeReady&&H.charge>.12;
   if(H.isTrueCharge){
     setTrueChargeReady(false);
-    banner("真・溜め斬り！","威力・怯み 1.2倍",1000);
+    banner("真・溜め斬り！","威力・怯みアップ",1000);
     SFX.trueCharged();buzz([30,30,55]);
     G.shake=Math.min(.6,G.shake+.22);
     var tp=H.pos.clone().add(new THREE.Vector3(0,1.6,0));
@@ -5704,7 +6131,7 @@ function hunterAttack(chargeLvl,opts){
   if(dual)SFX.slashDual();
   else if(H.isCounter){SFX.counter();buzz([25,25,60]);counterFx(H.isCounter);
     banner(H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
-      H.isCounter>1?"ゲージ40消費 ― 斬り抜け":"すれ違いざまの一閃",1100);
+      H.isCounter>1?"ゲージ40消費 ― 斬り抜け":"一閃",1100);
     H.iframes=Math.max(H.iframes,.65)}
   else if(H.isDraw){SFX.drawSlash();buzz(16)}
   else if(tachi)SFX.drawSlash();
@@ -6601,9 +7028,7 @@ function selectMonster(idx){
   }else{
     $("qName").textContent=cfg.name;
     $("qTarget").textContent=cfg.target;
-    $("qDesc").textContent=(MON_SHORT[cfg.id]||cfg.desc)+(cfg.rank==="high"
-      ?"【上位：攻撃×1.3・防御×1.3・体力×1.5】"
-      :"");
+    $("qDesc").textContent=MON_SHORT[cfg.id]||cfg.desc;
     $("qPlace").textContent=cfg.place;
     $("qDiff").textContent=(cfg.rank==="high"?"上位 ":"")+
       "★★★★★".slice(0,Q.diff)+"☆☆☆☆☆".slice(0,5-Q.diff)+
@@ -6988,8 +7413,12 @@ $("btnLandscape").addEventListener("click",function(){
   toggleLandscape();
 });
 $("btnFs").addEventListener("click",toggleLandscape);
-$("btnWorkshop").addEventListener("click",function(){initAudio();openWorkshop("start")});
-$("btnResultWorkshop").addEventListener("click",function(){initAudio();openWorkshop("result")});
+$("btnWorkshop").addEventListener("click",function(){initAudio();openWorkshop("start","work")});
+$("btnRecords").addEventListener("click",function(){initAudio();openWorkshop("start","record")});
+$("btnOtomo").addEventListener("click",function(){initAudio();SFX.meow();refreshOtomoUI();$("otomoOv").classList.remove("hidden")});
+$("btnOtomoClose").addEventListener("click",function(){$("otomoOv").classList.add("hidden");refreshMetaUI()});
+$("btnWeaponClose").addEventListener("click",function(){$("weaponOv").classList.add("hidden")});
+$("btnResultWorkshop").addEventListener("click",function(){initAudio();openWorkshop("result","work")});
 $("btnWorkClose").addEventListener("click",closeWorkshop);
 $("btnWipe").addEventListener("click",function(){
   if(!wipeArmed){
