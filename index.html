@@ -1413,6 +1413,26 @@
     padding:1px 0;font-size:11.5px}
   body.forceLand #btnStart,body.landShort #btnStart{grid-column:2;grid-row:1/3;
     min-height:48px;font-size:20px}
+
+  /* ---- resume bar: shown on the quest board when a hunt was
+     interrupted (Safari discarded the tab on an app switch) ---- */
+  #resumeBar{display:none;align-items:center;gap:12px;flex-wrap:wrap;
+    margin-top:10px;padding:9px 12px;border:1px solid var(--ember);
+    border-radius:3px;background:rgba(24,16,11,.92)}
+  #resumeBar.show{display:flex}
+  #resumeText{flex:1 1 220px;min-width:0;font-size:13px;line-height:1.5;
+    color:var(--kinari)}
+  #resumeText b{color:#f0c9a8}
+  #btnResumeQuest{flex:none;min-height:42px;padding:0 20px;border:1px solid var(--ember);
+    border-radius:3px;background:var(--ember);color:#f8ecda;font-size:15px;
+    font-weight:800;letter-spacing:.14em;text-indent:.14em;cursor:pointer}
+  #btnResumeQuest:active{background:var(--emberDeep)}
+  #btnDiscardResume{flex:none;min-height:42px;padding:0 14px;
+    border:1px solid var(--hair);border-radius:3px;background:transparent;
+    color:var(--kinariDim);font-size:13px;letter-spacing:.1em;cursor:pointer}
+  body.forceLand #resumeBar,body.landShort #resumeBar{margin-top:6px;padding:6px 10px}
+  body.forceLand #btnResumeQuest,body.landShort #btnResumeQuest,
+  body.forceLand #btnDiscardResume,body.landShort #btnDiscardResume{min-height:36px}
 </style>
 </head>
 <body>
@@ -1508,6 +1528,11 @@
       <div id="monsterGrid" role="listbox" aria-label="モンスター選択"></div>
       <button class="stripArrow off" id="stripPrev" aria-label="前のモンスターへスクロール" disabled><span aria-hidden="true">‹</span></button>
       <button class="stripArrow" id="stripNext" aria-label="次のモンスターへスクロール"><span aria-hidden="true">›</span></button>
+    </div>
+    <div id="resumeBar" role="status">
+      <div id="resumeText"></div>
+      <button id="btnResumeQuest">途中から再開</button>
+      <button id="btnDiscardResume">破棄する</button>
     </div>
     <div id="bottomBar">
       <div class="equipHead"><span>装備</span><i aria-hidden="true"></i></div>
@@ -2013,8 +2038,16 @@ function startBGM(){
 
 /* ================= three setup ================= */
 var ARENA_R=38;
-var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+/* Safari discards background tabs under memory pressure, and a 3D
+   canvas is the biggest thing in the page: on touch devices cap the
+   pixel ratio at 1.75 (still crisp on a phone, ~23% fewer pixels and
+   framebuffer than 2) and use a 1536 shadow map. The hunt state is
+   also snapshotted (see resume snapshot below) so even a discarded
+   tab can pick the quest back up. */
+var COARSE_POINTER=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+var pixelRatioNow=Math.min(window.devicePixelRatio||1,COARSE_POINTER?1.75:2);
+renderer.setPixelRatio(pixelRatioNow);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -2030,7 +2063,7 @@ var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,420);
 var hemi=new THREE.HemisphereLight(0xffe2c0,0x44543a,1.05);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffb36b,1.55);
 sun.position.set(-48,42,-58);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(COARSE_POINTER?1536:2048,COARSE_POINTER?1536:2048);
 sun.shadow.camera.left=-52;sun.shadow.camera.right=52;
 sun.shadow.camera.top=52;sun.shadow.camera.bottom=-52;
 sun.shadow.camera.far=180;sun.shadow.bias=-0.0006;
@@ -2093,7 +2126,7 @@ var FIELDS={
 };
 var currentField="forest";
 var ENV={groups:{},leafMats:[],leafMeshes:[],grassMeshes:[],caps:[],
-  groundTex:{},dirtTex:{}};
+  groundTex:{},dirtTex:{},texOrder:[]};
 var colliders=[]; /* {x,z,r,h,field} — rocks, pillars, field props */
 
 /* sky dome (repainted per field) */
@@ -2120,9 +2153,28 @@ function paintSky(f){
   g.fillStyle=gr;g.fillRect(0,0,16,256);
   ENV.skyTex.needsUpdate=true;
 }
+/* Field ground textures are generated on first use and only the two
+   most recent fields are kept; the rest are disposed so four fields'
+   worth of canvas textures never sit in GPU memory at once. */
+function ensureFieldTex(name){
+  if(!ENV.groundTex[name]){
+    ENV.groundTex[name]=fieldTexture(name,false);
+    ENV.dirtTex[name]=fieldTexture(name,true);
+  }
+  ENV.texOrder=ENV.texOrder.filter(function(k){return k!==name});
+  ENV.texOrder.push(name);
+  while(ENV.texOrder.length>2){
+    var old=ENV.texOrder.shift();
+    if(old===name)continue;
+    if(ENV.groundTex[old])ENV.groundTex[old].dispose();
+    if(ENV.dirtTex[old])ENV.dirtTex[old].dispose();
+    delete ENV.groundTex[old];delete ENV.dirtTex[old];
+  }
+}
 function applyField(name){
   var f=FIELDS[name]||FIELDS.forest;
   currentField=name;
+  ensureFieldTex(name);
   paintSky(f);
   ENV.sunSprite.material.color.setHex(f.sprite);
   ENV.sunSprite.position.set(f.spritePos[0],f.spritePos[1],f.spritePos[2]);
@@ -2226,10 +2278,9 @@ function fieldTexture(kind,clearing){
 }
 (function buildEnv(){
   ["forest","snow","desert","castle"].forEach(function(k){
-    ENV.groundTex[k]=fieldTexture(k,false);
-    ENV.dirtTex[k]=fieldTexture(k,true);
     ENV.groups[k]=new THREE.Group();scene.add(ENV.groups[k]);
   });
+  ensureFieldTex("forest");
   var ground=new THREE.Mesh(new THREE.CircleGeometry(150,48),
     new THREE.MeshStandardMaterial({map:ENV.groundTex.forest,roughness:1}));
   ENV.groundMat=ground.material;
@@ -3826,14 +3877,48 @@ var MON_SHORT={
   origin:"白き始原の龍。エリア外からの扇ブレスは一撃必殺、発動までの間に逃げよ。"
 };
 var cfg=MONSTERS[0];
-MONSTERS.forEach(function(m){
+var cfgIdx=0;
+/* Monsters are built on demand and at most two models (the current
+   one and the previous, for menu back-and-forth / the chain corpse)
+   are kept alive; the rest are disposed. Building all twelve up
+   front held every model's geometry and materials in memory for the
+   whole session, which is exactly what gets a Safari tab discarded
+   on an app switch. Shared unit geometries (SPH / CONE) and the
+   shared hide texture are never disposed. */
+var MON_CACHE=[];
+function ensureMonster(m){
+  if(m.group)return;
   var built=m.build();
   m.group=built.group;m.body=built.body;m.refs=built.refs;
   m.group.visible=false;scene.add(m.group);
-});
-var dragon=cfg.group,dBody=cfg.body,dRefs=cfg.refs;
-dragon.visible=true;
-var cfgIdx=0;
+}
+function disposeMonster(m){
+  if(!m||!m.group||m===cfg)return;
+  scene.remove(m.group);
+  m.group.traverse(function(o){
+    if(o.geometry&&o.geometry!==SPH&&o.geometry!==CONE)o.geometry.dispose();
+    if(o.material){
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(mat){
+        if(mat&&mat.dispose)mat.dispose();
+      });
+    }
+  });
+  m.group=null;m.body=null;m.refs=null;
+}
+function activateMonster(m){
+  cfg=m;cfgIdx=MONSTERS.indexOf(m);
+  ensureMonster(m);
+  MONSTERS.forEach(function(x){if(x.group)x.group.visible=(x===m)});
+  dragon=m.group;dBody=m.body;dRefs=m.refs;
+  MON_CACHE=MON_CACHE.filter(function(x){return x!==m});
+  MON_CACHE.push(m);
+  while(MON_CACHE.length>2){
+    var old=MON_CACHE.shift();
+    if(old!==m)disposeMonster(old);
+  }
+}
+var dragon=null,dBody=null,dRefs=null;
+activateMonster(cfg);
 
 /* Q holds the derived stats for the current monster; every combat /
    reward / rank-threshold read goes through Q, not cfg. */
@@ -4330,6 +4415,57 @@ function updateTelegraphs(dt){
     var urgency=clamp(1-p.y/9,.15,1);
     setTele(teleProj[i],p.x,p.z,(pr.kind?pr.kind.radius:2.7),urgency);
   });
+}
+
+/* ================= FX warm-up =================
+   The breath lane, the telegraphs and the whole 260-mesh particle
+   pool sit invisible until first use, so their shader programs and
+   geometry buffers used to initialise in a burst on the first
+   breath of a session — a visible hitch mid-fight. Render them
+   once, transparent and uncullable, in a throwaway frame at quest
+   start instead: same task, never presented, state restored
+   exactly. Once per page load is enough; the pool and lanes are
+   shared across quests and monsters. */
+var fxWarmed=false;
+function warmupBreathFx(){
+  if(fxWarmed)return;fxWarmed=true;
+  var saved=[];
+  function warmMesh(m){
+    saved.push({o:m,v:m.visible,c:m.frustumCulled,
+      op:m.material?m.material.opacity:null});
+    m.visible=true;m.frustumCulled=false;
+    if(m.material)m.material.opacity=0;
+  }
+  function warmGroup(g){
+    saved.push({o:g,v:g.visible});g.visible=true;
+    g.traverse(function(o){if(o.isMesh)warmMesh(o)});
+  }
+  particles.forEach(function(p){warmMesh(p.m)});
+  warmGroup(chargeLane);
+  warmGroup(teleMain.g);warmGroup(teleRoar.g);
+  teleProj.forEach(function(t){warmGroup(t.g)});
+  warmMesh(roarFx.mesh);
+  warmMesh(apocFan);warmMesh(apocBeam);
+  warmGroup(apocEdgeL.g);warmGroup(apocEdgeR.g);
+  /* the mouth glow at breath size, its light at breath strength */
+  var glowScale=null,lightI=null;
+  if(dRefs&&dRefs.mouthGlow){
+    warmMesh(dRefs.mouthGlow);
+    glowScale=dRefs.mouthGlow.scale.x;
+    dRefs.mouthGlow.scale.setScalar(.9);
+  }
+  if(dRefs&&dRefs.mouthLight){
+    lightI=dRefs.mouthLight.intensity;
+    dRefs.mouthLight.intensity=64;
+  }
+  try{renderer.render(scene,camera)}catch(e){}
+  for(var i=saved.length-1;i>=0;i--){
+    var s=saved[i];s.o.visible=s.v;
+    if(s.c!=null)s.o.frustumCulled=s.c;
+    if(s.op!=null&&s.o.material)s.o.material.opacity=s.op;
+  }
+  if(glowScale!=null)dRefs.mouthGlow.scale.setScalar(glowScale);
+  if(lightI!=null)dRefs.mouthLight.intensity=lightI;
 }
 
 /* ================= game state ================= */
@@ -5152,12 +5288,10 @@ function finalizeChainRecord(chain){
    potions, flashes, gauge and the otomo exactly as they were. */
 function spawnNextChainHead(){
   CHAIN.idx++;
-  cfg=CHAIN.next||chainPick();
+  var nextMon=CHAIN.next||chainPick();
   CHAIN.next=null;CHAIN.cool=0;
-  cfgIdx=MONSTERS.indexOf(cfg);
+  activateMonster(nextMon);
   computeQ();
-  MONSTERS.forEach(function(m){m.group.visible=(m===cfg)});
-  dragon=cfg.group;dBody=cfg.body;dRefs=cfg.refs;
   scene.fog.color.setHex(cfg.fog);
   applyField(cfg.field||"forest");
   resetDragonState();
@@ -8074,11 +8208,8 @@ function resetGame(){
   updateHUD();
 }
 function selectMonster(idx){
-  cfgIdx=idx;
-  cfg=MONSTERS[idx];
+  activateMonster(MONSTERS[idx]);
   computeQ();
-  MONSTERS.forEach(function(m){m.group.visible=(m===cfg)});
-  dragon=cfg.group;dBody=cfg.body;dRefs=cfg.refs;
   scene.fog.color.setHex(cfg.fog);
   applyField(cfg.field||"forest");
   if(bossLocked(cfg)){
@@ -8314,10 +8445,8 @@ function startQuest(opts){
   if(CHAIN)finalizeChainRecord(CHAIN);
   if(wantChain){
     CHAIN=newChain(returnIdx);
-    cfg=chainPick();cfgIdx=MONSTERS.indexOf(cfg);
+    activateMonster(chainPick());
     computeQ();   /* CHAIN set: high-rank spec for every monster */
-    MONSTERS.forEach(function(m){m.group.visible=(m===cfg)});
-    dragon=cfg.group;dBody=cfg.body;dRefs=cfg.refs;
     scene.fog.color.setHex(cfg.fog);
     applyField(cfg.field||"forest");
   }else{
@@ -8325,6 +8454,8 @@ function startQuest(opts){
     computeQ();   /* back to the selected monster's normal spec */
   }
   resetGame();
+  /* compile the breath/particle FX now, not on the first breath */
+  warmupBreathFx();
   if(CHAIN)updateHUD();
   $("startOv").classList.add("hidden");
   $("resultOv").classList.add("hidden");
@@ -8341,17 +8472,20 @@ function startQuest(opts){
       cfg.rank==="high"?"上位狩猟開始":"狩猟開始",
       cfg.name+" ― "+WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon),2100);
   G.shake=.5;
+  saveResumeSnapshot();
 }
 function toMenu(){
+  clearResumeSnapshot();
   /* banked heads stay banked; quitting mid-run still closes out the
      chain record (kills so far count as the most recent run) */
   var returnIdx=CHAIN?CHAIN.returnIdx:null;
   if(CHAIN)finalizeChainRecord(CHAIN);
   CHAIN=null;
   /* back to the monster selected before the random draw, at its
-     normal spec (selectMonster recomputes Q and resets the scene) */
-  if(returnIdx!=null&&MONSTERS[returnIdx])selectMonster(returnIdx);
-  else{computeQ();resetGame()}
+     normal spec (selectMonster recomputes Q and resets the scene);
+     always re-select so the board text matches cfg even after a
+     resumed hunt changed it under the board */
+  selectMonster(returnIdx!=null&&MONSTERS[returnIdx]?returnIdx:cfgIdx);
   G.mode="menu";
   document.body.classList.remove("playing");
   $("resultOv").classList.add("hidden");
@@ -8367,10 +8501,223 @@ function toMenu(){
 function togglePause(){
   if(G.mode==="fight"){
     G.mode="paused";$("pauseOv").classList.remove("hidden");
+    saveResumeSnapshot();
   }else if(G.mode==="paused"){
     G.mode="fight";$("pauseOv").classList.add("hidden");
   }
 }
+
+/* ================= resume snapshot =================
+   iPhone Safari discards the tab when the player switches apps, so
+   the page reloads back to the quest board mid-hunt. The live hunt
+   state is snapshotted to its own localStorage key (separate from
+   the workshop/records save, which it never touches) whenever the
+   tab is hidden, on pagehide, on pause and every few seconds during
+   a fight; on the next load the quest board offers 途中から再開.
+   Restored: monster, weapon, hunter HP / potions / flashes / gauge /
+   position, monster HP and part damage (as fractions, so a gear or
+   otomo change in between cannot skew them), enrage / phase, quest
+   clock or chain progress (kills, breather, next head), otomo HP.
+   Not restored: the monster's current attack, projectiles and other
+   in-flight effects — the monster re-enters with its roar (or, in a
+   chain breather, stays down with the countdown intact) and the
+   hunter gets brief i-frames, so resuming never drops the player
+   into an unavoidable hit. */
+var RESUME_KEY="doragonhanto_resume_v1";
+var RESUME_MAX_AGE=7*24*60*60*1000;
+function saveResumeSnapshot(){
+  if(G.mode!=="fight"&&G.mode!=="paused")return;
+  if(H.dead)return;
+  if(D.dead&&!(CHAIN&&CHAIN.cool>0))return;
+  if(!CHAIN&&G.questTime<=0)return;
+  var snap={
+    v:1,savedAt:Date.now(),
+    monId:cfg.id,weapon:weapon,boardRank:boardRank,
+    elapsed:G.elapsed,questTime:G.questTime,
+    stats:{dmg:G.stats.dmg,hitsTaken:G.stats.hitsTaken,parts:G.stats.parts},
+    cam:{yaw:G.camYaw,pitch:G.camPitch,lockOn:!!G.lockOn},
+    h:{hp:H.hp,potions:H.potions,flashes:H.flashes,st:H.st,
+       gauge:H.gauge,gaugeBuff:!!H.gaugeBuff,
+       x:H.pos.x,z:H.pos.z,heading:H.heading},
+    d:{hpFrac:D.maxHp>0?D.hp/D.maxHp:0,dead:!!D.dead,
+       x:D.pos.x,z:D.pos.z,heading:D.heading,
+       enraged:!!D.enraged,weak:!!D.weak,phase2:!!D.phase2,
+       poise:D.poise,poiseMax:D.poiseMax,apocStage:D.apocStage||0,
+       novaCd:D.novaCd,powderCd:D.powderCd,
+       parts:{}},
+    oto:{hpFrac:OTO.maxHp>0?OTO.hp/OTO.maxHp:1,down:OTO.state==="down"},
+    chain:null
+  };
+  ["head","wing","tail"].forEach(function(part){
+    snap.d.parts[part]={
+      frac:Q.parts[part]>0?D.parts[part].hp/Q.parts[part]:0,
+      broken:!!D.parts[part].broken};
+  });
+  if(CHAIN){
+    snap.chain={idx:CHAIN.idx,kills:CHAIN.kills,cool:CHAIN.cool,
+      nextId:CHAIN.next?CHAIN.next.id:null,
+      rewardTotal:CHAIN.rewardTotal,returnIdx:CHAIN.returnIdx,
+      startedBest:CHAIN.startedBest,newBest:!!CHAIN.newBest,
+      split:CHAIN.split};
+  }
+  try{localStorage.setItem(RESUME_KEY,JSON.stringify(snap))}catch(e){}
+}
+function clearResumeSnapshot(){
+  try{localStorage.removeItem(RESUME_KEY)}catch(e){}
+  var bar=$("resumeBar");if(bar)bar.classList.remove("show");
+}
+function readResumeSnapshot(){
+  var snap=null;
+  try{snap=JSON.parse(localStorage.getItem(RESUME_KEY)||"null")}catch(e){}
+  if(!snap||snap.v!==1)return null;
+  if(!snap.savedAt||Date.now()-snap.savedAt>RESUME_MAX_AGE)return null;
+  if(!MONSTERS.some(function(m){return m.id===snap.monId}))return null;
+  if(!WEAPONS[snap.weapon]||!snap.h||!(snap.h.hp>0))return null;
+  if(!snap.chain&&!(snap.questTime>0))return null;
+  if(snap.d&&snap.d.dead&&!(snap.chain&&snap.chain.cool>0))return null;
+  return snap;
+}
+function refreshResumeBar(){
+  var bar=$("resumeBar");if(!bar)return;
+  var snap=(G.mode==="menu")?readResumeSnapshot():null;
+  if(!snap){bar.classList.remove("show");return}
+  var mon=MONSTERS.filter(function(m){return m.id===snap.monId})[0];
+  var when=new Date(snap.savedAt);
+  var hh=("0"+when.getHours()).slice(-2),mm=("0"+when.getMinutes()).slice(-2);
+  var detail=snap.chain
+    ?"∞ 連続狩猟・討伐"+(snap.chain.kills?snap.chain.kills.length:0)+"頭／"+
+      (snap.chain.idx+1)+"頭目 "+mon.name
+    :mon.name+"／残り "+fmtTime(snap.questTime);
+  $("resumeText").innerHTML="中断した狩りがあるぞい（"+hh+":"+mm+"）<br><b>"+
+    detail+"</b>・"+WEAPONS[snap.weapon].name+"・体力 "+
+    Math.round(snap.h.hp)+"／回復 "+snap.h.potions;
+  bar.classList.add("show");
+}
+function resumeQuest(){
+  var snap=readResumeSnapshot();
+  if(!snap){refreshResumeBar();return}
+  var mon=MONSTERS.filter(function(m){return m.id===snap.monId})[0];
+  initAudio();
+  if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)tryLandscape(false);
+  boardRank=snap.chain?(snap.boardRank==="high"?"high":"low"):(mon.rank||"low");
+  buildMonsterGrid();
+  if(snap.chain){
+    chainMode=true;
+    CHAIN=newChain(snap.chain.returnIdx);
+    CHAIN.idx=snap.chain.idx||0;
+    CHAIN.kills=Array.isArray(snap.chain.kills)?snap.chain.kills:[];
+    CHAIN.cool=Math.max(0,snap.chain.cool||0);
+    CHAIN.next=MONSTERS.filter(function(m){
+      return m.id===snap.chain.nextId})[0]||null;
+    if(CHAIN.cool>0&&!CHAIN.next)CHAIN.next=chainPick();
+    CHAIN.rewardTotal=snap.chain.rewardTotal||0;
+    CHAIN.startedBest=snap.chain.startedBest||0;
+    CHAIN.newBest=!!snap.chain.newBest;
+    if(snap.chain.split)CHAIN.split=snap.chain.split;
+  }else{
+    chainMode=false;CHAIN=null;
+  }
+  activateMonster(mon);
+  computeQ();   /* CHAIN set first: chain heads keep high-rank spec */
+  scene.fog.color.setHex(cfg.fog);
+  applyField(cfg.field||"forest");
+  selectWeapon(snap.weapon);
+  resetGame();
+  warmupBreathFx();
+  /* overwrite the fresh state with the snapshot */
+  G.elapsed=snap.elapsed||0;
+  G.questTime=snap.chain?300:clamp(snap.questTime,1,300);
+  if(snap.stats)G.stats={dmg:snap.stats.dmg||0,
+    hitsTaken:snap.stats.hitsTaken||0,parts:snap.stats.parts||0};
+  if(snap.cam){G.camYaw=snap.cam.yaw||0;G.camPitch=snap.cam.pitch||.32;
+    G.lockOn=!!snap.cam.lockOn;
+    $("btnLock").classList.toggle("on",G.lockOn)}
+  H.hp=clamp(snap.h.hp,1,H.maxHp);
+  H.potions=clamp(snap.h.potions|0,0,99);
+  H.flashes=clamp(snap.h.flashes|0,0,99);
+  H.st=clamp(snap.h.st==null?100:snap.h.st,0,100);
+  H.gauge=clamp(snap.h.gauge||0,0,100);
+  H.gaugeBuff=!!snap.h.gaugeBuff;
+  H.pos.set(clamp(snap.h.x||0,-36,36),0,clamp(snap.h.z||16,-36,36));
+  H.heading=snap.h.heading==null?Math.PI:snap.h.heading;
+  H.iframes=2;
+  var sd=snap.d||{};
+  D.pos.set(clamp(sd.x||0,-36,36),0,clamp(sd.z||-12,-36,36));
+  D.heading=sd.heading||0;
+  D.poise=sd.poise||0;
+  if(sd.poiseMax>0)D.poiseMax=sd.poiseMax;
+  D.apocStage=sd.apocStage||0;
+  if(sd.novaCd!=null)D.novaCd=sd.novaCd;
+  if(sd.powderCd!=null)D.powderCd=sd.powderCd;
+  ["head","wing","tail"].forEach(function(part){
+    var sp=sd.parts&&sd.parts[part];
+    if(!sp)return;
+    D.parts[part].hp=Math.max(0,Math.round(Q.parts[part]*clamp(sp.frac,0,1)));
+    D.parts[part].broken=!!sp.broken;
+    if(sp.broken){
+      if(dRefs.onBreak)dRefs.onBreak(part);
+      $({head:"partHead",wing:"partWing",tail:"partTail"}[part])
+        .classList.add("broken");
+    }
+  });
+  D.enraged=!!sd.enraged||!!cfg.alwaysEnraged;
+  D.weak=!!sd.weak;D.phase2=!!sd.phase2;
+  if(D.enraged||D.phase2){
+    if(dRefs.enrageVisual)dRefs.enrageVisual();
+    dRefs.eyeL.material.emissive.setHex(0xff2200);
+    dRefs.eyeR.material.emissive.setHex(0xff2200);
+  }
+  if(sd.dead&&CHAIN&&CHAIN.cool>0){
+    D.hp=0;D.dead=true;
+    setDragonState("death",3);
+  }else{
+    D.hp=Math.max(1,Math.round(D.maxHp*clamp(sd.hpFrac==null?1:sd.hpFrac,0,1)));
+    D.dead=false;
+    setDragonState("roar",cfg.finalBoss?2.4:1.9);
+  }
+  if(snap.oto){
+    OTO.hp=Math.max(0,Math.round(OTO.maxHp*clamp(snap.oto.hpFrac,0,1)));
+    if(snap.oto.down){OTO.state="down";OTO.phase="";OTO.t=0;
+      OTO.exhausted=OTO.hp<=0}
+  }
+  dragon.position.copy(D.pos);dragon.rotation.set(0,D.heading,0);
+  hunter.position.copy(H.pos);hunter.rotation.set(0,H.heading,0);
+  $("startOv").classList.add("hidden");
+  $("resultOv").classList.add("hidden");
+  $("pauseOv").classList.add("hidden");
+  $("workOv").classList.add("hidden");
+  document.body.classList.add("playing");
+  G.mode="fight";G.shake=.4;
+  refreshMetaUI();refreshPartChips();updateHUD();
+  if(CHAIN&&CHAIN.cool>0)
+    banner("途中から再開","討伐"+CHAIN.kills.length+"頭 ― 次は "+
+      (CHAIN.next?CHAIN.next.name:"？？？"),2100);
+  else
+    banner("途中から再開",cfg.name+" ― "+WEAPONS[weapon].name+
+      "Lv"+weaponLv()+"・防御力"+defOf(weapon),2100);
+  saveResumeSnapshot();
+}
+$("btnResumeQuest").addEventListener("click",resumeQuest);
+$("btnDiscardResume").addEventListener("click",function(){
+  clearResumeSnapshot();refreshResumeBar();
+});
+/* App switch / screen lock: snapshot the hunt and auto-pause, so a
+   tab Safari keeps alive also cannot be mauled while backgrounded.
+   The periodic save covers a hard kill with no lifecycle event. */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden"){
+    saveResumeSnapshot();
+    if(G.mode==="fight"){
+      G.mode="paused";$("pauseOv").classList.remove("hidden");
+    }
+  }else if(AC&&AC.state==="suspended"){
+    try{var pr=AC.resume();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
+  }
+});
+addEventListener("pagehide",saveResumeSnapshot);
+setInterval(function(){
+  if(G.mode==="fight")saveResumeSnapshot();
+},4000);
 function fmtTime(s){
   s=Math.max(0,Math.round(s));
   return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
@@ -8394,6 +8741,7 @@ function showResult(){
   else if(!D.dead&&!H.dead&&G.questTime>0)return;
   var won=!chain&&(D.dead&&!H.dead&&G.questTime>0);
   G.mode=won?"won":"lost";
+  clearResumeSnapshot();   /* the quest is over: nothing to resume */
   var failAdvice=H.dead?
       (weapon==="bow"?
         "担架でキャンプへ運ばれた…。弓は防御力が低い。距離を取って、大技は横へ回避じゃ。":
@@ -8614,6 +8962,7 @@ $("btnWipe").addEventListener("click",function(){
     return;
   }
   CHAIN=null;
+  clearResumeSnapshot();
   SAVE=freshSave();SAVE.del=Date.now();persist(false,true);
   boardRank="low";buildMonsterGrid();selectMonster(0);
   renderWorkshop();refreshMetaUI();SFX.lose();
@@ -8660,6 +9009,7 @@ $("btnImportSave").addEventListener("click",function(){
      back over the state the player just chose to restore */
   restored.del=Date.now();
   CHAIN=null;
+  clearResumeSnapshot();
   SAVE=restored;persist(false,true);
   if(boardRank==="high"&&!highUnlocked())boardRank="low";
   buildMonsterGrid();
@@ -10152,9 +10502,25 @@ function updateCamera(dt){
 
 /* ================= main loop ================= */
 var lastT=performance.now();
+var frameEma=16,slowFrames=0;
 function loop(now){
   requestAnimationFrame(loop);
-  var rawDt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  var frameMs=now-lastT;
+  var rawDt=Math.min(.05,frameMs/1000);lastT=now;
+  /* sustained slow frames in a fight: step the pixel ratio down
+     (never back up, to avoid churn) — less GPU work and a smaller
+     framebuffer, which also lowers the chance Safari discards us */
+  if(G.mode==="fight"&&document.visibilityState==="visible"&&frameMs<250){
+    frameEma=frameEma*.95+frameMs*.05;
+    if(frameEma>27&&pixelRatioNow>1.25){
+      if(++slowFrames>180){
+        slowFrames=0;frameEma=16;
+        pixelRatioNow=Math.max(1.25,pixelRatioNow-.25);
+        renderer.setPixelRatio(pixelRatioNow);
+        applySize();
+      }
+    }else slowFrames=0;
+  }
   G.rawDt=rawDt;
   var dt=rawDt*G.slowmo;
   if(G.hitstop>0){G.hitstop-=rawDt;dt*=.12}
@@ -10289,6 +10655,7 @@ buildMonsterGrid();
 renderWeaponOps(weapon);
 selectMonster(0);
 G.mode="menu";
+refreshResumeBar();
 requestAnimationFrame(loop);
 
 </script>
