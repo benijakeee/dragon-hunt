@@ -773,6 +773,101 @@
     border-radius:50%;background:#ff8fab;box-shadow:0 0 7px rgba(255,143,171,.9)}
   #btnOtomo.off{opacity:.5;filter:grayscale(.7)}
   #btnRecords{color:#ffe9c9}
+  /* 連続狩猟 toggle: symbol only, lit gold while on, hidden entirely
+     until ヴェル・オリジン falls; the one-line overview under the
+     monster carries the endless rules / best count while it is on */
+  #btnChain{color:#cdbb96}
+  #btnChain.on{color:#ffd76a;border-color:#ffd76a;
+    background:rgba(96,52,20,.92);box-shadow:0 0 0 2px rgba(255,215,106,.45)}
+  #chainChip{color:#ffd76a;border-color:rgba(255,215,106,.75);display:none}
+  /* 10s breather between heads: countdown + next monster, centred
+     under the timer, clear of the stick / action buttons */
+  #coolBox{position:absolute;top:calc(168px + env(safe-area-inset-top,0px));left:50%;
+    transform:translateX(-50%);text-align:center;display:none;pointer-events:none;
+    background:rgba(10,6,3,.72);border:1px solid rgba(255,215,106,.75);border-radius:6px;
+    padding:6px 20px 8px;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+  #coolBox.show{display:block}
+  #coolBox .coolNext{font-size:11px;font-weight:700;letter-spacing:.14em;color:#cdbb96}
+  #coolBox .coolNum{font-family:"Shippori Mincho B1",serif;font-size:40px;font-weight:800;
+    line-height:1.05;color:#ffd76a;text-shadow:0 0 22px rgba(255,176,58,.6);
+    font-variant-numeric:tabular-nums}
+  #coolBox .coolSub{font-size:11px;font-weight:700;letter-spacing:.2em;color:#ffe9c9}
+  body.forceLand #coolBox,body.landShort #coolBox{top:118px}
+  #chainRecord{margin:0 0 10px;padding:9px 12px;border:1px solid rgba(255,215,106,.55);
+    border-radius:6px;background:rgba(96,52,20,.35);font-size:13px;font-weight:700;
+    line-height:1.7;color:#ffe9c9;text-align:center}
+  #chainRecord b{color:#ffd76a;font-size:16px}
+  #startOv .questCard .target.chainLine{letter-spacing:.02em}
+  #btnStart.chainStart{letter-spacing:.18em;text-indent:.18em;
+    background:linear-gradient(180deg,#b57f14,#6e4408);color:#fff8e0;
+    box-shadow:0 10px 28px rgba(150,100,10,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+  @media (max-width:640px){#startOv .questCard .target.chainLine{font-size:10.5px}}
+  /* 連続狩猟 ON: the centre of the board stops showing the selected
+     monster (the next head is random, so it only misleads) and shows
+     the mode itself — a big ∞ ringed with ？ (the draw is random),
+     its name, one line, and the best run. The block sits at the exact
+     centre of the screen (absolute in #startOv, which fills the
+     stage, so forced landscape centres on the rotated stage too);
+     pointer-events:none keeps weapon / otomo / departure tappable
+     underneath. The monster strip and rank row go dim and inert.
+     OFF restores everything. */
+  #detailWrap{position:relative}
+  #chainHero{display:none;position:absolute;left:50%;top:50%;z-index:5;
+    transform:translate(-50%,-50%);width:min(720px,96vw);
+    pointer-events:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    text-align:center;padding:10px 16px 14px;
+    background:radial-gradient(ellipse 74% 96% at 50% 48%,
+      rgba(28,15,4,.92),rgba(12,7,3,.66) 60%,rgba(12,7,3,0) 100%)}
+  #startOv.chainMode #chainHero{display:flex}
+  #startOv.chainMode #detailWrap .questCard{visibility:hidden}
+  #startOv.chainMode #monsterStripWrap,#startOv.chainMode #rankRow{
+    opacity:.34;filter:grayscale(.85);pointer-events:none}
+  #startOv.chainMode .questTag{background:#6e4408;border-color:#ffd76a;color:#ffe9c9}
+  .chainSymWrap{position:relative;display:grid;place-items:center}
+  .chainSym{font-family:"Shippori Mincho B1",serif;font-weight:800;
+    font-size:clamp(72px,19vh,176px);line-height:.92;color:#ffd76a;
+    text-shadow:0 0 34px rgba(255,176,58,.55),0 6px 24px rgba(0,0,0,.7);
+    animation:chainPulse 2.6s ease-in-out infinite}
+  /* ？ scattered around the ∞: the next head is a pure random draw,
+     said with symbols only, no extra words */
+  .chainQ{position:absolute;font-family:"Shippori Mincho B1",serif;
+    font-weight:800;line-height:1;color:#ffe9c9;
+    text-shadow:0 0 20px rgba(255,176,58,.65),0 4px 16px rgba(0,0,0,.8);
+    animation:chainQFloat 3.2s ease-in-out infinite}
+  .chainQ.cq1{left:-.62em;top:-.08em;font-size:clamp(44px,9vh,84px);
+    color:#ffb03a;transform:rotate(-14deg)}
+  .chainQ.cq2{right:-.58em;top:-.16em;font-size:clamp(56px,11vh,104px);
+    transform:rotate(11deg);animation-delay:.7s}
+  .chainQ.cq3{left:-1.15em;bottom:-.04em;font-size:clamp(30px,5.5vh,52px);
+    opacity:.75;transform:rotate(9deg);animation-delay:1.3s}
+  .chainQ.cq4{right:-1.2em;bottom:.02em;font-size:clamp(34px,6.5vh,62px);
+    color:#ffd76a;opacity:.9;transform:rotate(-9deg);animation-delay:.4s}
+  .chainQ.cq5{left:50%;top:-.52em;margin-left:-.28em;
+    font-size:clamp(26px,4.8vh,46px);opacity:.6;transform:rotate(6deg);
+    animation-delay:1.8s}
+  @keyframes chainPulse{0%,100%{transform:scale(1);opacity:.94}
+    50%{transform:scale(1.045);opacity:1}}
+  @keyframes chainQFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+  @media (prefers-reduced-motion:reduce){
+    .chainSym,.chainQ{animation:none}}
+  .chainHeroTitle{font-family:"Shippori Mincho B1",serif;font-weight:800;
+    font-size:clamp(32px,6.2vh,54px);letter-spacing:.34em;text-indent:.34em;
+    line-height:1.15;color:#ffe9c9;text-shadow:0 4px 18px rgba(0,0,0,.8)}
+  .chainHeroLine{margin-top:7px;font-size:clamp(12.5px,2vh,16px);font-weight:700;
+    letter-spacing:.14em;color:#ffb03a;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+  .chainHeroBest{display:inline-block;margin-top:12px;padding:5px 20px;
+    border:1px solid rgba(255,215,106,.75);border-radius:999px;
+    background:rgba(96,52,20,.72);font-size:clamp(13px,2.1vh,17px);
+    font-weight:800;letter-spacing:.12em;color:#ffe9c9}
+  .chainHeroBest b{color:#ffd76a;font-size:1.28em;font-variant-numeric:tabular-nums}
+  /* short landscape band: ∞ beside the text so nothing is squeezed out */
+  body.forceLand #chainHero,body.landShort #chainHero{
+    flex-direction:row;gap:26px}
+  body.forceLand .chainSym,body.landShort .chainSym{font-size:clamp(72px,26vh,128px)}
+  body.forceLand .chainHeroTitle,body.landShort .chainHeroTitle{
+    font-size:clamp(28px,8vh,40px)}
+  body.forceLand .chainHeroBest,body.landShort .chainHeroBest{margin-top:9px}
   /* monster overview: name (+stars) and a single line only */
   #startOv .questCard{width:min(500px,100%);padding:11px 18px 10px}
   #startOv .questCard p,#startOv .ovMeta{display:none!important}
@@ -856,9 +951,9 @@
   #workOv.mode-record .sec-work{display:none}
   #workOv.mode-work .sec-record,#workOv.mode-work #btnWipe{display:none}
   @media (max-width:640px){
-    .headBtn{width:42px;height:42px}
-    .headBtn svg{width:24px;height:24px}
-    .headBtns{gap:6px}
+    .headBtn{width:38px;height:42px}
+    .headBtn svg{width:23px;height:23px}
+    .headBtns{gap:5px}
     #startOv .questCard{padding:7px 12px 6px}
     #weaponOps{min-height:34px;padding:2px 4px 2px 12px;border-radius:999px;font-size:11.5px}
     #btnStart{min-height:58px;font-size:23px}
@@ -886,9 +981,11 @@
     <div class="barWrap" id="dualGaugeWrap"><div class="bar st"><i id="dualGaugeFill"></i><span id="dualGaugeLabel">連撃ゲージ</span></div></div>
     <div id="vitalRow">
       <span class="itemChip" id="weaponChip">大剣・防御力120</span>
+      <span class="itemChip" id="chainChip">∞ 1頭目</span>
     </div>
   </div>
-  <div id="timerBox"><small>QUEST TIME</small><div id="timer">5:00</div></div>
+  <div id="timerBox"><small id="timerLabel">QUEST TIME</small><div id="timer">5:00</div></div>
+  <div id="coolBox"><div class="coolNext" id="coolNext"></div><div class="coolNum" id="coolNum">10</div><div class="coolSub">回復の時間じゃ</div></div>
   <div id="topBtns">
     <button class="iconBtn" id="btnMute" aria-label="音声オン・オフ">♪</button>
     <button class="iconBtn" id="btnFs" aria-label="横画面・全画面">⛶</button>
@@ -928,6 +1025,7 @@
         <span class="questTag" id="questTag">討伐クエスト</span>
       </div>
       <div class="headBtns">
+        <button class="headBtn" id="btnChain" style="display:none" aria-label="連続狩猟（力尽きるまで連続討伐）" aria-pressed="false" title="連続狩猟"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 15.6c-2.1 0-3.6-1.6-3.6-3.6S5.5 8.4 7.6 8.4c3.1 0 5.7 7.2 8.8 7.2 2.1 0 3.6-1.6 3.6-3.6S18.5 8.4 16.4 8.4c-3.1 0-5.7 7.2-8.8 7.2z"/></svg></button>
         <button class="headBtn on" id="btnOtomo" aria-label="もふまる設定" title="もふまる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10.5 4.6 4.8 9 7.2M18.5 10.5l.9-5.7L15 7.2"/><ellipse cx="12" cy="14.2" rx="7" ry="5.8"/><circle class="fillDot" cx="9.2" cy="13.6" r="1.15"/><circle class="fillDot" cx="14.8" cy="13.6" r="1.15"/><path d="M10.9 16.6h2.2M12 16.6v1M2.8 15.2l3 .5M3.4 18l2.8-.6M21.2 15.2l-3 .5M20.6 18l-2.8-.6"/></svg></button>
         <button class="headBtn" id="btnWorkshop" aria-label="工房" title="工房"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 3.6 20.4 10.2 16.9 13.7 10.3 7.1z"/><path d="M10.3 7.1 8.2 5l2.1-2.1 3.5 3.5M11.6 12.4 4 20"/></svg></button>
         <button class="headBtn" id="btnRecords" aria-label="狩猟記録" title="記録"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M15 3v5.2L13 6.7l-2 1.5V3M9.2 12.4h5.6M9.2 15.8h5.6"/></svg></button>
@@ -992,6 +1090,23 @@
       <button class="bigBtn" id="btnStart">出発する</button>
     </div>
   </div>
+  <!-- 連続狩猟 ON: replaces the selected-monster graphic, centred on
+       the whole screen (see .chainMode CSS / refreshMetaUI). Direct
+       child of #startOv so left/top 50% is the screen centre, and
+       the ？ ring around ∞ says the next head is random. -->
+  <div id="chainHero">
+    <div class="chainSymWrap" aria-hidden="true">
+      <span class="chainQ cq1">？</span><span class="chainQ cq2">？</span>
+      <span class="chainQ cq3">？</span><span class="chainQ cq4">？</span>
+      <span class="chainQ cq5">？</span>
+      <div class="chainSym">∞</div>
+    </div>
+    <div class="chainHeroText">
+      <div class="chainHeroTitle">連続狩猟</div>
+      <div class="chainHeroLine">力尽きるまで連続討伐・全12種完全ランダム</div>
+      <div><span class="chainHeroBest" id="chainHeroBest"></span></div>
+    </div>
+  </div>
 </div>
 
 <div class="overlay hidden" id="resultOv">
@@ -1001,7 +1116,7 @@
       <div class="rankBig" id="rankBig">S</div>
       <div id="rankNote"></div>
       <div class="statGrid">
-        <div><b>クリアタイム</b><span id="stTime">-</span></div>
+        <div><b id="stTimeLabel">クリアタイム</b><span id="stTime">-</span></div>
         <div><b>与ダメージ</b><span id="stDmg">-</span></div>
         <div><b>部位破壊</b><span id="stParts">-</span></div>
         <div><b>被弾回数</b><span id="stHits">-</span></div>
@@ -1037,6 +1152,7 @@
       </div>
       <div class="workSec sec-record">
         <h3 id="recordHead">記録 ― モンスター × 武器</h3>
+        <div id="chainRecord"></div>
         <div id="recordTable"></div>
       </div>
       <div class="saveNote sec-record" id="saveNote"></div>
@@ -3042,7 +3158,7 @@ var MONSTERS=[
  {id:"vel",field:"castle",par:225,epi:"終焉を告げる者",name:"黒焔龍ヴェル・ボレス",kind:"古龍種・劫火",color:"#ff3a1a",diff:5,finalBoss:true,scale:1.3,rareChance:.8,
   target:"◆ 焼け落ちた城跡に君臨する、終焉の黒龍",place:"終焉の城跡・中庭",reward:"42,000 z",
   desc:"全ての狩りを終えた者の前にだけ現れる最終決戦。劫火の火球と薙ぎ払いブレス、咆哮の衝撃波に曲がる突進――あらゆる大技を併せ持つ。体力が減ると胸の劫火核が燃え上がり、さらに速く、さらに重くなる。装備を限界まで鍛えて挑め。",
-  hp:8580 /* base 6600 x1.3 (was x1.5) */,dmg:1.48,spd:1.12,poise:780,parts:{head:760,wing:700,tail:720},
+  hp:11154 /* 8580 x1.3; computeQ's low-rank multiplier applies on top */,dmg:1.48,spd:1.12,poise:780,parts:{head:988,wing:910,tail:936},
   partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"hellfire",projSpeed:25,roarShock:true,steerCharge:true,
   breathColors:[0xff3a1a,0xffa028],
   headF:6.4,headY:5.6,anchor:{headF:5.8,headY:5.2,tailF:-7.6,tailY:3.6,wingX:4.6,wingY:4.4},
@@ -3143,20 +3259,33 @@ var Q=null;
 function computeQ(){
   var rewardNum=parseInt(String(cfg.reward).replace(/[^0-9]/g,""),10)||0;
   /* 上位補正: high-rank monsters hit 1.3x harder, take damage through
-     1.3x defence (damageDragon divides by Q.def) and carry 1.5x HP.
+     1.3x defence (damageDragon divides by Q.def) and carry 1.5x HP,
+     with a further 1.2x on top of that.
      Low-rank monsters (the five plus ヴェル・ボレス) carry 1.3x HP.
      Part HP scales with HP in both cases, so breaks land at the same
      point in the hunt. Par stretches a little less than the raw
      high-rank toughness, because the Lv6-10 gear this unlocks claws
      most of the defence back. */
-  var high=cfg.rank==="high";
-  var hpMul=high?1.5:1.3;
+  /* 連続狩猟: every monster fights at high-rank spec, low-rank ones
+     and ヴェル・ボレス included (CHAIN is declared below; the typeof
+     guard covers the boot-time call). Every 12 heads the loop rises:
+     heads 13-24 fight at HP and attack x1.2, heads 25-36 at x1.2^2,
+     and so on (CHAIN.idx is the 0-based head count, already advanced
+     by spawnNextChainHead before this runs). Part HP rides hpMul, so
+     breaks land at the same point in the hunt. The multipliers stay
+     internal: the UI shows only the loop count （2周目 etc.). */
+  var inChain=typeof CHAIN!=="undefined"&&!!CHAIN;
+  var high=cfg.rank==="high"||inChain;
+  var loop=inChain?Math.floor(CHAIN.idx/12):0;
+  var loopMul=Math.pow(1.2,loop);
+  var hpMul=(high?1.5*1.2:1.3)*loopMul;
   /* bringing the otomo along: monster HP (part HP too, so breaks land
      at the same point in the hunt) x1.2. SAVE is not loaded yet on the
      first computeQ() at boot; selectMonster recomputes before play. */
   var oto=(typeof SAVE!=="undefined"&&SAVE&&SAVE.otomo&&SAVE.otomo.on)?1.2:1;
   Q={
-    hp:Math.round(cfg.hp*hpMul*oto),dmg:cfg.dmg*(high?1.3:1),
+    hp:Math.round(cfg.hp*hpMul*oto),dmg:cfg.dmg*(high?1.3:1)*loopMul,
+    loop:loop,loopMul:loopMul,
     def:high?1.3:1,spd:cfg.spd,poise:cfg.poise,
     parts:{head:Math.round(cfg.parts.head*hpMul*oto),
            wing:Math.round(cfg.parts.wing*hpMul*oto),
@@ -3622,6 +3751,14 @@ function updateTelegraphs(dt){
 }
 
 /* ================= game state ================= */
+/* 連続狩猟: chainMode is the quest-board toggle (unlocked once
+   ヴェル・オリジン falls); CHAIN is the live endless run (null on a
+   normal single hunt). Monsters come up fully random from all twelve
+   at high-rank spec, with no time limit: the run ends only when the
+   hunter falls. HP, potions, flashes and the otomo carry across
+   heads, a 10-second breather sits between heads, and each head's
+   loot/reward/record is banked as it falls. */
+var chainMode=false,CHAIN=null;
 var G={
   mode:"menu",            /* menu | fight | paused | won | lost */
   time:0,questTime:300,elapsed:0,shake:0,hitstop:0,slowmo:1,
@@ -3631,7 +3768,7 @@ var G={
 var H={pos:new THREE.Vector3(0,0,16),heading:Math.PI,hp:150,maxHp:150,st:100,
   potions:6,flashes:3,action:null,actionT:0,combo:-1,charge:0,charging:false,
   iframes:0,hurtT:0,vel:new THREE.Vector3(),rollDir:new THREE.Vector3(),dead:false,
-  attackHitDone:false,attackHit2Done:false,rollHitDone:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,
+  attackHitDone:false,attackHit2Done:false,rollHitStage:0,rollHitNextT:0,rollBuff:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,
   sheath:false,counterWindow:0,counterPending:null,counterSlow:false,isDraw:false,isCounter:0,chain:0,chainT:0,
   counterReleaseBuf:0,chargeBuf:0,chargeBufAt:0,counterDelay:0,counterDelayPower:0,counterHitQueue:[],
   bladeSheathed:false,resheathDone:false,resheathOff:0,resheathStepDone:false,resheathSlideDone:false,
@@ -3695,13 +3832,38 @@ function updateHUD(){
         H.sheath?"納 刀 構 え":H.gauge>=40?"抜刀ゲージ・強化可":"抜刀ゲージ";
     }
   }
+  var cc=$("chainChip");
+  if(CHAIN){cc.style.display="inline-block";
+    var loopLbl=chainLoopLabel(CHAIN.idx);
+    cc.textContent=CHAIN.cool>0
+      ?"∞ 討伐"+CHAIN.kills.length+"頭"
+      :"∞ "+(loopLbl?loopLbl+"・":"")+(CHAIN.idx+1)+"頭目・討伐"+CHAIN.kills.length}
+  else cc.style.display="none";
+  var coolBox=$("coolBox");
+  if(CHAIN&&CHAIN.cool>0&&!H.dead){
+    coolBox.classList.add("show");
+    $("coolNum").textContent=Math.max(1,Math.ceil(CHAIN.cool));
+    /* the next head is idx+1 (0-based): name its loop from 2周目 on,
+       so crossing a 12-head boundary is visible during the breather */
+    var nextLoop=chainLoopLabel(CHAIN.idx+1);
+    $("coolNext").textContent="次は "+(CHAIN.next?CHAIN.next.name:"？？？")+
+      (nextLoop?"（"+nextLoop+"）":"");
+  }else coolBox.classList.remove("show");
   $("potionCount").textContent=H.potions;
   $("potionCount").classList.toggle("empty",H.potions<=0);
   $("flashCount").textContent=H.flashes;
   $("flashCount").classList.toggle("empty",H.flashes<=0);
-  var t=Math.max(0,Math.ceil(G.questTime));
-  $("timer").textContent=Math.floor(t/60)+":"+("0"+(t%60)).slice(-2);
-  $("timer").className=G.questTime<60?"low":"";
+  if(CHAIN){
+    /* endless: no clock to beat, the timer counts survival time up */
+    $("timerLabel").textContent="∞ 連続狩猟";
+    $("timer").textContent=fmtClock(G.elapsed);
+    $("timer").className="";
+  }else{
+    $("timerLabel").textContent="QUEST TIME";
+    var t=Math.max(0,Math.ceil(G.questTime));
+    $("timer").textContent=Math.floor(t/60)+":"+("0"+(t%60)).slice(-2);
+    $("timer").className=G.questTime<60?"low":"";
+  }
   var st=$("bossStatus");
   if(D.dead){st.textContent="";st.className=""}
   else if(D.state==="powder"){st.textContent="― 粉塵散布 ―";st.className="rage"}
@@ -3823,6 +3985,8 @@ var saveOK=false;        /* at least one durable store verified */
 var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
   return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false,
+    /* 連続狩猟 record: best / most recent kill count and run count */
+    chain:{best:0,last:0,runs:0},
     otomo:{on:true,fur:"milk",name:"もふまる",type:"bomber",omni:false}};
 }
 function normalizeSave(d){
@@ -3856,6 +4020,11 @@ function normalizeSave(d){
     f.tut=pastHunts>0;
   }else f.tut=!!d.tut;
   f.hr=!!d.hr;
+  if(d.chain&&typeof d.chain==="object"){
+    f.chain.best=Math.max(0,Math.floor(+d.chain.best||0));
+    f.chain.last=Math.max(0,Math.floor(+d.chain.last||0));
+    f.chain.runs=Math.max(0,Math.floor(+d.chain.runs||0));
+  }
   if(d.otomo&&typeof d.otomo==="object"){
     f.otomo.on=d.otomo.on!==false;
     if(["milk","chatora","kuro","gray"].indexOf(d.otomo.fur)>=0)
@@ -3877,6 +4046,7 @@ function saveScore(f){
   Object.keys(f.records).forEach(function(k){
     n+=f.records[k].hunts+f.records[k].wins*10;
   });
+  if(f.chain)n+=f.chain.best*10+f.chain.runs;
   return n;
 }
 function saveIsNewer(a,b){ /* is a strictly better than b? */
@@ -3903,6 +4073,12 @@ function mergeSaves(a,b){
   f.armor=Math.max(a.armor,b.armor);
   f.tut=!!(a.tut||b.tut);
   f.hr=!!(a.hr||b.hr);
+  /* 連続狩猟: best / runs are progress (better copy wins); the most
+     recent count follows the newer copy, like the otomo settings */
+  f.chain={
+    best:Math.max((a.chain&&a.chain.best)||0,(b.chain&&b.chain.best)||0),
+    runs:Math.max((a.chain&&a.chain.runs)||0,(b.chain&&b.chain.runs)||0),
+    last:((a.t>=b.t?a:b).chain||{}).last||0};
   /* otomo settings are a preference, not progress: newest copy wins */
   var otoSrc=(a.t>=b.t?a:b).otomo;
   if(otoSrc)f.otomo={on:otoSrc.on!==false,fur:otoSrc.fur||"milk",
@@ -3932,7 +4108,9 @@ function mergeSaves(a,b){
 }
 var RANK_ORDER_SAVE={S:4,A:3,B:2,C:1};
 function saveHasProgress(f){
-  return !!(f&&(f.hr||f.zenny>0||f.armor>1||Object.keys(f.mats).length||
+  return !!(f&&(f.hr||f.zenny>0||f.armor>1||
+    (f.chain&&(f.chain.best>0||f.chain.runs>0))||
+    Object.keys(f.mats).length||
     Object.keys(f.records).length||
     WEAPON_IDS.some(function(id){return f.weapons[id]>1})));
 }
@@ -4300,6 +4478,126 @@ var boardRank="low";
 function boardMonsters(){
   return MONSTERS.filter(function(m){return (m.rank||"low")===boardRank});
 }
+/* ================= 連続狩猟 (endless chain) =================
+   Unlocked once 白焔龍ヴェル・オリジン has fallen; the ∞ toggle stays
+   hidden until then, like the 上位 tab before ヴェル・ボレス falls.
+   No time limit and no fixed line-up: each head is drawn fully at
+   random from all twelve monsters (the same one twice in a row is
+   fine) and every one of them fights at high-rank spec (computeQ).
+   Hunter HP / potions / flashes and the otomo's HP carry over,
+   stamina refills between heads, and a 10-second breather after each
+   kill is the window to drink. The run ends only when the hunter
+   falls; the kill count is the record (SAVE.chain). */
+var MON_ABBR={vol:"ヴォル",rai:"ライガン",kush:"クシャ",dia:"ディア",
+  tig:"ティガ",vel:"ヴェル・ボレス",vol2:"ヴォル亜種",narga:"ナルガ",
+  gou:"ゴウライガン",teo:"テオリア",joe:"ジョーガル",origin:"オリジン"};
+function abbrOf(m){return MON_ABBR[m.id]||m.name}
+function chainUnlocked(){return clearedMon("origin")}
+function chainBest(){return (SAVE.chain&&SAVE.chain.best)||0}
+/* fully random from the whole roster, repeats allowed */
+function chainPick(){
+  return MONSTERS[Math.floor(Math.random()*MONSTERS.length)];
+}
+/* loop （周回） of a 0-based head index: heads 1-12 are loop 0 （1周目）,
+   13-24 loop 1 （2周目）, ... computeQ turns the loop into the internal
+   HP / attack multiplier; the label is all the UI ever shows, and
+   only from the second loop on, so the first loop reads as before. */
+function chainLoopLabel(idx){
+  var loop=Math.floor(idx/12);
+  return loop>0?(loop+1)+"周目":"";
+}
+function chainLine(){
+  var best=chainBest();
+  return "∞ 全12種ランダム・力尽きるまで連続討伐"+
+    (best>0?"（最高 "+best+"頭）":"｜HP・回復引継ぎ");
+}
+function newChain(returnIdx){
+  return {idx:0,kills:[],cool:0,next:null,rewardTotal:0,
+    returnIdx:(returnIdx==null?cfgIdx:returnIdx),
+    startedBest:chainBest(),newBest:false,recorded:false,result:null,
+    split:{elapsed:0,parts:0,hits:0}};
+}
+/* Bank the head that just fell: its loot, reward money and hunt
+   record (split time / rank against that monster alone) are saved
+   immediately, before the next monster appears. The chain best is
+   written the moment it is passed, so even a closed tab keeps it. */
+function bankChainKill(){
+  var split=G.elapsed-CHAIN.split.elapsed;
+  var score=(Q.par-split)+(G.stats.parts-CHAIN.split.parts)*32-
+    (G.stats.hitsTaken-CHAIN.split.hits)*11;
+  var rank=score>=22?"S":score>=-18?"A":score>=-75?"B":"C";
+  var loot=cfg.loot.slice();
+  if(D.parts.head.broken)loot.push(cfg.partLoot.head);
+  if(D.parts.wing.broken)loot.push(cfg.partLoot.wing);
+  if(D.parts.tail.broken)loot.push(cfg.partLoot.tail);
+  if(Math.random()<Q.rare)loot.push(cfg.rare);
+  grantLoot(loot,Q.rewardStr);
+  loot.push("報酬金 "+Q.rewardStr);
+  var note=recordQuest(true,rank,split);
+  CHAIN.kills.push({name:cfg.name,abbr:abbrOf(cfg),loot:loot,note:note,
+    rank:rank,split:split,reward:Q.rewardNum});
+  CHAIN.rewardTotal+=Q.rewardNum;
+  CHAIN.split={elapsed:G.elapsed,parts:G.stats.parts,hits:G.stats.hitsTaken};
+  if(!SAVE.chain)SAVE.chain={best:0,last:0,runs:0};
+  if(CHAIN.kills.length>SAVE.chain.best){
+    SAVE.chain.best=CHAIN.kills.length;
+    if(CHAIN.kills.length>CHAIN.startedBest)CHAIN.newBest=true;
+    persist();
+  }
+}
+/* Close out a run's record exactly once (death, quit or restart):
+   most-recent count and run count land in the save; the best was
+   already written live by bankChainKill. */
+function finalizeChainRecord(chain){
+  if(!chain)return null;
+  if(chain.recorded)return chain.result;
+  chain.recorded=true;
+  if(!SAVE.chain)SAVE.chain={best:0,last:0,runs:0};
+  SAVE.chain.runs++;
+  SAVE.chain.last=chain.kills.length;
+  if(chain.kills.length>SAVE.chain.best)
+    SAVE.chain.best=chain.kills.length;
+  chain.result={kills:chain.kills.length,best:SAVE.chain.best,
+    prevBest:chain.startedBest,
+    newBest:chain.kills.length>chain.startedBest&&chain.kills.length>0};
+  persist();
+  return chain.result;
+}
+/* After the breather, the next head takes the arena: fresh monster /
+   field / part gauges, hunter back at the start mark with HP,
+   potions, flashes, gauge and the otomo exactly as they were. */
+function spawnNextChainHead(){
+  CHAIN.idx++;
+  cfg=CHAIN.next||chainPick();
+  CHAIN.next=null;CHAIN.cool=0;
+  cfgIdx=MONSTERS.indexOf(cfg);
+  computeQ();
+  MONSTERS.forEach(function(m){m.group.visible=(m===cfg)});
+  dragon=cfg.group;dBody=cfg.body;dRefs=cfg.refs;
+  scene.fog.color.setHex(cfg.fog);
+  applyField(cfg.field||"forest");
+  resetDragonState();
+  clearCombatFx();
+  H.pos.set(0,0,16);H.heading=Math.PI;H.vel.set(0,0,0);
+  H.action=null;H.atkHeld=false;H.charging=false;H.combo=-1;
+  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;
+  H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;
+  H.counterHitQueue=[];H.chain=0;H.chainT=0;setSheathTag(null);
+  H.st=100;H.iframes=Math.max(H.iframes,1.6);
+  /* the split clock for this head starts at its appearance, so the
+     10-second breather never counts against the next hunt */
+  CHAIN.split={elapsed:G.elapsed,parts:G.stats.parts,hits:G.stats.hitsTaken};
+  dragon.position.copy(D.pos);dragon.rotation.set(0,0,0);
+  hunter.position.copy(H.pos);hunter.rotation.set(0,H.heading,0);
+  if(OTO.state!=="down"){OTO.state="follow";OTO.phase=""}
+  OTO.celebrated=false;clearOtomoBombs();
+  G.camYaw=0;G.camPitch=.32;G.shake=.5;
+  setDragonState("roar",cfg.finalBoss?2.4:1.9);
+  var spawnLoop=chainLoopLabel(CHAIN.idx);
+  banner((CHAIN.idx+1)+"頭目",
+    cfg.name+(spawnLoop?" ― "+spawnLoop:""),2100);
+  updateHUD();
+}
 /* Spend n materials from one pool, largest stacks first, so rare
    one-offs are the last to be eaten by a generic upgrade cost. The
    generic 上位 pool excludes rare drops (kept for Lv9-10). */
@@ -4388,7 +4686,7 @@ function recordQuest(won,rank,elapsed){
       newBest?"★ NEW RECORD！最速タイム更新":
       rankUp?"★ 最高ランク更新！":"記録を保存した（討伐 "+r.wins+" 回目）";
     /* announce unlocks, or how close the next one is */
-    if(cfg.id==="origin"&&first)note="★★★★ 始原を討ち果たした！白焔龍ヴェル・オリジン討伐";
+    if(cfg.id==="origin"&&first)note="★★★★ 始原を討ち果たした！白焔龍ヴェル・オリジン討伐 ／ ★★★★ ∞ 連続狩猟解放！クエストボードの∞ボタンから、力尽きるまで連続討伐じゃ";
     else if(cfg.id==="vel"&&first&&!highWas)
       note="★★★ 終焉を討ち果たした！／ ★★★ 上位クエスト解放ボタンが現れたぞい／ 工房でLv5→6上限突破もできる（ヴェル・ボレス素材を集めよ）";
     else if(!originWas&&originUnlocked())
@@ -4475,9 +4773,14 @@ function otomoName(){
   return (typeof n==="string"&&n.trim())?n.trim():"もふまる";
 }
 /* hunter below a third of HP: the horn becomes the cat's whole job
-   (never for the bomber cat, which does not heal at all) */
+   (never for the bomber cat, which does not heal at all). The
+   連続狩猟 breather counts as fight time for the horn: the corpse is
+   down, but the next head is ten seconds out. */
+function otomoHealWindow(){
+  return !D.dead||!!(CHAIN&&CHAIN.cool>0);
+}
 function otomoUrgentHeal(){
-  return otomoType().canHeal&&!H.dead&&!D.dead&&H.hp<H.maxHp/3;
+  return otomoType().canHeal&&!H.dead&&otomoHealWindow()&&H.hp<H.maxHp/3;
 }
 var OTO={
   pos:new THREE.Vector3(2,0,17.5),heading:Math.PI,state:"follow",phase:"",t:0,
@@ -5051,11 +5354,14 @@ function otomoDanger(){
     if(Math.abs(angDiff(D.heading,a))<.55)dmg=32;
   }
   else if(st==="roar"&&cfg.roarShock&&D.t>.5&&D.t<.95&&d<8.5)dmg=18;
-  if(dmg)return {pos:D.pos,dmg:dmg*(cfg.rank==="high"?1.3:1)};
+  /* same attack scaling the hunter takes: high-rank spec in 連続狩猟
+     for every monster, times the loop multiplier (Q.loopMul) */
+  var atkMul=((cfg.rank==="high"||CHAIN)?1.3:1)*((Q&&Q.loopMul)||1);
+  if(dmg)return {pos:D.pos,dmg:dmg*atkMul};
   for(var i=0;i<projectiles.length;i++){
     var p=projectiles[i].m.position;
     if(p.y<2.2&&Math.hypot(OTO.pos.x-p.x,OTO.pos.z-p.z)<1.7)
-      return {pos:p,dmg:16*(cfg.rank==="high"?1.3:1)};
+      return {pos:p,dmg:16*atkMul};
   }
   return null;
 }
@@ -5228,7 +5534,7 @@ function updateOtomo(dt){
     }
   }else{ /* follow */
     if(OTO.tripCd>0)OTO.tripCd-=dt;
-    var wantHeal=type.canHeal&&!H.dead&&!D.dead&&H.hp<=H.maxHp*type.healAt;
+    var wantHeal=type.canHeal&&!H.dead&&otomoHealWindow()&&H.hp<=H.maxHp*type.healAt;
     /* below a third the cat seeks the hunter even while the horn is
        still cooling down, and does nothing else until it has blown */
     var seekHeal=wantHeal&&(urgent||OTO.healCd<=0);
@@ -5624,15 +5930,68 @@ function refreshMetaUI(){
   chip.textContent=WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon)+(weapon==="dual"?"・高速":"");
   chip.classList.toggle("lowDef",weapon==="bow");
   document.body.classList.toggle("highRank",boardRank==="high");
-  $("questTag").textContent=boardRank==="high"?"上位討伐クエスト":"討伐クエスト";
+  /* 連続狩猟 unlocks when ヴェル・オリジン falls; until then the ∞
+     toggle does not exist on the board at all (same rule as the 上位
+     tab before ヴェル・ボレス), and a stale on-state is dropped */
+  if(chainMode&&!chainUnlocked())chainMode=false;
+  $("questTag").textContent=chainMode
+    ?"∞ 連続狩猟"
+    :(boardRank==="high"?"上位討伐クエスト":"討伐クエスト");
+  var chainBtn=$("btnChain");
+  if(chainBtn){
+    chainBtn.style.display=chainUnlocked()?"":"none";
+    chainBtn.classList.toggle("on",chainMode);
+    chainBtn.setAttribute("aria-pressed",String(chainMode));
+    chainBtn.setAttribute("aria-label",
+      "連続狩猟（力尽きるまで連続討伐）"+(chainMode?"・オン":"・オフ"));
+  }
+  /* 連続狩猟 ON swaps the whole centre of the board to the mode's
+     own display (big ∞ + best run) and dims the monster strip;
+     OFF brings the selected monster back exactly as it was */
+  $("startOv").classList.toggle("chainMode",chainMode);
+  $("detailWrap").setAttribute("aria-label",chainMode
+    ?"連続狩猟。力尽きるまで連続討伐、全12種完全ランダム"
+    :"モンスター概要。左右スワイプで切り替え");
+  var chRec=SAVE.chain||{best:0,last:0,runs:0};
+  $("chainHeroBest").innerHTML=chRec.best>0
+    ?"自己ベスト <b>"+chRec.best+"頭</b>討伐"+
+      (chRec.runs>0?"・挑戦 "+chRec.runs+"回":"")
+    :"自己ベスト ― まだ挑戦しておらん";
+  if(chainMode){
+    /* the next monster is random, so the overview names the mode,
+       not whichever monster happens to stand behind it */
+    $("qName").textContent="∞ 連続狩猟";
+    $("qDiff").textContent="★★★★★＋";
+    $("qTarget").textContent=chainLine();
+    $("qTarget").classList.add("chainLine");
+  }else{
+    /* restore the selected monster's overview after 連続狩猟 */
+    if(bossLocked(cfg)){
+      $("qName").textContent="？？？？？？";
+      $("qDiff").textContent="★★★★★＋";
+      $("qTarget").textContent=cfg.id==="origin"
+        ?"◆ 上位の全モンスターを討伐した者だけが挑める始原決戦"
+        :"◆ 全モンスターを討伐した者だけが挑める最終決戦";
+    }else{
+      $("qName").textContent=cfg.name;
+      $("qDiff").textContent=(cfg.rank==="high"?"上位 ":"")+
+        "★★★★★".slice(0,cfg.diff)+"☆☆☆☆☆".slice(0,5-cfg.diff)+
+        (cfg.finalBoss?"＋":"");
+      $("qTarget").textContent=cfg.target;
+    }
+    $("qTarget").classList.remove("chainLine");
+  }
   var cards=$("monsterGrid").children;
   boardMonsters().forEach(function(m,i){
     if(!cards[i])return;
     var r=recOf(m.id,weapon),kind=cards[i].children[3];
     var locked=bossLocked(m);
     cards[i].classList.toggle("locked",locked);
-    cards[i].classList.toggle("sel",m===cfg);
-    cards[i].setAttribute("aria-selected",String(m===cfg));
+    /* in 連続狩猟 no card is "the" selection: drop the highlight and
+       disable the strip so it reads as inert, not choosable */
+    cards[i].classList.toggle("sel",!chainMode&&m===cfg);
+    cards[i].setAttribute("aria-selected",String(!chainMode&&m===cfg));
+    cards[i].disabled=chainMode;
     cards[i].children[0].textContent=locked?(m.id==="origin"?"始原の気配":"終焉の気配"):m.epi;
     cards[i].children[1].textContent=locked?"？？？？？？":m.name;
     cards[i].children[2].textContent=(m.rank==="high"?"上位・危険度":"危険度")+
@@ -5659,10 +6018,19 @@ function refreshMetaUI(){
   $("tabHigh").classList.toggle("on",boardRank==="high");
   $("tabLow").setAttribute("aria-selected",String(boardRank!=="high"));
   $("tabHigh").setAttribute("aria-selected",String(boardRank==="high"));
+  /* rank choice is meaningless in 連続狩猟 (every head is random) */
+  $("tabLow").disabled=chainMode;
+  $("tabHigh").disabled=chainMode;
+  hrBtn.disabled=chainMode;
   refreshOtomoUI();
-  var startBtn=$("btnStart"),lockedSel=bossLocked(cfg);
+  var startBtn=$("btnStart");
+  /* in 連続狩猟 the selected card is irrelevant (fully random), so a
+     locked selection never blocks departure */
+  var lockedSel=!chainMode&&bossLocked(cfg);
   startBtn.disabled=lockedSel;
-  startBtn.textContent=lockedSel?"🔒 未解放":"出発する";
+  startBtn.classList.toggle("chainStart",chainMode&&!lockedSel);
+  startBtn.textContent=lockedSel?"🔒 未解放":
+    chainMode?"∞ 連続狩猟へ出発":"出発する";
 }
 
 /* ---------- workshop UI ---------- */
@@ -5746,6 +6114,14 @@ function renderWorkshop(){
     b.textContent="×"+SAVE.mats[n];c.appendChild(b);ml.appendChild(c);
   });
   $("recordHead").textContent="記録 ― モンスター × 武器";
+  var cr=$("chainRecord"),ch=SAVE.chain||{best:0,last:0,runs:0};
+  if(chainUnlocked()||ch.best>0||ch.runs>0){
+    cr.innerHTML="∞ 連続狩猟 ― 最高 <b>"+ch.best+"頭</b>"+
+      (ch.runs>0?"／直近 "+ch.last+"頭／挑戦 "+ch.runs+"回"
+                :"／まだ挑戦しておらん");
+  }else{
+    cr.textContent="∞ 連続狩猟 ― 白焔龍ヴェル・オリジン討伐で解放";
+  }
   var rt=$("recordTable");rt.innerHTML="";
   var table=document.createElement("table");table.className="recTable";
   var head=document.createElement("tr");
@@ -6193,7 +6569,10 @@ function resolveHunterHit(rollHit,counterHit){
     if(dd<a.rad+2.2&&dd<bestD){bestD=dd;best=a}
   });
   if(!best)best=anchors[4];
-  var base=rollHit?26*(H.gaugeBuff?1.45:1):
+  /* rollHit carries the dodge slash's base damage directly: 26 plain,
+     or in 鬼人化 three cuts of 15.08 / 18.85 / 22.62 (shares .4/.5/.6
+     of the old single 26x1.45=37.7, totalling exactly 56.55 = 150%) */
+  var base=rollHit?(typeof rollHit==="number"?rollHit:26*(H.gaugeBuff?1.45:1)):
     dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):
     tachi?(counterHit?COUNTER_TRIPLE_BASE[counterHit-1]*.6:H.isCounter?132*.6:H.isDraw?64:[31,35,40,52][H.combo]):
     /* greatsword attack +3% (normal combo and charged slash alike;
@@ -6217,6 +6596,13 @@ function resolveHunterHit(rollHit,counterHit){
 }
 function damageDragon(dmg,part,pos,crit,opts){
   if(D.dead)return;
+  /* ヴェル・オリジン's event breath: from the start of the charge
+     (after flying out to the perch) until the sweeps finish, the
+     monster takes no damage at all -- bow, melee and otomo alike,
+     since every hit funnels through here. Part HP and poise are
+     untouched too. The fly-out, the return and the panting opening
+     after landing stay vulnerable. */
+  if(D.state==="apoc"&&D.t>=APOC.tCharge&&D.t<APOC.tRet)return;
   /* Q.def is the 上位 defence correction (x1.3 on high rank, x1 below).
      The otomo's slashes are flat: no weapon-level attack multiplier. */
   var isOtomo=!!(opts&&opts.otomo);
@@ -6335,10 +6721,27 @@ function damageDragon(dmg,part,pos,crit,opts){
     D.hp=0;D.dead=true;
     setDragonState("death",3);
     SFX.roar();triggerRoarFx();buzz([50,40,50,40,130]);
-    banner("討伐完了",cfg.epi+"は地に伏した",2600);
     G.slowmo=.35;
     setTimeout(function(){G.slowmo=1},1100);
-    setTimeout(showResult,2700);
+    if(CHAIN){
+      /* bank this head at once, then the 10-second breather: the next
+         monster is already drawn (and named, so the hunter can plan
+         the drink), stray projectiles / powder are cleared, and HP /
+         potions / flashes carry over exactly as they stand */
+      bankChainKill();
+      CHAIN.next=chainPick();
+      CHAIN.cool=10;
+      clearCombatFx();clearPowder();clearOtomoBombs();
+      H.iframes=Math.max(H.iframes,3);
+      var nextLoopLbl=chainLoopLabel(CHAIN.idx+1);
+      banner("討伐 "+CHAIN.kills.length+"頭",
+        "次は "+CHAIN.next.name+(nextLoopLbl?"（"+nextLoopLbl+"）":"")+
+        " ― 10秒後に出現",2600);
+      updateHUD();
+    }else{
+      banner("討伐完了",cfg.epi+"は地に伏した",2600);
+      setTimeout(showResult,2700);
+    }
   }
   updateHUD();
 }
@@ -6351,7 +6754,11 @@ function breakPart(part,pos){
   $({head:"partHead",wing:"partWing",tail:"partTail"}[part]).classList.add("broken");
   D.poise+=170*WEAPONS[weapon].poiseMul;
 }
-function rollCost(){return (weapon==="dual"&&H.gaugeBuff)?7:12}
+/* dual blades stamina costs are x0.7 across the board (roll, held
+   combo drain, sprint); other weapons keep the plain costs */
+function rollCost(){
+  return weapon==="dual"?(H.gaugeBuff?4.9:8.4):12;
+}
 function flashStamina(){
   var bar=$("stFill").parentNode;
   bar.classList.remove("lowSt");void bar.offsetWidth;bar.classList.add("lowSt");
@@ -6371,7 +6778,9 @@ function tryDodge(){
   if(mv.lengthSq()>.05)H.rollDir.copy(mv).normalize();
   else H.rollDir.set(Math.sin(H.heading),0,Math.cos(H.heading));
   H.heading=Math.atan2(H.rollDir.x,H.rollDir.z);
-  H.action="roll";H.actionT=0;H.rollHitDone=false;H.iframes=Math.max(H.iframes,.42);
+  H.action="roll";H.actionT=0;H.rollHitStage=0;H.rollHitNextT=.06;
+  H.rollBuff=weapon==="dual"&&H.gaugeBuff;
+  H.iframes=Math.max(H.iframes,.42);
   if(weapon==="sword")setTrueChargeReady(false);
   SFX.roll();
   /* dual blades: the dodge is a spinning slash (attack判定あり) and
@@ -6492,7 +6901,9 @@ function hurtHunter(dmg,fromPos,knock,force){
   spawnDmgNum(H.pos.clone().add(new THREE.Vector3(0,2.3,0)),"-"+dmg,"hurt");
   if(H.hp<=0){
     H.hp=0;H.dead=true;
-    banner("力尽きた","クエスト失敗…",2400);
+    banner("力尽きた",CHAIN
+      ?"連続狩猟終了 ― "+CHAIN.kills.length+"頭討伐"
+      :"クエスト失敗…",2400);
     SFX.lose();
     setTimeout(showResult,2100);
   }
@@ -6996,14 +7407,9 @@ addEventListener("wheel",function(e){
 },{passive:false});
 
 /* ================= flow ================= */
-function resetGame(){
-  H.pos.set(0,0,16);H.heading=Math.PI;H.hp=H.maxHp;H.st=100;
-  H.potions=6;H.flashes=3;H.action=null;H.dodgeBuf=0;H.combo=-1;H.comboT=0;H.atkHeld=false;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;H.iframes=0;H.dead=false;
-  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];H.chain=0;H.chainT=0;setSheathTag(null);
-  H.bladeSheathed=false;H.resheathDone=false;hRefs.tachi.rotation.z=0;
-  hRefs.tachi.visible=weapon==="tachi";hRefs.scabbard.visible=weapon==="tachi";
-  H.isTrueCharge=false;setTrueChargeReady(false);
-  H.vel.set(0,0,0);H.charging=false;
+/* Fresh monster state for cfg/Q: shared by a quest start and by the
+   next head of a 連続狩猟 (which must not touch the hunter). */
+function resetDragonState(){
   D.pos.set(0,0,-12);D.heading=0;D.maxHp=Q.hp;D.hp=Q.hp;D.poise=0;D.poiseMax=Q.poise;
   dragon.scale.setScalar(Q.scale);
   D.enraged=!!cfg.alwaysEnraged;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
@@ -7035,10 +7441,23 @@ function resetGame(){
   refreshPartChips();
   $("bossEpi").textContent=cfg.epi;
   $("bossMonName").textContent=cfg.name;
+}
+function clearCombatFx(){
   projectiles.forEach(function(pr){scene.remove(pr.m)});projectiles.length=0;
   arrows.forEach(function(a){scene.remove(a.m)});arrows.length=0;
   hRefs.nock.visible=false;hRefs.setDraw(0);
   dmgNums.forEach(function(d){d.el.remove()});dmgNums.length=0;
+}
+function resetGame(){
+  H.pos.set(0,0,16);H.heading=Math.PI;H.hp=H.maxHp;H.st=100;
+  H.potions=6;H.flashes=3;H.action=null;H.dodgeBuf=0;H.combo=-1;H.comboT=0;H.atkHeld=false;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;H.iframes=0;H.dead=false;
+  clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];H.chain=0;H.chainT=0;setSheathTag(null);
+  H.bladeSheathed=false;H.resheathDone=false;hRefs.tachi.rotation.z=0;
+  hRefs.tachi.visible=weapon==="tachi";hRefs.scabbard.visible=weapon==="tachi";
+  H.isTrueCharge=false;setTrueChargeReady(false);
+  H.vel.set(0,0,0);H.charging=false;
+  resetDragonState();
+  clearCombatFx();
   G.questTime=300;G.elapsed=0;G.shake=0;G.hitstop=0;G.slowmo=1;
   G.stats={dmg:0,hitsTaken:0,parts:0};
   G.camYaw=0;G.camPitch=.32;G.lockOn=true;$("btnLock").classList.add("on");
@@ -7129,7 +7548,9 @@ function buildMonsterGrid(){
     b.children[1].textContent=m.name;
     b.children[2].textContent="危険度 "+"★★★★★".slice(0,m.diff);
     b.children[3].textContent=m.kind;
-    b.addEventListener("click",function(){initAudio();selectMonster(idx);refreshMetaUI();SFX.roar()});
+    b.addEventListener("click",function(){
+      if(chainMode)return;   /* strip is inert in 連続狩猟 */
+      initAudio();selectMonster(idx);refreshMetaUI();SFX.roar()});
     grid.appendChild(b);
   });
   refreshMetaUI();
@@ -7273,10 +7694,31 @@ function toggleLandscape(){
   tryLandscape(true);
 }
 function startQuest(opts){
-  if(bossLocked(cfg)){refreshMetaUI();return}
+  opts=(opts&&typeof opts==="object"&&!(opts instanceof Event))?opts:{};
+  /* 連続狩猟: departure (and retry / restart from a chain run) draws
+     the first head fully at random from all twelve; there is no
+     line-up to replay. A run being replaced mid-flight still gets
+     its record closed out first. */
+  var wantChain=!!((opts.retry&&CHAIN)||(chainMode&&chainUnlocked()));
+  if(!wantChain&&bossLocked(cfg)){refreshMetaUI();return}
   initAudio();
-  if(!(opts&&opts.skipLand)&&window.matchMedia&&matchMedia("(pointer:coarse)").matches)tryLandscape(false);
+  if(!opts.skipLand&&window.matchMedia&&matchMedia("(pointer:coarse)").matches)tryLandscape(false);
+  var returnIdx=(CHAIN&&CHAIN.returnIdx!=null)?CHAIN.returnIdx:cfgIdx;
+  if(CHAIN)finalizeChainRecord(CHAIN);
+  if(wantChain){
+    CHAIN=newChain(returnIdx);
+    cfg=chainPick();cfgIdx=MONSTERS.indexOf(cfg);
+    computeQ();   /* CHAIN set: high-rank spec for every monster */
+    MONSTERS.forEach(function(m){m.group.visible=(m===cfg)});
+    dragon=cfg.group;dBody=cfg.body;dRefs=cfg.refs;
+    scene.fog.color.setHex(cfg.fog);
+    applyField(cfg.field||"forest");
+  }else{
+    CHAIN=null;
+    computeQ();   /* back to the selected monster's normal spec */
+  }
   resetGame();
+  if(CHAIN)updateHUD();
   $("startOv").classList.add("hidden");
   $("resultOv").classList.add("hidden");
   $("pauseOv").classList.add("hidden");
@@ -7284,13 +7726,26 @@ function startQuest(opts){
   document.body.classList.add("playing");
   G.mode="fight";
   setDragonState("roar",cfg.finalBoss?2.4:1.9);
-  banner(cfg.id==="origin"?"始原決戦":cfg.finalBoss?"最終決戦":
-    cfg.rank==="high"?"上位狩猟開始":"狩猟開始",
-    cfg.name+" ― "+WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon),2100);
+  if(CHAIN)
+    banner("∞ 連続狩猟開始","1頭目 "+cfg.name+
+      (CHAIN.startedBest>0?"・最高 "+CHAIN.startedBest+"頭":""),2100);
+  else
+    banner(cfg.id==="origin"?"始原決戦":cfg.finalBoss?"最終決戦":
+      cfg.rank==="high"?"上位狩猟開始":"狩猟開始",
+      cfg.name+" ― "+WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon),2100);
   G.shake=.5;
 }
 function toMenu(){
-  resetGame();G.mode="menu";
+  /* banked heads stay banked; quitting mid-run still closes out the
+     chain record (kills so far count as the most recent run) */
+  var returnIdx=CHAIN?CHAIN.returnIdx:null;
+  if(CHAIN)finalizeChainRecord(CHAIN);
+  CHAIN=null;
+  /* back to the monster selected before the random draw, at its
+     normal spec (selectMonster recomputes Q and resets the scene) */
+  if(returnIdx!=null&&MONSTERS[returnIdx])selectMonster(returnIdx);
+  else{computeQ();resetGame()}
+  G.mode="menu";
   document.body.classList.remove("playing");
   $("resultOv").classList.add("hidden");
   $("pauseOv").classList.add("hidden");
@@ -7313,48 +7768,26 @@ function fmtTime(s){
   s=Math.max(0,Math.round(s));
   return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
 }
+/* survival clock for 連続狩猟: h:mm:ss once it passes the hour */
+function fmtClock(s){
+  s=Math.max(0,Math.floor(s));
+  if(s<3600)return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+  return Math.floor(s/3600)+":"+
+    ("0"+(Math.floor(s/60)%60)).slice(-2)+":"+("0"+(s%60)).slice(-2);
+}
 function showResult(){
   if(G.mode==="won"||G.mode==="lost")return;
   /* a death/timeout timer can outlive quitting or restarting; only a
-     quest that actually just ended may bank loot and write a record */
+     quest that actually just ended may bank loot and write a record.
+     連続狩猟 has no clock and no finish line: it ends when the
+     hunter falls, and only then. */
   if(G.mode!=="fight"&&G.mode!=="timeout")return;
-  if(!D.dead&&!H.dead&&G.questTime>0)return;
-  var won=D.dead&&!H.dead&&G.questTime>0;
+  var chain=CHAIN;
+  if(chain){if(!H.dead)return}
+  else if(!D.dead&&!H.dead&&G.questTime>0)return;
+  var won=!chain&&(D.dead&&!H.dead&&G.questTime>0);
   G.mode=won?"won":"lost";
-  $("resultTitle").textContent=won
-    ?(cfg.id==="origin"?"始原討伐完了！":cfg.finalBoss?"終焉討伐完了！":
-      cfg.rank==="high"?"上位クエスト完了！":"クエスト完了！")
-    :"クエスト失敗";
-  var rank="―";
-  if(won){
-    /* normalised per monster: par time is the S/A border for that hunt,
-       part breaks pull the rank up, hits taken pull it down */
-    var score=(Q.par-G.elapsed)+G.stats.parts*32-G.stats.hitsTaken*11;
-    rank=score>=22?"S":score>=-18?"A":score>=-75?"B":"C";
-    SFX.win();buzz([45,35,45,35,110]);
-  }else{
-    buzz(120);
-  }
-  $("rankNote").textContent=won
-    ?cfg.name+"基準・S目安 "+fmtTime(Q.par)+"前後（部位破壊＋／被弾−で判定）"
-    :"S目安は "+fmtTime(Q.par)+"前後じゃ（"+cfg.name+"基準）";
-  $("rankBig").textContent=rank;
-  $("rankBig").style.color=rank==="S"?"#ffd76a":rank==="A"?"#ffb03a":"#d8c9a3";
-  $("stTime").textContent=won?fmtTime(G.elapsed):fmtTime(G.elapsed)+" / 5:00";
-  $("stDmg").textContent=G.stats.dmg.toLocaleString();
-  $("stParts").textContent=G.stats.parts+" / 3";
-  $("stHits").textContent=G.stats.hitsTaken+" 回";
-  if(won){
-    var loot=cfg.loot.slice();
-    if(D.parts.head.broken)loot.push(cfg.partLoot.head);
-    if(D.parts.wing.broken)loot.push(cfg.partLoot.wing);
-    if(D.parts.tail.broken)loot.push(cfg.partLoot.tail);
-    if(Math.random()<Q.rare)loot.push(cfg.rare);
-    grantLoot(loot,Q.rewardStr);
-    loot.push("報酬金 "+Q.rewardStr);
-    $("lootBox").innerHTML="<b>◆ 報酬（工房に保存した）</b><br>"+loot.join("　／　");
-  }else{
-    $("lootBox").innerHTML=H.dead?
+  var failAdvice=H.dead?
       (weapon==="bow"?
         "担架でキャンプへ運ばれた…。弓は防御力が低い。距離を取って、大技は横へ回避じゃ。":
        weapon==="dual"?
@@ -7365,8 +7798,91 @@ function showResult(){
       (weapon==="dual"?"制限時間を過ぎた。連撃を止めず、頭部に張り付いて刻み続けるのじゃ。":
        weapon==="tachi"?"制限時間を過ぎた。連斬でゲージを溜め、納刀カウンターで一気に削るのじゃ。":
        "制限時間を過ぎた。弱点を狙い、溜め斬りで一気に削るのじゃ。");
+  if(chain){
+    /* every head was banked as it fell (bankChainKill); here the run
+       record closes, the head that stopped the run is recorded as a
+       failed hunt, and the haul is shown in total */
+    var res=finalizeChainRecord(chain);
+    recordQuest(false,null,G.elapsed-chain.split.elapsed);
+    $("resultTitle").textContent="∞ 連続狩猟 ― "+res.kills+"頭討伐";
+    $("rankBig").innerHTML=res.kills+
+      '<span style="font-size:.36em">頭</span>';
+    $("rankBig").style.color="#ffd76a";
+    $("rankNote").textContent=WEAPONS[weapon].name+"Lv"+weaponLv()+
+      "・生存 "+fmtClock(G.elapsed)+
+      (res.newBest?"・★ 自己ベスト更新！"
+                  :"・自己ベスト "+res.best+"頭");
+    if(res.newBest){SFX.win();buzz([45,35,45,35,110])}
+    else buzz(120);
+    $("stTimeLabel").textContent="生存時間";
+    $("stTime").textContent=fmtClock(G.elapsed);
+    $("stDmg").textContent=G.stats.dmg.toLocaleString();
+    $("stParts").textContent=G.stats.parts+" 回";
+    $("stHits").textContent=G.stats.hitsTaken+" 回";
+    if(chain.kills.length){
+      /* aggregate the materials across every head */
+      var agg={},order=[];
+      chain.kills.forEach(function(k){
+        k.loot.forEach(function(str){
+          var m=/^(.*) ×(\d+)$/.exec(str);
+          if(!m)return;
+          if(agg[m[1]]==null){agg[m[1]]=0;order.push(m[1])}
+          agg[m[1]]+=parseInt(m[2],10);
+        });
+      });
+      $("lootBox").innerHTML="<b>◆ 報酬合計 "+
+        chain.rewardTotal.toLocaleString()+" z（"+res.kills+
+        "頭分・工房に保存した）</b><br>"+
+        chain.kills.map(function(k){return k.abbr}).join(" → ")+
+        "<br>"+order.map(function(n){
+          return n+" ×"+agg[n]}).join("　／　")+
+        "<br>"+failAdvice;
+    }else $("lootBox").innerHTML=failAdvice;
+    $("recordNote").textContent=res.newBest
+      ?"★ 自己ベスト更新！ "+res.kills+"頭（これまでの最高 "+
+        res.prevBest+"頭）"
+      :"記録を保存した（最高 "+res.best+"頭／直近 "+res.kills+"頭）";
+  }else{
+    $("resultTitle").textContent=won
+      ?(cfg.id==="origin"?"始原討伐完了！":cfg.finalBoss?"終焉討伐完了！":
+        cfg.rank==="high"?"上位クエスト完了！":"クエスト完了！")
+      :"クエスト失敗";
+    var par=Q.par,rank="―";
+    if(won){
+      /* par time is the S/A border for that hunt; part breaks pull
+         the rank up, hits taken pull it down */
+      var score=(par-G.elapsed)+G.stats.parts*32-G.stats.hitsTaken*11;
+      rank=score>=22?"S":score>=-18?"A":score>=-75?"B":"C";
+      SFX.win();buzz([45,35,45,35,110]);
+    }else{
+      buzz(120);
+    }
+    $("rankNote").textContent=won
+      ?cfg.name+"基準・S目安 "+fmtTime(par)+"前後（部位破壊＋／被弾−で判定）"
+      :"S目安は "+fmtTime(par)+"前後じゃ（"+cfg.name+"基準）";
+    $("rankBig").textContent=rank;
+    $("rankBig").style.color=rank==="S"?"#ffd76a":rank==="A"?"#ffb03a":"#d8c9a3";
+    $("stTimeLabel").textContent="クリアタイム";
+    $("stTime").textContent=won?fmtTime(G.elapsed)
+      :fmtTime(G.elapsed)+" / "+fmtTime(300);
+    $("stDmg").textContent=G.stats.dmg.toLocaleString();
+    $("stParts").textContent=G.stats.parts+" / 3";
+    $("stHits").textContent=G.stats.hitsTaken+" 回";
+    if(won){
+      var loot=cfg.loot.slice();
+      if(D.parts.head.broken)loot.push(cfg.partLoot.head);
+      if(D.parts.wing.broken)loot.push(cfg.partLoot.wing);
+      if(D.parts.tail.broken)loot.push(cfg.partLoot.tail);
+      if(Math.random()<Q.rare)loot.push(cfg.rare);
+      grantLoot(loot,Q.rewardStr);
+      loot.push("報酬金 "+Q.rewardStr);
+      $("lootBox").innerHTML="<b>◆ 報酬（工房に保存した）</b><br>"+loot.join("　／　");
+      $("recordNote").textContent=recordQuest(true,rank,G.elapsed);
+    }else{
+      $("lootBox").innerHTML=failAdvice;
+      $("recordNote").textContent=recordQuest(false,null,G.elapsed);
+    }
   }
-  $("recordNote").textContent=recordQuest(won,won?rank:null,G.elapsed);
   $("btnResultHighRank").style.display=
     (highUnlocked()&&!SAVE.hr)?"block":"none";
   refreshMetaUI();
@@ -7382,6 +7898,12 @@ $("weapBow").addEventListener("click",function(){initAudio();selectWeapon("bow")
 $("weapDual").addEventListener("click",function(){initAudio();selectWeapon("dual");SFX.slashDual()});
 $("weapTachi").addEventListener("click",function(){initAudio();selectWeapon("tachi");SFX.drawSlash()});
 $("btnStart").addEventListener("click",function(){startQuest()});
+$("btnChain").addEventListener("click",function(){
+  if(!chainUnlocked())return;
+  initAudio();chainMode=!chainMode;
+  if(chainMode)SFX.roar();else SFX.ping();
+  refreshMetaUI();
+});
 $("btnHighRank").addEventListener("click",pressHighRank);
 $("tabLow").addEventListener("click",function(){
   if(boardRank==="low")return;
@@ -7433,6 +7955,7 @@ $("monsterGrid").addEventListener("wheel",function(e){
     start={x:e.clientX,y:e.clientY,id:e.pointerId};
   });
   wrap.addEventListener("pointerup",function(e){
+    if(chainMode){start=null;return}   /* no roster swipe in 連続狩猟 */
     if(!start||e.pointerId!==start.id)return;
     var dx=forceLand?e.clientY-start.y:e.clientX-start.x;
     var dy=forceLand?e.clientX-start.x:e.clientY-start.y;
@@ -7469,6 +7992,7 @@ $("btnWipe").addEventListener("click",function(){
     $("btnWipe").textContent="本当に消す？もう一度押すと消えるぞい";
     return;
   }
+  CHAIN=null;
   SAVE=freshSave();SAVE.del=Date.now();persist(false,true);
   boardRank="low";buildMonsterGrid();selectMonster(0);
   renderWorkshop();refreshMetaUI();SFX.lose();
@@ -7514,6 +8038,7 @@ $("btnImportSave").addEventListener("click",function(){
   /* stamp the import so older copies in other stores cannot merge
      back over the state the player just chose to restore */
   restored.del=Date.now();
+  CHAIN=null;
   SAVE=restored;persist(false,true);
   if(boardRank==="high"&&!highUnlocked())boardRank="low";
   buildMonsterGrid();
@@ -7521,11 +8046,11 @@ $("btnImportSave").addEventListener("click",function(){
   renderWorkshop();refreshMetaUI();SFX.ping();
   $("saveMsg").textContent="復元したぞい。記録・素材・強化が戻っておるはずじゃ。";
 });
-$("btnRetry").addEventListener("click",startQuest);
+$("btnRetry").addEventListener("click",function(){startQuest({retry:true})});
 $("btnToMenu").addEventListener("click",toMenu);
 $("btnPause").addEventListener("click",togglePause);
 $("btnResume").addEventListener("click",togglePause);
-$("btnRestart2").addEventListener("click",startQuest);
+$("btnRestart2").addEventListener("click",function(){startQuest({retry:true})});
 $("btnQuit").addEventListener("click",toMenu);
 $("btnMute").addEventListener("click",function(){
   muted=!muted;$("btnMute").textContent=muted?"✕":"♪";
@@ -7740,10 +8265,24 @@ function updateHunter(dt){
       if(H.actionT>=.38){H.action=null;H.charge=0}
     }else if(H.action==="roll"){
       H.pos.addScaledVector(H.rollDir,dt*10.5*(1-H.actionT/.48*.45));
-      /* dual-blade dodge slash: one hit, checked through the roll so
-         rolling into range still connects */
-      if(weapon==="dual"&&!H.rollHitDone&&H.actionT>=.06&&resolveHunterHit(true))
-        H.rollHitDone=true;
+      /* dual-blade dodge slash, checked through the roll so rolling
+         into range still connects. Plain: the one hit as before.
+         鬼人化: three cuts through the spin (see resolveHunterHit
+         for the bases; .4/.5/.6 shares, 150% in total), each at
+         least .12s after the last landed cut so a late first
+         connection still reads as three separate hits. The buff is
+         captured at roll start, so it expiring mid-roll cannot
+         shrink the remaining cuts. */
+      if(weapon==="dual"&&H.rollHitStage<(H.rollBuff?3:1)&&
+         H.actionT>=H.rollHitNextT){
+        var rollBase=H.rollBuff?[15.08,18.85,22.62][H.rollHitStage]:26;
+        if(resolveHunterHit(rollBase)){
+          if(H.rollHitStage>0)SFX.slashDual();
+          H.rollHitStage++;
+          H.rollHitNextT=Math.max([.06,.2,.34][H.rollHitStage]||0,
+            H.actionT+.12);
+        }
+      }
       if(H.actionT>=.48)H.action=null;
     }else if(H.action==="drink"){
       if(!H.drinkDone&&H.actionT>=1.05){
@@ -7767,11 +8306,11 @@ function updateHunter(dt){
       startCharge(H.chargeBufAt);
   }
   /* dual blades: holding attack chains the next slash as soon as the
-     previous one ends, draining a little stamina (3.5/s, 1.2/s while
-     鬼人化); the hunter can keep moving (orbiting the monster) while
-     the combo runs */
+     previous one ends, draining a little stamina (2.45/s, 0.84/s
+     while 鬼人化 -- the old 3.5/1.2 at x0.7); the hunter can keep
+     moving (orbiting the monster) while the combo runs */
   if(weapon==="dual"&&H.atkHeld&&!H.dead&&G.mode==="fight"){
-    if(H.action!=="roll"){H.st=clamp(H.st-dt*(H.gaugeBuff?1.2:3.5),0,100);H.stDelay=.45}
+    if(H.action!=="roll"){H.st=clamp(H.st-dt*(H.gaugeBuff?.84:2.45),0,100);H.stDelay=.45}
     if(H.st<=0)H.atkHeld=false;
     else if(!H.action)hunterAttack(0);
   }
@@ -7795,7 +8334,7 @@ function updateHunter(dt){
     if(mv.lengthSq()>.003){
       var moveMul=(WEAPONS[weapon].moveMul||1)+((weapon==="dual"&&H.gaugeBuff)?.24:0);
       var speed=(sprinting?7.6:5.1)*moveMul;
-      if(sprinting){H.st=clamp(H.st-dt*((weapon==="dual"&&H.gaugeBuff)?7:15),0,100);H.stDelay=.5}
+      if(sprinting){H.st=clamp(H.st-dt*(weapon==="dual"?(H.gaugeBuff?4.9:10.5):15),0,100);H.stDelay=.5}
       H.pos.addScaledVector(mv,dt*speed*Math.max(mag,.35));
       H.heading=angLerp(H.heading,Math.atan2(mv.x,mv.z),dt*11);
       H.moving=(sprinting?1.5:1)*moveMul;
@@ -7982,7 +8521,21 @@ function updateHunter(dt){
   }else if(H.action==="attack"){
     var dur2=hunterAtkDur(),ap=clamp(H.actionT/dur2,0,1);
     var ease=ap<.35?ap/.35:1-(ap-.35)/.65;
-    if(H.combo===1){ /* horizontal sweep */
+    if(H.isTrueCharge){
+      /* 真・溜め斬り: not the overhead chop -- a wide horizontal sweep
+         swung through from the low, side-drawn charging stance (sword
+         pulled to the hunter's left, body wound up), unwinding across
+         the front and finishing low on the far side. Timing, damage
+         and reach are exactly as before; only the motion changed. */
+      var tsw2=Math.pow(ap,.55);
+      armR.rotation.set(-1.5,lerp(1.55,-1.75,tsw2),-.45);
+      hRefs.armL.rotation.set(-.5,0,.9);
+      hBody.rotation.y=lerp(.75,-.8,ap);
+      hBody.rotation.x=lerp(.28,.38,ap);
+      hBody.position.y=lerp(-.3,-.12,ap)+Math.sin(ap*Math.PI)*.06;
+      hRefs.legR.rotation.x=lerp(.55,.3,ap);
+      hRefs.legL.rotation.x=lerp(-.65,-.35,ap);
+    }else if(H.combo===1){ /* horizontal sweep */
       armR.rotation.set(-1.5,lerp(1.5,-1.6,Math.pow(ap,.6)),-.4);
       hBody.rotation.y=lerp(.7,-.7,ap);
     }else if(H.combo===2){ /* rising slash */
@@ -7994,7 +8547,8 @@ function updateHunter(dt){
     }
     sword.rotation.x=lerp(-.5,.35,ap);
     hRefs.arc.material.opacity=Math.sin(ap*Math.PI)*(H.isTrueCharge?.95:.75);
-    hRefs.arc.rotation.z=lerp(2.4,-.6,ap)+(H.combo===1?1.2:0);
+    hRefs.arc.rotation.z=lerp(2.4,-.6,ap)+
+      ((H.combo===1||H.isTrueCharge)?1.2:0);
     hRefs.arc.scale.setScalar(H.isTrueCharge?1.95:H.charge>.12?1.45:1.05);
     hRefs.arc.material.color.setHex(H.isTrueCharge?0xeaf9ff:H.charge>.5?0xffd76a:0xbfe2ff);
   }else if(H.charging||H.counterDelay>0){
@@ -8018,6 +8572,24 @@ function updateHunter(dt){
       hRefs.armL.rotation.set(-1.52,0,.12);
       armR.rotation.set(lerp(-1.45,-.5,blvl),0,lerp(-.1,-.9,blvl));
       hBody.rotation.y=.34;hBody.rotation.x=-.04;hBody.position.y=-.05;
+    }else if(H.trueChargeReady){
+      /* 真・溜め斬り charging stance: instead of raising the blade
+         overhead, the hunter sinks low and pulls the sword back to
+         his left side, body wound up like a drawn bow, trembling as
+         the charge builds -- the sweep on release starts from here.
+         Charge time and damage are unchanged. */
+      var heldT=(performance.now()-chargeStart)/1000;
+      var wind=clamp(heldT/.35,0,1);wind=wind*wind*(3-2*wind);
+      var tremble=Math.sin(t*30)*.025*clamp(heldT,0,1.2);
+      armR.rotation.set(lerp(-.55,-1.5,wind),
+        lerp(0,1.55,wind)+tremble,lerp(-.42,-.45,wind));
+      hRefs.armL.rotation.set(lerp(-.2,-.5,wind),0,lerp(.3,.9,wind));
+      hBody.rotation.y=.75*wind;
+      hBody.rotation.x=lerp(.05,.28,wind);
+      hBody.position.y=lerp(-.05,-.3,wind);
+      hRefs.legR.rotation.x=.55*wind;
+      hRefs.legL.rotation.x=-.65*wind;
+      sword.rotation.x=lerp(.5,-.5,wind);
     }else{
       var held2=clamp((performance.now()-chargeStart)/1000,0,1.2);
       armR.rotation.set(-2.9-Math.sin(t*30)*.03*held2,0,-.2);
@@ -8956,12 +9528,23 @@ function loop(now){
   if(G.mode!=="paused"){
     G.time+=dt;
     if(G.mode==="fight"){
-      G.elapsed+=dt;G.questTime-=dt;
-      if(G.questTime<=0&&!D.dead&&!H.dead){
-        G.questTime=0;
-        banner("時間切れ","クエスト失敗…",2200);
-        SFX.lose();setTimeout(showResult,1900);
-        G.mode="timeout";
+      G.elapsed+=dt;
+      if(CHAIN){
+        /* endless: no quest clock. The breather between heads runs
+           in real time (slow-mo must not stretch it) and freezes
+           while paused, since this whole block is skipped then. */
+        if(CHAIN.cool>0&&!H.dead){
+          CHAIN.cool-=rawDt;
+          if(CHAIN.cool<=0)spawnNextChainHead();
+        }
+      }else{
+        G.questTime-=dt;
+        if(G.questTime<=0&&!D.dead&&!H.dead){
+          G.questTime=0;
+          banner("時間切れ","クエスト失敗…",2200);
+          SFX.lose();setTimeout(showResult,1900);
+          G.mode="timeout";
+        }
       }
       updateHunter(dt);
       updateDragon(dt);
@@ -9074,6 +9657,7 @@ renderWeaponOps(weapon);
 selectMonster(0);
 G.mode="menu";
 requestAnimationFrame(loop);
+
 </script>
 </body>
 </html>
