@@ -966,12 +966,459 @@
   body.forceLand #weaponOps,body.landShort #weaponOps{min-height:30px;padding:1px 4px 1px 12px}
   body.forceLand .rankTab,body.landShort .rankTab{font-size:12.5px;padding:3px 18px}
   body.forceLand #btnHighRank,body.landShort #btnHighRank{min-height:30px;font-size:12.5px;padding:0 16px}
+
+  /* ================= art direction: 墨黒 / 生成り / くすんだ金属 =================
+     One flat, ink-dark system over every screen. No brown-gold
+     gradients, no double frames, no glow, no drop shadows: hierarchy
+     comes from size, spacing and one red-orange reserved for the
+     primary action and warnings. Mincho stays on headings (title,
+     monster names); numbers and controls are plain sans. This block
+     only restyles colour / border / shadow / spacing of type — every
+     layout size above stays exactly as tuned. */
+  :root{
+    --ink:#161410; --ink2:#1e1b16; --inkSoft:rgba(20,18,14,.88);
+    --kinari:#ece4d2; --kinariDim:#b6ab94; --kinariFaint:#8d8471;
+    --metal:#9a917e; --hair:rgba(154,145,126,.38); --hairSoft:rgba(154,145,126,.22);
+    --ember:#c1441e; --emberDeep:#9c3416; --gold:#c2a15c;
+  }
+  html,body{background:#100e0b;color:var(--kinari)}
+  h1{color:var(--kinari);text-shadow:0 2px 14px rgba(0,0,0,.8);letter-spacing:.14em}
+  .menuHead h1{letter-spacing:.16em}
+  .questTag{background:var(--ember);border:1px solid var(--ember);color:#f6ead8;
+    letter-spacing:.22em;transform:none;border-radius:2px}
+  body.highRank .questTag{background:#5e1420;border-color:#5e1420;color:#f0dcd4}
+  #startOv.chainMode .questTag{background:#4a3a14;border-color:#4a3a14;color:#e8dcc0}
+
+  /* ---- flat panels & cards (quest board / workshop / records / result) ---- */
+  .overlay{background:linear-gradient(90deg,rgba(10,9,7,.88) 0%,rgba(10,9,7,.55) 46%,rgba(10,9,7,.05) 78%)}
+  #startOv{background:linear-gradient(180deg,rgba(10,9,7,.62) 0%,rgba(10,9,7,.08) 26%,rgba(10,9,7,.03) 54%,rgba(10,9,7,.8) 100%)}
+  #resultOv,#pauseOv,#workOv,#otomoOv,#weaponOv{background:rgba(10,9,7,.66)}
+  .questCard{background:var(--inkSoft);border:1px solid var(--hair);outline:none;
+    border-radius:3px;box-shadow:none}
+  #startOv .questCard{background:rgba(18,16,12,.82);backdrop-filter:blur(3px)}
+  .questCard h2{color:var(--kinari);letter-spacing:.06em}
+  .questCard .target{color:var(--gold);letter-spacing:.04em}
+  .questCard p{color:#cfc5ab}
+  .ovDiff{color:var(--gold);letter-spacing:.1em}
+  .ovMeta span{color:var(--kinariDim);background:transparent;border:1px solid var(--hairSoft);border-radius:2px}
+
+  .monCard{background:var(--inkSoft);border:1px solid var(--hairSoft);border-radius:3px;box-shadow:none}
+  .monCard::before{height:3px;opacity:.75}
+  .monCard .mEpi{color:var(--kinariFaint);letter-spacing:.16em}
+  .monCard .mName{color:var(--kinari);letter-spacing:.03em}
+  .monCard .mDiff{color:var(--gold);letter-spacing:.1em}
+  .monCard .mKind{color:var(--kinariDim)}
+  .monCard.sel{border-color:var(--kinari);background:#26221a;
+    box-shadow:inset 0 0 0 1px rgba(236,228,210,.35)}
+  .monCard.boss{border-color:rgba(193,68,30,.8);background:rgba(34,20,14,.92)}
+  .monCard.boss .mName{color:#f0d9c8}
+  .monCard.boss .mDiff{color:#d96a3e}
+  .monCard.locked .mName{color:#a99f8d}
+  .monCard.origin{border-color:rgba(236,228,210,.75);background:rgba(40,38,36,.94)}
+  .monCard.origin .mName{color:#f4efe2}
+  .monCard.origin .mDiff{color:var(--gold)}
+  #monsterGrid{scrollbar-color:rgba(154,145,126,.45) transparent}
+  #monsterGrid::-webkit-scrollbar-thumb{background:rgba(154,145,126,.4);border-radius:2px}
+  #monsterStripWrap .stripArrow{border:1px solid var(--hair);background:rgba(18,16,12,.72);
+    color:var(--kinari);border-radius:3px;box-shadow:none;backdrop-filter:none}
+
+  /* ---- header / rank / chain ---- */
+  .headBtn{border:1px solid var(--hair);background:var(--inkSoft);color:var(--kinari);
+    border-radius:3px;box-shadow:none}
+  .headBtn small{color:var(--kinariDim)}
+  #btnOtomo{color:#d8b7bc;border-color:rgba(190,150,155,.45)}
+  #btnOtomo.on::after{background:#c98a94;box-shadow:none}
+  #btnRecords{color:var(--kinari)}
+  #btnChain{color:var(--kinariDim)}
+  #btnChain.on{color:var(--gold);border-color:var(--gold);background:#2a2314;box-shadow:none}
+  #rankTabs{border:1px solid var(--hair);background:var(--inkSoft);border-radius:3px}
+  .rankTab{color:var(--kinariDim);border-radius:2px;letter-spacing:.22em;text-indent:.22em}
+  .rankTab.on{background:var(--ember);color:#f6ead8;box-shadow:none}
+  #btnHighRank{border:1px solid var(--ember);color:#f0d9c8;background:var(--inkSoft);
+    border-radius:3px;box-shadow:none;letter-spacing:.16em;text-indent:.16em}
+  #btnHighRank.unlock{background:var(--ember);border-color:var(--ember);color:#f6ead8;animation:none}
+
+  /* ---- bottom bar: weapons + departure ---- */
+  #bottomBar{border:1px solid var(--hairSoft);border-radius:3px;
+    background:rgba(16,14,11,.86);backdrop-filter:blur(4px)}
+  .weapCard{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(24,21,16,.9);
+    color:var(--kinari);box-shadow:none}
+  .weapCard .wName{color:var(--kinari);letter-spacing:.08em}
+  .weapCard .wStat{color:var(--gold)}
+  .weapCard .wStat.low{color:#d98a6a}
+  .weapCard .wDesc{color:var(--kinariDim)}
+  .weapCard.sel{border-color:var(--kinari);background:#2a251b;
+    box-shadow:inset 0 0 0 1px rgba(236,228,210,.35)}
+  /* weapon silhouettes: one filled shape per weapon, dull metal at
+     rest, ember on the selected card */
+  .wIcon{flex:none;display:grid;place-items:center;color:var(--metal)}
+  .wIcon svg{width:26px;height:26px;fill:currentColor;display:block}
+  .weapCard{gap:7px}
+  .weapCard .wName{min-width:1.9em}
+  .weapCard .wStat{font-size:11.5px}
+  .weapCard.sel .wIcon{color:var(--ember)}
+  #weaponOps{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(14,12,9,.7);
+    color:#cfc5ab}
+  #weaponOps b{color:var(--gold);letter-spacing:.04em}
+  #btnWeaponInfo{color:var(--gold)}
+  #btnWeaponInfo:active{background:rgba(194,161,92,.16)}
+  .bigBtn{border:1px solid var(--ember);border-radius:3px;background:var(--ember);
+    color:#f8ecda;letter-spacing:.22em;text-indent:.22em;box-shadow:none}
+  .bigBtn:active{background:var(--emberDeep)}
+  #btnStart.chainStart{background:#6e5416;border-color:#6e5416;color:#f4ead2;box-shadow:none;
+    letter-spacing:.14em;text-indent:.14em}
+  .ghostBtn{border:1px solid var(--hair);border-radius:3px;background:rgba(18,16,12,.82);
+    color:var(--kinari);letter-spacing:.14em;text-indent:.14em}
+  .dangerBtn{border:1px solid rgba(193,68,30,.55);border-radius:3px;
+    background:rgba(40,18,10,.6);color:#d99a7e;letter-spacing:.08em}
+
+  /* ---- chain hero: centred ∞ + ？, flat gold, no glow ---- */
+  #chainHero{background:radial-gradient(ellipse 74% 96% at 50% 48%,
+    rgba(16,14,10,.92),rgba(12,10,8,.64) 60%,rgba(12,10,8,0) 100%)}
+  .chainSym{color:var(--gold);text-shadow:0 4px 20px rgba(0,0,0,.75)}
+  .chainQ{color:#d8cdb2;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+  .chainQ.cq1{color:#c98a4a}
+  .chainQ.cq4{color:var(--gold)}
+  .chainHeroTitle{color:var(--kinari);letter-spacing:.26em;text-indent:.26em;
+    text-shadow:0 3px 16px rgba(0,0,0,.8)}
+  .chainHeroLine{color:#d8a05e;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+  .chainHeroBest{border:1px solid rgba(194,161,92,.6);border-radius:2px;
+    background:rgba(24,20,12,.78);color:var(--kinari);letter-spacing:.06em}
+  .chainHeroBest b{color:var(--gold)}
+
+  /* ---- workshop / records / otomo / weapon sheets ---- */
+  .workSec h3{color:var(--kinari);letter-spacing:.14em}
+  .wallet b{color:var(--gold)}
+  .itemChip{background:rgba(16,14,11,.78);border:1px solid var(--hairSoft);border-radius:2px}
+  .itemChip.lowDef{color:#d98a6a;border-color:rgba(193,68,30,.7)}
+  .upRow{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(236,228,210,.04)}
+  .upRow .upName{color:var(--kinari);letter-spacing:.04em}
+  .upRow .upLv{color:var(--gold)}
+  .upRow .upLv.limit{color:#d98a4a;text-shadow:none}
+  .upRow .upInfo{color:var(--kinariDim)}
+  .upBtn{border:1px solid var(--ember);border-radius:3px;background:var(--ember);color:#f8ecda}
+  .upBtn.limit{background:var(--emberDeep);border-color:var(--ember);box-shadow:none}
+  .upBtn small{color:#f0d9c0}
+  .upBtn small.miss{color:#f0b090}
+  .upBtn:disabled{background:rgba(38,34,27,.9);border-color:var(--hairSoft);color:var(--kinariFaint)}
+  .upBtn:disabled small{color:var(--kinariFaint)}
+  .upBtn:disabled small.miss{color:#c07a5a}
+  .matChip{background:rgba(16,14,11,.72);border:1px solid var(--hairSoft);border-radius:2px;color:#cfc5ab}
+  .matChip b{color:var(--gold)}
+  .matChip.vel{border-color:rgba(194,161,92,.85);color:var(--kinari)}
+  .matChip.high{border-color:rgba(193,68,30,.7)}
+  .matChip.rare{border-color:var(--gold);color:var(--gold)}
+  .matNote,.saveNote{color:var(--kinariFaint)}
+  .matEmpty{color:var(--kinariDim)}
+  .recTable th,.recTable td{border:1px solid var(--hairSoft);background:rgba(16,14,11,.5)}
+  .recTable th{color:var(--kinariDim);letter-spacing:.08em;background:rgba(30,27,21,.85)}
+  .recTable td.mon{color:var(--kinari)}
+  .recTable .best{color:var(--gold)}
+  .recTable .sub{color:var(--kinariDim)}
+  .recTable .none{color:var(--kinariFaint)}
+  .saveCode{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(12,11,8,.85);color:var(--kinariDim)}
+  .saveCode:focus{outline:1px solid rgba(194,161,92,.65);color:var(--kinari)}
+  .codeBtn{border:1px solid var(--hair);border-radius:3px;background:rgba(18,16,12,.85);
+    color:var(--kinari);letter-spacing:.04em}
+  #saveMsg{color:var(--gold)}
+  #recordNote{color:var(--gold);letter-spacing:.08em}
+  #chainRecord{border:1px solid rgba(194,161,92,.5);border-radius:3px;
+    background:rgba(36,29,16,.5);color:var(--kinari)}
+  #chainRecord b{color:var(--gold)}
+  #rankNote{color:var(--kinariDim);letter-spacing:.04em}
+  .rankBig{color:var(--gold);text-shadow:none}
+  .statGrid div{background:rgba(236,228,210,.04);border:1px solid var(--hairSoft);border-radius:3px}
+  .statGrid b{color:var(--kinariFaint);letter-spacing:.14em}
+  .loot{color:#cfc5ab}
+  .loot b{color:var(--gold);letter-spacing:.1em}
+
+  #otomoBar{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(14,12,9,.6);color:#cfc5ab}
+  #otomoBar .otoLabel{color:#d8b7bc;letter-spacing:.08em}
+  .otoSeg{border:1px solid var(--hairSoft);background:rgba(16,14,11,.85);border-radius:3px}
+  .otoTgl{color:var(--kinariDim);border-radius:2px}
+  .otoTgl.on{background:#7c4450;color:#f4e6e8;box-shadow:none}
+  #otomoName{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(12,11,8,.8);color:var(--kinari)}
+  #otomoName:focus{outline:1px solid rgba(201,138,148,.7)}
+  .furDot{border-color:rgba(236,228,210,.7);box-shadow:none}
+  .furDot.on{border-color:#c98a94;box-shadow:0 0 0 2px rgba(201,138,148,.45)}
+  .otoTypeBtn{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(16,14,11,.6);color:#cfc5ab}
+  .otoTypeBtn .otoTypeName{color:var(--kinari);letter-spacing:.03em}
+  .otoTypeBtn[data-type="attack"]{--otoAccent:#c96a4a}
+  .otoTypeBtn[data-type="bomber"]{--otoAccent:#c99a4a}
+  .otoTypeBtn[data-type="heal"]{--otoAccent:#7aa87e}
+  .otoTypeBtn[data-type="omni"]{--otoAccent:#c2a15c}
+  .otoTypeBtn.on{border-color:var(--otoAccent);background:#26221a;
+    box-shadow:inset 0 0 0 1px rgba(236,228,210,.25)}
+  .otoTypeBtn:disabled .otoTypeName{color:var(--kinariDim)}
+  #otomoUnlock{border:1px solid var(--hairSoft);border-radius:3px;background:rgba(16,14,11,.55);color:#cfc5ab}
+  .otoUnlockHead{color:var(--kinari);letter-spacing:.04em}
+  .otoUnlockHead b{color:#d98a6a}
+  #otomoUnlock.unlocked .otoUnlockHead b{color:var(--gold)}
+  .otoProg b{color:var(--gold)}
+  .otoProgBar{background:rgba(236,228,210,.12);border:1px solid var(--hairSoft);border-radius:2px}
+  .otoProgBar i{background:var(--ember);border-radius:2px}
+  #otomoUnlockNote{color:var(--kinariDim)}
+  #weaponDetailText{color:#cfc5ab}
+  #weaponDetailStat{color:var(--gold);letter-spacing:.02em}
+  #otomoBubble{background:#efe8d8;color:#3a352c;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  #otomoBubble::after{border-top-color:#efe8d8}
+  #otomoTag{background:rgba(18,16,12,.78);border:1px solid rgba(190,150,155,.55);
+    color:#e2c4c8;border-radius:2px;letter-spacing:.06em}
+
+  /* ---- battle HUD: bars and numbers only, no plates ---- */
+  .barWrap{background:rgba(12,11,8,.55);border:1px solid rgba(236,228,210,.28);
+    border-radius:2px;padding:2px;box-shadow:none}
+  .bar{background:rgba(30,26,20,.9);border-radius:1px}
+  #hpFill{background:#7d9c4e}
+  #hpGhost{background:#c9b96a}
+  #stFill{background:#c2a15c}
+  #dualGaugeFill{background:#5e8a94}
+  #dualGaugeWrap.tachi #dualGaugeFill{background:#4e8a7a}
+  #dualGaugeWrap.tachi #dualGaugeLabel{letter-spacing:.08em;text-indent:.08em}
+  #dualGaugeLabel{letter-spacing:.2em;text-indent:.2em;color:#e8f0ee}
+  #dualGaugeWrap.buff{border-color:var(--gold);box-shadow:none;animation:none}
+  #dualGaugeWrap.buff #dualGaugeFill{background:#c97a34}
+  #dualGaugeWrap.buff #dualGaugeLabel{color:#f6ead8}
+  #timerBox{background:none;border:0;padding:0}
+  #timer{color:var(--kinari);letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 12px rgba(0,0,0,.85)}
+  #timerBox small{letter-spacing:.22em;color:var(--kinariDim);text-shadow:0 1px 6px rgba(0,0,0,.85)}
+  #timer.low{color:#e06a42}
+  .iconBtn{border:1px solid var(--hair);border-radius:3px;background:rgba(16,14,11,.72);color:var(--kinari)}
+  #bossPlate{background:none;border:0;padding:0}
+  #bossName{color:var(--kinari);letter-spacing:.1em;text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 14px rgba(0,0,0,.9)}
+  #bossName .epithet{color:var(--kinariDim);letter-spacing:.18em}
+  #bossStatus{letter-spacing:.16em;color:#d8cdb2}
+  #bossStatus.rage{color:#e06a42}
+  #bossStatus.weak{color:#9ab8c4}
+  .partChip{color:rgba(214,204,182,.92);letter-spacing:.04em}
+  .partChip .partBar{background:rgba(236,228,210,.18);border-radius:1px}
+  .partChip .partBar i{background:var(--gold)}
+  .partChip.near{color:#e0b878}
+  .partChip.near .partBar i{background:#c97a34}
+  .partChip.hit{color:#f4efe2}
+  .partChip.broken{color:var(--gold)}
+  .partChip.broken .partBar i{background:var(--ember)}
+  #chainChip{color:var(--gold);border-color:rgba(194,161,92,.65)}
+  #coolBox{background:rgba(16,14,11,.85);border:1px solid rgba(194,161,92,.6);
+    border-radius:3px;box-shadow:none}
+  #coolBox .coolNext{color:var(--kinariDim);letter-spacing:.08em}
+  #coolBox .coolNum{color:var(--kinari);text-shadow:0 3px 14px rgba(0,0,0,.8)}
+  #coolBox .coolSub{letter-spacing:.12em;color:#d8cdb2}
+  #banner .bMain{letter-spacing:.2em;text-indent:.2em;color:#f2ead8;
+    text-shadow:0 3px 18px rgba(0,0,0,.85)}
+  #banner .bSub{letter-spacing:.22em;text-indent:.22em;color:#d8cdb2;
+    text-shadow:0 2px 10px rgba(0,0,0,.85)}
+  #banner .rule{height:1px;background:rgba(216,205,178,.55)}
+  .dmg{font-size:20px;color:#f4efe2;text-shadow:0 2px 4px rgba(0,0,0,.85)}
+  .dmg.crit{color:#e08a3e;font-size:27px}
+  .dmg.giant{color:#e06a42;font-size:40px;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+  .dmg.weak{color:#e0c078}
+  .dmg.hurt{color:#e08a6a;font-size:18px}
+  .dmg.small{font-size:16px}
+  .dmg.heal{color:#9cc48e;font-size:19px}
+  .dmg.oto{color:#d8a8b4}
+  #hurtVignette{background:radial-gradient(ellipse at center,transparent 48%,rgba(150,28,8,.5) 100%)}
+
+  /* ---- touch controls: flat ink discs, ember attack ---- */
+  #stickBase{border:1.5px solid rgba(236,228,210,.4);background:rgba(14,12,9,.32)}
+  #stickKnob{background:#8d8471;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+  .actBtn{border:1.5px solid rgba(236,228,210,.5);background:rgba(20,18,14,.82);
+    color:var(--kinari);box-shadow:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .actBtn:active,.actBtn.pressed{filter:brightness(1.45)}
+  .actBtn small{color:var(--kinariDim);letter-spacing:.1em}
+  #btnAtk{border-color:rgba(240,217,200,.75);background:var(--ember)}
+  #btnAtk small{color:#f0d9c0}
+  #btnLock.on{border-color:var(--gold);color:var(--gold);box-shadow:none}
+  .btnCount{background:var(--ember);border:1.5px solid #f0d9c0;color:#f8ecda}
+  .btnCount.empty{background:rgba(34,30,24,.92);color:var(--kinariFaint);border-color:var(--hairSoft)}
+  #chargeWrap{background:rgba(12,11,8,.65);border:1px solid rgba(194,161,92,.55);border-radius:2px}
+  #chargeFill{background:#c97a34}
+  #chargeWrap.full{border-color:#e8dcc0;box-shadow:none;animation:none}
+  #chargeWrap.full #chargeFill{background:#e0a04a}
+  #chargeWrap.true{border-color:#d8e4e2;box-shadow:none}
+  #chargeWrap.true #chargeFill{background:#b8d4d8}
+  #trueChargeTag,#sheathTag{border:1px solid rgba(216,228,226,.75);border-radius:3px;
+    background:rgba(14,20,20,.88);color:#e8f0ee;letter-spacing:.04em;
+    text-shadow:0 1px 4px rgba(0,0,0,.85);box-shadow:none}
+  #trueChargeTag.show,#sheathTag.show{animation:none}
+  #sheathTag{border-color:rgba(122,168,150,.8);background:rgba(12,24,20,.88);color:#d8ece2}
+
+  /* phone portrait: icon + name on one line, stats beneath — the bar
+     keeps its old height so the monster band does not shrink */
+  @media (max-width:640px){
+    #startOv{background:linear-gradient(180deg,rgba(10,9,7,.58) 0%,rgba(10,9,7,.06) 26%,rgba(10,9,7,.08) 62%,rgba(10,9,7,.76) 100%)}
+    #startOv .questCard{background:rgba(18,16,12,.8);border-color:var(--hairSoft);
+      border-radius:3px;box-shadow:none}
+    .overlay{background:linear-gradient(180deg,rgba(10,9,7,.02) 30%,rgba(10,9,7,.74) 62%,rgba(10,9,7,.93))}
+    .weapCard{flex-direction:row;flex-wrap:wrap;column-gap:5px;row-gap:0}
+    .wIcon svg{width:19px;height:19px}
+    .weapCard .wInfo{flex-basis:100%}
+    .weapCard .wStat{font-size:9px}
+    #weaponOps{border-radius:3px}
+    #banner .bMain{letter-spacing:.14em;text-indent:.14em}
+  }
+  body.forceLand .overlay{background:linear-gradient(90deg,rgba(10,9,7,.88) 0%,rgba(10,9,7,.55) 46%,rgba(10,9,7,.05) 78%)}
+  body.forceLand .wIcon svg,body.landShort .wIcon svg{width:21px;height:21px}
+  @media (orientation:landscape) and (max-height:540px){
+    .wIcon svg{width:21px;height:21px}
+  }
+
+  /* ================= menu UI: reference layout =================
+     Title left / symbol icons right, underline rank tabs, the
+     monster name as a large mincho headline with 危険度 stars, the
+     3D model large between chevrons with 01/12 + モンスター一覧 at
+     its foot (the card strip opens under it), and an ink equipment
+     panel below: 装備 + hairline, four weapon silhouettes split by
+     vertical rules with an ember underline on the selected one,
+     one Lv・防御力 + description line with ⓘ, and the big ember
+     departure button. */
+  #startOv{padding:18px 0 0;
+    background:linear-gradient(180deg,rgba(10,9,7,.66) 0%,rgba(10,9,7,.12) 30%,rgba(10,9,7,.04) 58%,rgba(10,9,7,.5) 100%)}
+  #startOv .panel{width:min(1240px,100%)}
+  .menuHead,#rankRow,#monsterHead{padding-inline:26px}
+  .menuHead h1{font-size:25px;letter-spacing:.14em}
+  #startOv .questTag{display:none}
+  .headBtn{border-color:transparent;background:transparent}
+  #btnOtomo{color:var(--kinari)}
+  #btnChain.on{background:transparent}
+  #rankRow{margin-top:14px;min-height:34px}
+  #rankTabs{border:0;background:transparent;padding:0;gap:30px;border-radius:0}
+  .rankTab{padding:6px 4px;font-size:17px;letter-spacing:.3em;text-indent:0;
+    box-shadow:inset 0 -1px 0 var(--hairSoft)}
+  .rankTab.on{background:transparent;color:var(--kinari);
+    box-shadow:inset 0 -3px 0 var(--ember)}
+  #btnHighRank{min-height:0;padding:6px 4px;font-size:16px;letter-spacing:.18em;
+    text-indent:0;border:0;border-radius:0;background:transparent;color:var(--kinari);
+    box-shadow:inset 0 -3px 0 var(--ember)}
+  #btnHighRank.unlock{background:transparent;color:#f0d9c8}
+  #monsterHead{margin-top:16px}
+  #qName{margin:0;font-family:"Shippori Mincho B1",serif;font-weight:800;
+    font-size:clamp(30px,4.6vw,46px);letter-spacing:.05em;line-height:1.15;
+    color:var(--kinari);text-shadow:0 2px 16px rgba(0,0,0,.85)}
+  .dangerLine{margin-top:7px;font-size:15px;letter-spacing:.14em;color:var(--kinariDim);
+    text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  .dangerLine .dLabel{margin-right:14px}
+  #qDiff{color:var(--gold);font-size:16px;letter-spacing:.22em}
+  #qTarget{margin-top:5px;font-size:13px;letter-spacing:.04em;color:#cfc5ab;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  #qTarget.chainLine{letter-spacing:.02em}
+  .monHidden{display:none}
+  #detailWrap{display:block;margin-top:0}
+  .monArrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+    width:48px;height:72px;padding:0;border:0;background:transparent;
+    color:var(--kinari);font-size:38px;line-height:1;touch-action:manipulation;
+    text-shadow:0 2px 12px rgba(0,0,0,.9)}
+  #monPrev{left:4px}
+  #monNext{right:4px}
+  .monArrow:active{color:var(--ember)}
+  #detailFoot{position:absolute;left:0;right:0;bottom:10px;z-index:3;
+    display:flex;flex-direction:column;align-items:center;gap:4px}
+  #monCount{font-size:15px;letter-spacing:.24em;text-indent:.24em;color:var(--kinari);
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  #btnMonList{border:0;border-bottom:1px solid var(--hair);background:transparent;
+    color:var(--kinari);font-size:14.5px;letter-spacing:.18em;text-indent:.18em;
+    padding:3px 6px 5px;touch-action:manipulation;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  #btnMonList:active{color:var(--ember)}
+  #startOv.chainMode #monsterHead,#startOv.chainMode .monArrow,
+  #startOv.chainMode #detailFoot{display:none}
+  /* monster list: the existing card strip, opened on demand under
+     the model so the model keeps the whole band by default */
+  #monsterStripWrap{display:none;padding:2px 26px 8px;background:rgba(16,14,11,.78)}
+  #startOv.listOpen #monsterStripWrap{display:block}
+  #startOv.chainMode #monsterStripWrap{display:none}
+  #monsterGrid{margin-top:2px}
+  #bottomBar{margin-top:0;border:0;border-top:1px solid var(--hairSoft);border-radius:0;
+    background:rgba(17,15,12,.95);backdrop-filter:none;
+    padding:14px 26px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    grid-template-columns:minmax(0,1fr) 264px;column-gap:28px;row-gap:8px}
+  .equipHead{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:16px}
+  .equipHead span{font-family:"Shippori Mincho B1",serif;font-size:17px;font-weight:800;
+    letter-spacing:.3em;color:var(--kinari)}
+  .equipHead i{flex:1;height:1px;background:var(--hairSoft)}
+  #weaponGrid{grid-column:1;grid-row:2;gap:0}
+  .weapCard{flex-direction:column;gap:5px;padding:8px 4px 10px;border:0;border-radius:0;
+    background:transparent;box-shadow:inset 0 -3px 0 transparent}
+  .weapCard+.weapCard{border-left:1px solid var(--hairSoft)}
+  .weapCard .wIcon{color:var(--kinariDim)}
+  .wIcon svg{width:30px;height:30px}
+  .weapCard .wName{min-width:0;font-size:19px;color:var(--kinariDim)}
+  .weapCard .wInfo{display:none}
+  .weapCard.sel{background:transparent;border-color:transparent;
+    box-shadow:inset 0 -3px 0 var(--ember)}
+  .weapCard.sel .wIcon{color:var(--kinari)}
+  .weapCard.sel .wName{color:var(--kinari)}
+  #weaponOps{grid-column:1;grid-row:3;border:0;border-radius:0;background:transparent;
+    justify-content:center;min-height:28px;padding:2px 0;font-size:13px;color:var(--kinariDim)}
+  #weaponOps b{color:var(--kinari);font-family:inherit;font-weight:700;letter-spacing:.06em}
+  #weaponOps .opsShort{flex:0 1 auto}
+  #btnStart{grid-column:2;grid-row:2/4;min-height:64px;height:auto;font-size:25px;
+    letter-spacing:.3em;text-indent:.3em;border-radius:2px}
+  @media (max-width:640px){
+    #startOv{padding-top:12px}
+    .menuHead,#rankRow,#monsterHead{padding-inline:18px}
+    .menuHead h1{font-size:20px}
+    .headBtn{width:40px;height:40px}
+    .headBtn svg{width:24px;height:24px}
+    #rankRow{margin-top:10px;min-height:30px}
+    .rankTab{font-size:15px;padding:5px 3px}
+    #btnHighRank{font-size:14px;padding:5px 3px}
+    #monsterHead{margin-top:12px}
+    #qName{font-size:clamp(26px,7.4vw,34px)}
+    .dangerLine{margin-top:5px;font-size:13.5px}
+    #qDiff{font-size:14.5px}
+    #qTarget{font-size:12px}
+    .monArrow{width:40px;height:60px;font-size:32px}
+    #monsterStripWrap{padding-inline:12px}
+    #bottomBar{grid-template-columns:minmax(0,1fr);row-gap:6px;
+      padding:12px 18px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .equipHead span{font-size:15.5px}
+    .weapCard{padding:6px 2px 8px;min-height:0}
+    .wIcon svg{width:26px;height:26px}
+    .weapCard .wName{font-size:17px}
+    #weaponOps{font-size:12px;min-height:26px}
+    #btnStart{grid-column:1;grid-row:4;min-height:60px;font-size:23px}
+  }
+  /* short landscape (rotated phone, either mode): name + danger on
+     one line, equipment heading dropped, weapons icon+name in a row
+     so the model band keeps its height */
+  body.forceLand #startOv,body.landShort #startOv{padding:8px 0 0}
+  body.forceLand .menuHead,body.landShort .menuHead,
+  body.forceLand #monsterHead,body.landShort #monsterHead{padding-inline:16px}
+  body.forceLand #rankRow,body.landShort #rankRow{padding-inline:0;min-height:0}
+  body.forceLand .rankTab,body.landShort .rankTab{font-size:13.5px;padding:4px 3px}
+  body.forceLand #btnHighRank,body.landShort #btnHighRank{font-size:13px;padding:4px 3px}
+  body.forceLand #monsterHead,body.landShort #monsterHead{margin-top:6px;
+    display:flex;align-items:baseline;gap:18px}
+  body.forceLand #qName,body.landShort #qName{font-size:24px;white-space:nowrap}
+  body.forceLand .dangerLine,body.landShort .dangerLine{margin-top:0;font-size:12.5px;
+    white-space:nowrap}
+  body.forceLand #qDiff,body.landShort #qDiff{font-size:13px}
+  body.forceLand #qTarget,body.landShort #qTarget{margin-top:0;font-size:12px;
+    flex:1;min-width:0}
+  body.forceLand .monArrow,body.landShort .monArrow{width:40px;height:52px;font-size:30px}
+  body.forceLand #detailFoot,body.landShort #detailFoot{bottom:4px;gap:1px}
+  body.forceLand #monCount,body.landShort #monCount{font-size:12.5px}
+  body.forceLand #btnMonList,body.landShort #btnMonList{font-size:12.5px;padding:1px 5px 3px}
+  body.forceLand #monsterStripWrap,body.landShort #monsterStripWrap{padding-inline:16px}
+  body.forceLand #bottomBar,body.landShort #bottomBar{margin-top:0;padding:8px 16px 10px;
+    grid-template-columns:minmax(0,1fr) 200px;column-gap:18px;row-gap:4px}
+  body.forceLand .equipHead,body.landShort .equipHead{display:none}
+  body.forceLand #weaponGrid,body.landShort #weaponGrid{grid-row:1;gap:0}
+  body.forceLand .weapCard,body.landShort .weapCard{flex-direction:row;gap:7px;
+    min-height:0;padding:4px 4px 7px}
+  body.forceLand .wIcon svg,body.landShort .wIcon svg{width:20px;height:20px}
+  body.forceLand .weapCard .wName,body.landShort .weapCard .wName{font-size:16px}
+  body.forceLand #weaponOps,body.landShort #weaponOps{grid-row:2;min-height:22px;
+    padding:1px 0;font-size:11.5px}
+  body.forceLand #btnStart,body.landShort #btnStart{grid-column:2;grid-row:1/3;
+    min-height:48px;font-size:20px}
 </style>
 </head>
 <body>
 <div id="stage">
 <div id="game"></div>
-<div id="errBox" style="display:none;position:fixed;left:12px;right:12px;top:12px;z-index:99;background:rgba(90,16,8,.94);border:1px solid #ffb03a;border-radius:6px;padding:12px 16px;font-size:14px;font-weight:700"></div>
+<div id="errBox" style="display:none;position:fixed;left:12px;right:12px;top:12px;z-index:99;background:rgba(44,16,8,.96);border:1px solid #c1441e;border-radius:6px;padding:12px 16px;font-size:14px;font-weight:700"></div>
 
 <div id="hud">
   <div id="hurtVignette"></div>
@@ -1041,46 +1488,50 @@
       </div>
       <button id="btnHighRank" aria-label="上位クエスト解放">★★★ 上位クエスト解放</button>
     </div>
+    <div id="monsterHead">
+      <h2 id="qName">紅翼火竜ヴォルレウス</h2>
+      <div class="dangerLine"><span class="dLabel">危険度</span><span id="qDiff">★★★☆☆</span></div>
+      <div id="qTarget">◆ 古代林の頂に巣食う、炎を吐く飛竜</div>
+      <div class="monHidden" aria-hidden="true"><p id="qDesc"></p><span id="qPlace"></span><span id="qTime"></span><span id="qReward"></span></div>
+    </div>
+    <!-- the monster itself (3D graphic behind), chevrons to step
+         through the roster, count + list toggle at its foot -->
+    <div id="detailWrap" aria-label="モンスター概要。左右スワイプで切り替え">
+      <button class="monArrow" id="monPrev" aria-label="前のモンスター"><span aria-hidden="true">‹</span></button>
+      <button class="monArrow" id="monNext" aria-label="次のモンスター"><span aria-hidden="true">›</span></button>
+      <div id="detailFoot">
+        <div id="monCount">01 / 12</div>
+        <button id="btnMonList" aria-expanded="false" aria-controls="monsterGrid">モンスター一覧</button>
+      </div>
+    </div>
     <div id="monsterStripWrap">
       <div id="monsterGrid" role="listbox" aria-label="モンスター選択"></div>
       <button class="stripArrow off" id="stripPrev" aria-label="前のモンスターへスクロール" disabled><span aria-hidden="true">‹</span></button>
       <button class="stripArrow" id="stripNext" aria-label="次のモンスターへスクロール"><span aria-hidden="true">›</span></button>
     </div>
-    <!-- below the strip: the monster itself (3D graphic behind), with
-         only its overview anchored at the foot of the band -->
-    <div id="detailWrap" aria-label="モンスター概要。左右スワイプで切り替え">
-      <div class="questCard">
-        <div class="ovHead">
-          <h2 id="qName">紅翼火竜ヴォルレウス</h2>
-          <span class="ovDiff" id="qDiff">★★★☆☆</span>
-        </div>
-        <div class="target" id="qTarget">◆ 古代林の頂に巣食う、炎を吐く飛竜</div>
-        <p id="qDesc"></p>
-        <div class="ovMeta">
-          <span id="qPlace">古代林・頂の広場</span>
-          <span id="qTime">5分／S目安 2:15前後</span>
-          <span id="qReward">報酬 14,400 z</span>
-        </div>
-      </div>
-    </div>
     <div id="bottomBar">
+      <div class="equipHead"><span>装備</span><i aria-hidden="true"></i></div>
       <div id="weaponGrid" role="listbox" aria-label="武器選択">
         <button class="weapCard sel" id="weapSword" aria-pressed="true">
+          <span class="wIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.2 15.6 15.4 3.2l4.6-1.2-1.2 4.6L8.4 18.8z"/><path d="M3.4 14.2l6.4 6.4-1.9 1.9-6.4-6.4z"/><path d="M4.6 18.6l1.6 1.6-2.9 2.9-1.6-1.6z"/></svg></span>
           <span class="wName">大剣</span>
           <span class="wInfo"><span class="wStat" id="wStatSword">Lv1・防120</span>
           <span class="wDesc">MAX溜め斬り→真・溜め斬り</span></span>
         </button>
         <button class="weapCard" id="weapTachi" aria-pressed="false">
+          <span class="wIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.8 17.4C9.6 10.6 15.4 5.4 22 2.6c-5.4 4.6-10.4 10-14.2 16.2z"/><circle cx="5.6" cy="17.8" r="1.7"/><path d="M5 18.4l1.5 1.5-3.6 3.6-1.5-1.5z"/></svg></span>
           <span class="wName">太刀</span>
           <span class="wInfo"><span class="wStat" id="wStatTachi">Lv1・防90</span>
           <span class="wDesc">連斬でゲージ／納刀カウンター</span></span>
         </button>
         <button class="weapCard" id="weapDual" aria-pressed="false">
+          <span class="wIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.6 3.4 14.8 13l-2 2L3.2 5.4z"/><path d="M19.4 3.4 9.2 13l2 2 9.6-9.6z"/><path d="M13.4 14.6l2.2-1 4.2 6.6-2.4 1.2z"/><path d="M10.6 14.6l-2.2-1-4.2 6.6 2.4 1.2z"/></svg></span>
           <span class="wName">双剣</span>
           <span class="wInfo"><span class="wStat" id="wStatDual">Lv1・防90</span>
           <span class="wDesc">連撃でゲージMAX→鬼人化</span></span>
         </button>
         <button class="weapCard" id="weapBow" aria-pressed="false">
+          <span class="wIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 1.8C4.4 6.4 4.4 17.6 8.6 22.2l2.4-.4C7.4 17.4 7.4 6.6 11 2.2z"/><path d="M9.4 2.6h1.1v18.8H9.4z"/><path d="M6 11.2h13.4v1.6H6z"/><path d="M18.6 9.6 22.4 12l-3.8 2.4z"/></svg></span>
           <span class="wName">弓</span>
           <span class="wInfo"><span class="wStat low" id="wStatBow">Lv1・防60（低）</span>
           <span class="wDesc">遠距離・移動やや速い。溜め射ちが強力</span></span>
@@ -1255,6 +1706,21 @@ var lerp=function(a,b,t){return a+(b-a)*t};
 var rand=function(a,b){return a+Math.random()*(b-a)};
 function angLerp(a,b,t){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*t}
 function angDiff(a,b){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d}
+/* attack motion curves, p = action progress 0..1, value = pose blend.
+   Heavy weapons dwell in the windup (slight pull-back past the start
+   pose), accelerate through the hit, overshoot a hair and settle.
+   Light weapons use the same shape compressed — less dwell, same
+   snap — so each weapon keeps its own rhythm. */
+function swingHeavy(p){
+  if(p<.17)return -.07*Math.sin(p/.17*Math.PI/2);
+  if(p<.48){var x=(p-.17)/.31;return -.07+1.1*x*x}
+  var y=(p-.48)/.52;return 1+.03*(1-y)*Math.cos(y*Math.PI);
+}
+function swingLight(p){
+  if(p<.09)return -.04*Math.sin(p/.09*Math.PI/2);
+  if(p<.42){var x=(p-.09)/.33;return -.04+1.07*x*x}
+  var y=(p-.42)/.58;return 1+.03*(1-y)*Math.cos(y*Math.PI);
+}
 var $=function(id){return document.getElementById(id)};
 
 /* ================= audio (synth) ================= */
@@ -1294,8 +1760,11 @@ function playTone(dur,type,f0,f1,vol,delay){
   o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.05);
 }
 var SFX={
-  slash:function(){playNoise(.16,"bandpass",2600,700,.28)},
-  slashDual:function(){playNoise(.1,"bandpass",3600,1100,.17)},
+  /* greatsword: a broad, slow whoosh with air behind it */
+  slash:function(){playNoise(.24,"bandpass",1500,380,.3);playNoise(.2,"lowpass",600,160,.14)},
+  /* tachi: one thin, fast cut */
+  slashTachi:function(){playNoise(.13,"bandpass",4200,1300,.2);playTone(.1,"sine",2400,1200,.045)},
+  slashDual:function(){playNoise(.09,"bandpass",3400,1200,.15)},
   shoot:function(lvl){
     lvl=lvl||0;
     playNoise(.18+lvl*.16,"bandpass",1900+lvl*900,420,.34+lvl*.22);
@@ -1321,7 +1790,27 @@ var SFX={
   counter:function(){playNoise(.4,"bandpass",900,4600,.5);playTone(.42,"sawtooth",180,620,.1);playTone(.5,"sine",1760,2349,.15,.02);playTone(.45,"sine",110,48,.3,.04)},
   /* empowered counter's three delayed cuts: each ダ sharper/heavier */
   counterCut:function(n){playNoise(.09,"bandpass",4600-n*700,900,.34);playTone(.13,"triangle",280-n*45,58,.48);if(n>=3)playTone(.3,"sine",110,44,.34)},
-  hit:function(big){playTone(.14,"triangle",big?150:210,55,.5);playNoise(.12,"lowpass",1400,300,.35)},
+  hit:function(big,kind){
+    if(kind==="dual"){ /* light tick on hide */
+      playNoise(.07,"bandpass",2800,900,.22);playTone(.08,"triangle",320,120,.22);
+    }else if(kind==="tachi"){ /* slice, then the edge biting */
+      playNoise(.1,"bandpass",3600,800,.26);playTone(.12,"triangle",240,80,.34);
+    }else if(kind==="bow"){ /* arrow thunk */
+      playNoise(.09,"lowpass",1100,240,.34);playTone(.13,"sine",180,62,.36);
+    }else{ /* greatsword: deep thud through the whole body */
+      playTone(.18,"triangle",big?128:168,48,.55);playNoise(.15,"lowpass",1100,220,.4);
+      if(big)playTone(.3,"sine",86,36,.4,.01);
+    }
+  },
+  /* a dragon footfall: felt more than heard, fading with distance */
+  step:function(dist){
+    var v=clamp(1.15-dist/30,0,1);if(v<=.03)return;
+    playNoise(.16,"lowpass",300,70,.3*v);playTone(.18,"sine",64,34,.34*v);
+  },
+  land:function(dist){
+    var v=clamp(1.25-dist/34,.15,1);
+    playNoise(.4,"lowpass",700,60,.55*v);playTone(.42,"sine",92,30,.55*v);
+  },
   hurt:function(){playTone(.25,"square",220,90,.22);playNoise(.2,"lowpass",900,200,.3)},
   /* each monster roars in its own voice */
   roar:function(id){
@@ -1419,7 +1908,7 @@ var SFX={
   potion:function(){playTone(.16,"sine",660,660,.18);playTone(.16,"sine",880,880,.18,.13);playTone(.3,"sine",1174,1174,.2,.26)},
   flash:function(){playNoise(.4,"highpass",3000,6000,.3);playTone(.5,"sine",2400,3200,.12)},
   breakPart:function(){playNoise(.35,"bandpass",1800,500,.5);playTone(.4,"triangle",520,180,.35)},
-  wing:function(){playNoise(.5,"lowpass",500,140,.3)},
+  wing:function(dist){var v=dist==null?1:clamp(1.2-dist/36,.12,1);playNoise(.55,"lowpass",460,120,.34*v);playNoise(.4,"bandpass",300,140,.12*v)},
   win:function(){[523,659,784,1046].forEach(function(f,i){playTone(.55,"triangle",f,f,.26,i*.17)})},
   lose:function(){[392,330,262,196].forEach(function(f,i){playTone(.6,"triangle",f,f*.97,.24,i*.22)})}
 };
@@ -1547,51 +2036,60 @@ sun.shadow.camera.top=52;sun.shadow.camera.bottom=-52;
 sun.shadow.camera.far=180;sun.shadow.bias=-0.0006;
 scene.add(sun);
 var fill=new THREE.DirectionalLight(0x8fb4ff,.32);fill.position.set(30,18,34);scene.add(fill);
+/* rim/back light from behind the monster (-z, where it faces the hunter
+   from): catches horns, back plates and wing edges so dark hides read
+   as a silhouette instead of a black mass, in preview and battle alike.
+   Intensity is per-field (rimI); colour follows the field fill. */
+var rim=new THREE.DirectionalLight(0x9db8dd,.4);rim.position.set(-26,34,-48);scene.add(rim);
 
 /* ================= fields: 古代林 / 雪山 / 砂漠 =================
    Each hunting ground has its own sky, light, ground texture, props and
    drifting particles — not just a colour tint. applyField() swaps them
    when a monster is selected. */
 var FIELDS={
+  /* 古代林: late light through canopy — slate sky, a low ochre sun,
+     deep green shade. Contrast comes from the sun, not saturation. */
   forest:{label:"古代林",
-    sky:["#24365e","#5d5688","#d96a3e","#ffb36b","#5a3a26"],
-    fogNear:80,fogFar:265,hemiSky:0xffe2c0,hemiGround:0x44543a,hemiI:1.05,
-    sun:0xffb36b,sunI:1.55,sunPos:[-48,42,-58],fill:0x8fb4ff,fillI:.32,
-    sprite:0xffc98a,spritePos:[-140,60,-175],spriteScale:130,exposure:1.2,
-    ember:0xffc98a,emberSize:.34,emberOpacity:.75,
-    leaf:[0x48663a,0x55763c,0x3a5530,0x6a8446],grass:0x5d7a36,grassVisible:true,
-    rock:0x7d766c,rock2:0x5f594f,stone:0x9a8f7a,trunk:0x4a3520,
-    mountain:0x4e4a63,capVisible:true,dirtOpacity:.78},
+    sky:["#1e2a3a","#3d4658","#7a5a44","#b07a4a","#3a3226"],
+    fog:0x6a5c4a,fogNear:72,fogFar:240,hemiSky:0xd8c8a8,hemiGround:0x36422e,hemiI:1.08,
+    sun:0xe8a868,sunI:2.0,sunPos:[-52,38,-58],fill:0x7a94b8,fillI:.46,rimI:.56,
+    sprite:0xe8b078,spritePos:[-140,52,-175],spriteScale:96,exposure:1.16,
+    ember:0xd8b888,emberSize:.28,emberOpacity:.42,
+    leaf:[0x3d5232,0x465c36,0x2f4429,0x55663c],grass:0x4c6030,grassVisible:true,
+    rock:0x6e675c,rock2:0x524c44,stone:0x877c68,trunk:0x3d2c1c,
+    mountain:0x3e4252,capVisible:true,dirtOpacity:.74},
+  /* 雪山: cold blue-grey air, pale high sun, fog close in */
   snow:{label:"雪山",
-    sky:["#5d7fa8","#93b2cc","#c7d9e8","#eef4f8","#aebfd0"],
-    fogNear:46,fogFar:205,hemiSky:0xeaf4ff,hemiGround:0x8aa2b8,hemiI:1.18,
-    sun:0xf2f6ff,sunI:1.35,sunPos:[-34,60,-42],fill:0xbfe0ff,fillI:.42,
-    sprite:0xeaf4ff,spritePos:[-105,118,-150],spriteScale:92,exposure:1.08,
-    ember:0xffffff,emberSize:.3,emberOpacity:.95,
-    leaf:[0x39584e,0x46685a,0x2f4a44,0x5a7d6a],grass:0xb9cdbd,grassVisible:true,
-    rock:0x77879a,rock2:0x57687c,stone:0xaebdc9,trunk:0x3d2f24,
-    mountain:0x6a7d94,capVisible:true,dirtOpacity:.9},
+    sky:["#46586e","#71879e","#a8bccb","#d5dfe6","#8a9cab"],
+    fog:0xaebfcc,fogNear:42,fogFar:190,hemiSky:0xdce8f2,hemiGround:0x74879c,hemiI:1.06,
+    sun:0xeef2f6,sunI:1.6,sunPos:[-36,62,-44],fill:0xa8c4de,fillI:.3,rimI:.3,
+    sprite:0xe4edf4,spritePos:[-105,112,-150],spriteScale:70,exposure:1.09,
+    ember:0xf2f6fa,emberSize:.27,emberOpacity:.8,
+    leaf:[0x2f4a42,0x3a574c,0x263e38,0x4a6656],grass:0xa4b8a8,grassVisible:true,
+    rock:0x66768a,rock2:0x4a586c,stone:0x99a9b8,trunk:0x33281e,
+    mountain:0x57687e,capVisible:true,dirtOpacity:.9},
+  /* 砂漠: bleached noon glare, hard shadows, dust in the air */
   desert:{label:"砂漠",
-    sky:["#2e5a8c","#6a9ac4","#d8a86a","#f2c078","#8a5c34"],
-    fogNear:62,fogFar:235,hemiSky:0xffe8c4,hemiGround:0x9a7448,hemiI:1.12,
-    sun:0xffd9a0,sunI:1.85,sunPos:[-56,68,-30],fill:0x9fc4e8,fillI:.3,
-    sprite:0xffe2b0,spritePos:[-150,112,-120],spriteScale:108,exposure:1.26,
-    ember:0xe8c98a,emberSize:.2,emberOpacity:.5,
-    leaf:[0x8a7a4a,0x9a8a56,0x77683f,0xa8945e],grass:0xb09a62,grassVisible:false,
-    rock:0xa98a64,rock2:0x8a6f4e,stone:0xbfa075,trunk:0x8a7358,
-    mountain:0x9a6a48,capVisible:false,dirtOpacity:.84},
+    sky:["#3a5a78","#7a9ab2","#c4a878","#e0c294","#7a5c3a"],
+    fog:0xc8ac7e,fogNear:58,fogFar:220,hemiSky:0xe8d8b4,hemiGround:0x8a6c44,hemiI:1.0,
+    sun:0xf2d8a8,sunI:2.1,sunPos:[-58,72,-32],fill:0x8fb0cc,fillI:.28,rimI:.34,
+    sprite:0xf0dcb0,spritePos:[-150,118,-120],spriteScale:84,exposure:1.15,
+    ember:0xdcc294,emberSize:.18,emberOpacity:.38,
+    leaf:[0x7a6c42,0x88784c,0x685c38,0x96865a],grass:0x9c8a5a,grassVisible:false,
+    rock:0x96805e,rock2:0x7a6446,stone:0xa8906a,trunk:0x7a6650,
+    mountain:0x86644a,capVisible:false,dirtOpacity:.84},
   /* 荒廃した城跡: a dusk already spent — charcoal sky, a low ember of
      sun, cold moonlight fill so the black dragon still reads, and the
      warm pools of the braziers / lava seams doing the rest */
   castle:{label:"終焉の城跡",
-    sky:["#1a1d2c","#372b44","#653a46","#b06640","#2e211c"],
-    fogNear:44,fogFar:200,hemiSky:0x9a8ab2,hemiGround:0x3a2c26,hemiI:.88,
-    sun:0xff9250,sunI:1.48,sunPos:[-54,34,-58],fill:0x84a6d2,fillI:.58,
-    sprite:0xe07840,spritePos:[-130,38,-165],spriteScale:112,exposure:1.22,
-    ember:0xffa860,emberSize:.32,emberOpacity:.95,
-    leaf:[0x3a3238,0x443a40,0x322a30,0x4e4248],grass:0x4a3a30,grassVisible:false,
-    rock:0x5c545c,rock2:0x403a42,stone:0x6e6266,trunk:0x2c211e,
-    mountain:0x2c2636,capVisible:false,dirtOpacity:.96}
+    sky:["#181a26","#372d42","#5c3a42","#96603e","#2a201a"],
+    fog:0x55443e,fogNear:40,fogFar:185,hemiSky:0x9688b0,hemiGround:0x3d2f26,hemiI:1.04,
+    sun:0xe07c42,sunI:1.85,sunPos:[-56,30,-58],fill:0x84a4cc,fillI:.66,rimI:.78,
+    sprite:0xc96a38,spritePos:[-130,34,-165],spriteScale:88,exposure:1.23,
+    ember:0xe09458,emberSize:.28,emberOpacity:.72,
+    leaf:[0x322b30,0x3a3238,0x2a2428,0x443a3e],grass:0x40332a,grassVisible:false,
+    rock:0x685c62,rock2:0x4e464e,stone:0x7a6a6e,trunk:0x3a2c24,
+    mountain:0x3a3242,capVisible:false,dirtOpacity:.96}
 };
 var currentField="forest";
 var ENV={groups:{},leafMats:[],leafMeshes:[],grassMeshes:[],caps:[],
@@ -1612,7 +2110,7 @@ var colliders=[]; /* {x,z,r,h,field} — rocks, pillars, field props */
   rg.addColorStop(1,"rgba(255,255,255,0)");
   g2.fillStyle=rg;g2.fillRect(0,0,128,128);
   ENV.sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({
-    map:new THREE.CanvasTexture(c2),fog:false,depthWrite:false,transparent:true}));
+    map:new THREE.CanvasTexture(c2),fog:false,depthWrite:false,transparent:true,opacity:.6}));
   scene.add(ENV.sunSprite);
 })();
 function paintSky(f){
@@ -1629,12 +2127,13 @@ function applyField(name){
   ENV.sunSprite.material.color.setHex(f.sprite);
   ENV.sunSprite.position.set(f.spritePos[0],f.spritePos[1],f.spritePos[2]);
   ENV.sunSprite.scale.set(f.spriteScale,f.spriteScale,1);
-  scene.fog.near=f.fogNear;scene.fog.far=f.fogFar;
+  scene.fog.color.setHex(f.fog);scene.fog.near=f.fogNear;scene.fog.far=f.fogFar;
   hemi.color.setHex(f.hemiSky);hemi.groundColor.setHex(f.hemiGround);
   hemi.intensity=f.hemiI;
   sun.color.setHex(f.sun);sun.intensity=f.sunI;
   sun.position.set(f.sunPos[0],f.sunPos[1],f.sunPos[2]);
   fill.color.setHex(f.fill);fill.intensity=f.fillI;
+  rim.color.setHex(f.fill);rim.intensity=f.rimI==null?.4:f.rimI;
   renderer.toneMappingExposure=f.exposure;
   if(ENV.groundMat){ENV.groundMat.map=ENV.groundTex[name];ENV.groundMat.needsUpdate=true}
   if(ENV.dirtMat){
@@ -1665,24 +2164,24 @@ function fieldTexture(kind,clearing){
   var g=c.getContext("2d"),W=c.width;
   var base,cols;
   if(kind==="castle"){
-    base=clearing?"#6e5a4c":"#54463e";
-    cols=["#7d6854","#635046","#87705c","#4c3f38","#8f7256","#5c4c46"];
+    base=clearing?"#756354":"#5c4e44";
+    cols=["#84705e","#68584c","#8c7864","#54463c","#927a62","#625248"];
   }else if(kind==="snow"){
-    base=clearing?"#c9dbe8":"#dfe9f0";
-    cols=["#ffffff","#eef4f8","#c3d5e4","#aec6da","#f6fafc","#9fb8cc"];
+    base=clearing?"#bccddb":"#cfdce6";
+    cols=["#eef3f7","#dde7ee","#b4c8d8","#a2bacc","#e6edf2","#94aec2"];
   }else if(kind==="desert"){
-    base=clearing?"#c49a5c":"#d9b878";
-    cols=["#e8cc92","#cda868","#b98f4e","#f0d8a4","#a87f46","#e0be7e"];
+    base=clearing?"#b08c56":"#c4a66c";
+    cols=["#d8bc84","#bda066","#a8824c","#e2cc9c","#9c7642","#cbb078"];
   }else{
-    base=clearing?"#77683f":"#5d6b35";
-    cols=clearing?["#66552f","#86744a","#5d4c2c","#94835c"]
-                 :["#4c5c2c","#6d7d3e","#7a8a48","#8a7a4a","#6b5a38","#55663a"];
+    base=clearing?"#565c38":"#4e5c30";
+    cols=clearing?["#524e30","#6e6a44","#48442a","#7a7450"]
+                 :["#42522a","#5c6c38","#687844","#76683f","#5c4e30","#485832"];
   }
   g.fillStyle=base;g.fillRect(0,0,W,W);
   var n=clearing?900:2600;
   for(var i=0;i<n;i++){
     g.fillStyle=cols[(Math.random()*cols.length)|0];
-    g.globalAlpha=rand(.25,.8);
+    g.globalAlpha=rand(.18,.55);
     var r=rand(3,clearing?15:26);
     g.beginPath();g.ellipse(rand(0,W),rand(0,W),r,r*rand(.4,.8),rand(0,3),0,7);g.fill();
   }
@@ -1704,7 +2203,7 @@ function fieldTexture(kind,clearing){
       for(var sg=0;sg<5;sg++){cx3+=rand(-46,46);cy3+=rand(-46,46);g.lineTo(cx3,cy3)}
       g.stroke();
     }
-    g.strokeStyle="rgba(255,106,42,.38)";g.lineWidth=2;
+    g.strokeStyle="rgba(216,92,36,.3)";g.lineWidth=2;
     for(var e3=0;e3<12;e3++){
       var ex3=rand(0,W),ey3=rand(0,W);g.beginPath();g.moveTo(ex3,ey3);
       for(var sg2=0;sg2<4;sg2++){ex3+=rand(-38,38);ey3+=rand(-38,38);g.lineTo(ex3,ey3)}
@@ -1753,16 +2252,21 @@ function fieldTexture(kind,clearing){
   ENV.rockMat=rockMat;ENV.rockMat2=rockMat2;
   /* boundary cliffs */
   for(var i=0;i<72;i++){
-    var a=i/72*Math.PI*2+rand(-.04,.04),r=ARENA_R+rand(3.4,7.5);
-    var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1.8,4.4),0),Math.random()<.5?rockMat:rockMat2);
-    rock.position.set(Math.cos(a)*r,rand(.2,1.6),Math.sin(a)*r);
+    var a=i/72*Math.PI*2+rand(-.045,.045);
+    /* clustered relief: crag groups and low saddles around the rim */
+    var relief=.55+.75*Math.max(0,Math.sin(a*3+1.2))+.45*Math.max(0,Math.sin(a*7+.4));
+    var r=ARENA_R+rand(3.2,6.2)+relief*1.6;
+    var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1.7,3.6)*(.7+relief*.45),0),Math.random()<.5?rockMat:rockMat2);
+    rock.position.set(Math.cos(a)*r,rand(.1,1.1)*relief,Math.sin(a)*r);
     rock.rotation.set(rand(0,3),rand(0,3),rand(0,3));
-    rock.scale.y=rand(1.1,2.1);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+    rock.scale.set(rand(.85,1.35),rand(.9,1.5)*(.65+relief*.75),rand(.85,1.3));
+    rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
   }
   /* inner rocks & ruins — these have collision */
   [[-19,-13,1.9],[22,-19,2.4],[-26,10,1.6],[27,14,1.8],[9,-28,1.5],[-11,27,1.4],[24,26,1.2],[-28,-24,1.7]].forEach(function(p){
     var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(p[2],0),rockMat);
-    rock.position.set(p[0],p[2]*.4,p[1]);rock.rotation.set(rand(0,3),rand(0,3),0);
+    rock.position.set(p[0],p[2]*.36,p[1]);rock.rotation.set(rand(-.4,.4),rand(0,3),rand(-.35,.35));
+    rock.scale.set(rand(1,1.3),rand(.75,1.05),rand(.85,1.15));
     rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
     colliders.push({x:p[0],z:p[1],r:p[2]*.88,h:p[2]*1.5,field:"common"});
   });
@@ -1783,44 +2287,69 @@ function fieldTexture(kind,clearing){
     return new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true})});
   function tree(x,z,s){
     var t=new THREE.Group();
-    var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.4*s,2.6*s,7),trunkMat);
-    trunk.position.y=1.3*s;trunk.castShadow=true;t.add(trunk);
-    for(var k=0;k<3;k++){
-      var cone=new THREE.Mesh(new THREE.ConeGeometry((1.9-k*.45)*s,2.4*s,8),
+    var lean=rand(-.06,.06);
+    var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.42*s,2.7*s,7),trunkMat);
+    trunk.position.y=1.35*s;trunk.rotation.z=lean;trunk.castShadow=true;t.add(trunk);
+    var tiers=3+((Math.random()*2)|0);
+    for(var k=0;k<tiers;k++){
+      var cr=(1.95-k*.42)*s*rand(.85,1.12);
+      var cone=new THREE.Mesh(new THREE.ConeGeometry(cr,rand(2,2.8)*s,8),
         ENV.leafMats[(Math.random()*4)|0]);
-      cone.position.y=(2.6+k*1.25)*s;cone.castShadow=true;t.add(cone);
+      cone.position.set(lean*k*s*1.4+rand(-.12,.12)*s,(2.5+k*1.18)*s,rand(-.12,.12)*s);
+      cone.rotation.y=rand(0,3);cone.castShadow=true;t.add(cone);
       ENV.leafMeshes.push(cone);
     }
-    t.position.set(x,0,z);t.rotation.y=rand(0,6);scene.add(t);
+    t.position.set(x,0,z);t.rotation.y=rand(0,6);t.rotation.z=rand(-.03,.03);scene.add(t);
   }
-  for(var j=0;j<110;j++){
-    var a2=rand(0,Math.PI*2),r2=rand(ARENA_R+10,112);
-    tree(Math.cos(a2)*r2,Math.sin(a2)*r2,rand(.9,2.1));
+  /* groves, not a scatter: dense clumps with clearings between, a few
+     lone giants standing out of the treeline for depth */
+  for(var gv=0;gv<30;gv++){
+    var ga3=rand(0,Math.PI*2),gr3=rand(ARENA_R+13,104);
+    var gx=Math.cos(ga3)*gr3,gz=Math.sin(ga3)*gr3;
+    var inGrove=2+((Math.random()*4)|0);
+    for(var gt=0;gt<inGrove;gt++)
+      tree(gx+rand(-7,7),gz+rand(-7,7),rand(.85,2.15));
+  }
+  for(var lone=0;lone<7;lone++){
+    var la2=rand(0,Math.PI*2),lr2=rand(ARENA_R+9,72);
+    tree(Math.cos(la2)*lr2,Math.sin(la2)*lr2,rand(2.3,3));
   }
   tree(-24,-30,1.7);tree(26,-31,2.0);tree(-33,3,1.6);tree(34,6,1.8);tree(-14,34,1.5);tree(18,33,1.7);
+  /* a few giants just outside the rim: foreground silhouettes that
+     give the clearing its depth from the menu and battle cameras */
+  tree(-43,-18,3.1);tree(45,-26,2.8);tree(-47,22,2.6);tree(42,30,3.3);tree(6,-49,2.9);
   /* distant mountains / mesas */
   var mMat=new THREE.MeshStandardMaterial({color:0x4e4a63,roughness:1,flatShading:true});
   ENV.mountainMat=mMat;
   var snowMat=new THREE.MeshStandardMaterial({color:0xf2e8dc,roughness:.9,flatShading:true});
-  for(var m=0;m<9;m++){
-    var ma=m/9*Math.PI*2+rand(-.2,.2),mr=rand(150,200),mh=rand(38,68);
-    var mt=new THREE.Mesh(new THREE.ConeGeometry(rand(38,60),mh,6),mMat);
-    mt.position.set(Math.cos(ma)*mr,mh/2-2,Math.sin(ma)*mr);mt.rotation.y=rand(0,3);scene.add(mt);
-    var sn=new THREE.Mesh(new THREE.ConeGeometry(rand(8,12),mh*.32,6),snowMat);
-    sn.position.set(mt.position.x,mh-2-mh*.16,mt.position.z);sn.rotation.y=mt.rotation.y;scene.add(sn);
-    ENV.caps.push(sn);
+  for(var m=0;m<11;m++){
+    var ma=m/11*Math.PI*2+rand(-.24,.24),mr=rand(138,205);
+    var mh=(m%3===0?rand(52,76):rand(26,48));
+    var mt=new THREE.Mesh(new THREE.ConeGeometry(rand(34,62),mh,6),mMat);
+    mt.position.set(Math.cos(ma)*mr,mh/2-2,Math.sin(ma)*mr);
+    mt.rotation.set(rand(-.05,.05),rand(0,3),rand(-.06,.06));
+    mt.scale.x=rand(.8,1.45);scene.add(mt);
+    if(mh>44){
+      var sn=new THREE.Mesh(new THREE.ConeGeometry(rand(7,11),mh*.3,6),snowMat);
+      sn.position.set(mt.position.x,mh-2-mh*.15,mt.position.z);sn.rotation.y=mt.rotation.y;scene.add(sn);
+      ENV.caps.push(sn);
+    }
   }
   /* grass / frost tufts */
   var grassMat=new THREE.MeshStandardMaterial({color:0x5d7a36,roughness:1,flatShading:true});
   ENV.grassMat=grassMat;
   var grassGeo=new THREE.ConeGeometry(.22,.55,5);
-  for(var q=0;q<200;q++){
-    var ga=rand(0,Math.PI*2),gr2=Math.sqrt(Math.random())*(ARENA_R+6);
-    var tuft=new THREE.Mesh(grassGeo,grassMat);
-    tuft.position.set(Math.cos(ga)*gr2,.3,Math.sin(ga)*gr2);
-    tuft.rotation.set(rand(-.25,.25),rand(0,3),rand(-.25,.25));
-    tuft.scale.set(rand(.8,1.5),rand(.55,1.1),rand(.8,1.5));scene.add(tuft);
-    ENV.grassMeshes.push(tuft);
+  for(var patch=0;patch<52;patch++){
+    var pa=rand(0,Math.PI*2),pr=8+Math.sqrt(Math.random())*(ARENA_R+2);
+    var px=Math.cos(pa)*pr,pz=Math.sin(pa)*pr;
+    var blades=2+((Math.random()*4)|0);
+    for(var q=0;q<blades;q++){
+      var tuft=new THREE.Mesh(grassGeo,grassMat);
+      tuft.position.set(px+rand(-1.6,1.6),.3,pz+rand(-1.6,1.6));
+      tuft.rotation.set(rand(-.32,.32),rand(0,3),rand(-.32,.32));
+      tuft.scale.set(rand(.7,1.6),rand(.5,1.25),rand(.7,1.6));scene.add(tuft);
+      ENV.grassMeshes.push(tuft);
+    }
   }
 
   /* ---------- 古代林 props: logs, mushrooms, ferns, flowers ---------- */
@@ -1835,9 +2364,9 @@ function fieldTexture(kind,clearing){
       colliders.push({x:p[0],z:p[1],r:1.55,h:1.05,field:"forest"});
     });
     var stemM=new THREE.MeshStandardMaterial({color:0xe8dcc2,roughness:.9,flatShading:true});
-    var capM=[0xb03a2a,0x2e7a7a,0xd88a3a].map(function(c){
+    var capM=[0x8c4634,0x4a6a62,0xa8763e].map(function(c){
       return new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true,
-        emissive:c,emissiveIntensity:.14})});
+        emissive:c,emissiveIntensity:0})});
     [[-23,-6],[15,-24],[-13,14],[26,20],[-29,26],[7,29],[-24,-27],[30,-14]].forEach(function(p){
       for(var k=0;k<4;k++){
         var mx=p[0]+rand(-1.1,1.1),mz=p[1]+rand(-1.1,1.1),ms=rand(.5,1.15);
@@ -1851,8 +2380,8 @@ function fieldTexture(kind,clearing){
       mesh(g,CONE_G,fernM,Math.cos(fa)*fr,.32,Math.sin(fa)*fr,
         rand(-.3,.3),rand(0,3),rand(-.3,.3),rand(.7,1.25),rand(.5,.85),rand(.7,1.25));
     }
-    var flowerM=[0xffd76a,0xff9ab0,0xbfe8ff].map(function(c){
-      return new THREE.MeshStandardMaterial({color:c,roughness:.6,emissive:c,emissiveIntensity:.55})});
+    var flowerM=[0xd8bc78,0xc498a4,0xa8c0cc].map(function(c){
+      return new THREE.MeshStandardMaterial({color:c,roughness:.6,emissive:c,emissiveIntensity:.1})});
     for(var fl=0;fl<36;fl++){
       var la=rand(0,Math.PI*2),lr=Math.sqrt(Math.random())*35;
       var glow=mesh(g,SPHERE,flowerM[fl%3],Math.cos(la)*lr,.3,Math.sin(la)*lr,0,0,0,.11);
@@ -1877,7 +2406,7 @@ function fieldTexture(kind,clearing){
         0,rand(0,3),0,ds,ds*.42,ds*.75);
     }
     var iceM=new THREE.MeshStandardMaterial({color:0xa8dcf2,roughness:.18,metalness:.1,
-      flatShading:true,transparent:true,opacity:.88,emissive:0x2a5a7a,emissiveIntensity:.35});
+      flatShading:true,transparent:true,opacity:.88,emissive:0x2a5a7a,emissiveIntensity:.16});
     [[-18,-16,1],[22,16,1],[-27,4,1],[13,-30,.8],[-8,30,.8]].forEach(function(p){
       for(var k=0;k<5;k++){
         var cs=rand(.8,2.3)*p[2];
@@ -1980,10 +2509,10 @@ function fieldTexture(kind,clearing){
      still air, and braziers pool warm light on the flagstones. */
   (function castleProps(){
     var g=ENV.groups.castle;
-    var wallM=new THREE.MeshStandardMaterial({color:0x77666e,roughness:.95,flatShading:true});
-    var wallDark=new THREE.MeshStandardMaterial({color:0x463c44,roughness:.97,flatShading:true});
-    var roofM=new THREE.MeshStandardMaterial({color:0x6e362c,roughness:.9,flatShading:true});
-    var silM=new THREE.MeshStandardMaterial({color:0x352c3c,roughness:1,flatShading:true});
+    var wallM=new THREE.MeshStandardMaterial({color:0x8a767e,roughness:.95,flatShading:true});
+    var wallDark=new THREE.MeshStandardMaterial({color:0x5c4e56,roughness:.97,flatShading:true});
+    var roofM=new THREE.MeshStandardMaterial({color:0x7e4438,roughness:.9,flatShading:true});
+    var silM=new THREE.MeshStandardMaterial({color:0x483e52,roughness:1,flatShading:true});
     var litWinM=new THREE.MeshBasicMaterial({color:0xff9a4a});
     var bannerM=new THREE.MeshStandardMaterial({color:0x6e1f22,roughness:.95,flatShading:true,
       emissive:0x2a080a,emissiveIntensity:.7,side:THREE.DoubleSide});
@@ -2145,9 +2674,46 @@ function pointHitsCollider(x,y,z,pad){
   return null;
 }
 
-/* ================= model helpers ================= */
+/* ================= model helpers =================
+   One worn-surface texture multiplies every model material: soft
+   mottling, speckle and faint scratches, so hide, horn, leather and
+   dulled metal share the same hand-worked finish instead of reading
+   as flat plastic. Colours are also pulled toward grey and a touch
+   darker here, once, so every monster / hunter / cat palette sits in
+   the same muted register without repainting each builder. */
+var hideTex=(function(){
+  var c=document.createElement("canvas");c.width=c.height=256;
+  var g=c.getContext("2d");
+  g.fillStyle="#f2efe9";g.fillRect(0,0,256,256);
+  for(var i=0;i<340;i++){
+    var v=205+((Math.random()*42)|0);
+    g.fillStyle="rgba("+v+","+(v-4)+","+(v-12)+","+rand(.16,.42)+")";
+    g.beginPath();
+    g.ellipse(rand(0,256),rand(0,256),rand(6,34),rand(4,18),rand(0,3),0,7);
+    g.fill();
+  }
+  for(var s=0;s<900;s++){
+    var d=150+((Math.random()*70)|0);
+    g.fillStyle="rgba("+d+","+(d-6)+","+(d-16)+","+rand(.12,.4)+")";
+    g.fillRect(rand(0,256),rand(0,256),rand(1,3),rand(1,3));
+  }
+  g.strokeStyle="rgba(120,112,98,.28)";g.lineWidth=1;
+  for(var k=0;k<46;k++){
+    var x=rand(0,256),y=rand(0,256),a=rand(0,Math.PI*2),l=rand(8,42);
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
+  }
+  var t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.4,2.4);
+  t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+})();
 function M(color,rough,extra){
-  var o={color:color,roughness:rough==null?.85:rough,flatShading:true};
+  var col=new THREE.Color(color),hsl={};
+  col.getHSL(hsl);
+  col.setHSL(hsl.h,hsl.s*.82,Math.min(.94,hsl.l));
+  var o={color:col,map:hideTex,
+    roughness:rough==null?.88:Math.min(1,rough+(rough<.45?0:.06)),
+    flatShading:true};
   if(extra)for(var k in extra)o[k]=extra[k];
   return new THREE.MeshStandardMaterial(o);
 }
@@ -2167,16 +2733,16 @@ function bone(parent,ax,ay,az,bx,by,bz,r,mat){
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
   m.castShadow=true;parent.add(m);return m;
 }
-var SPH=new THREE.SphereGeometry(1,12,10);
+var SPH=new THREE.SphereGeometry(1,10,8);
 var CONE=new THREE.ConeGeometry(1,1,8);
 
 /* ================= monsters ================= */
 function buildVolreus(sub){
   /* subspecies: azure hide, pale-gold wing membrane, brighter crest */
-  var P=sub?{main:0x2a5a8c,dark:0x1c3d63,light:0x3d7ab0,belly:0xe3d3a4,
-             horn:0xf0e2b8,mem:0xe8cf8a,memEm:0x5a4a14,memBroken:0xa8945e,headBroken:0x24486e}
-           :{main:0xa8321f,dark:0x7c2114,light:0xc24a28,belly:0xd9bd8a,
-             horn:0xe6dcc2,mem:0xe09a5c,memEm:0x662a0c,memBroken:0x9a5a38,headBroken:0x8c2b1c};
+  var P=sub?{main:0x376da3,dark:0x284f7a,light:0x4a8ac0,belly:0xe3d3a4,
+             horn:0xf0e2b8,mem:0xe8cf8a,memEm:0x5a4a14,memBroken:0xa8945e,headBroken:0x305a82}
+           :{main:0xb03a22,dark:0x7c2a18,light:0xc8552e,belly:0xd9bd8a,
+             horn:0xe6dcc2,mem:0xd88a52,memEm:0x662a0c,memBroken:0x9a5a38,headBroken:0x8c2b1c};
   var matRed=M(P.main,.72),matRedDark=M(P.dark,.78),matRedLight=M(P.light,.68),
       matBelly=M(P.belly,.9),matHorn=M(P.horn,.55),matClaw=M(0x2b2118,.5),
       matTeeth=M(0xf5eedd,.4);
@@ -2184,9 +2750,13 @@ function buildVolreus(sub){
   var body=new THREE.Group();group.add(body);
   var refs={};
   /* torso */
-  add(body,SPH,matRed,0,2.4,-.2,0,0,0,1.28,1.18,2.75);
-  add(body,SPH,matRedLight,0,2.62,.95,0,0,0,1.16,1.08,1.55);            /* chest */
-  add(body,SPH,matRedDark,0,2.15,-1.7,0,0,0,1.15,1.1,1.4);          /* hips */
+  add(body,SPH,matRed,0,2.45,-.2,0,0,0,1.18,1.12,2.85);
+  add(body,SPH,matRedLight,0,2.72,1.0,0,0,0,1.05,1.05,1.5);            /* chest */
+  add(body,SPH,matRedDark,0,2.2,-1.75,0,0,0,1.05,1.02,1.35);          /* hips */
+  [1,-1].forEach(function(sd){ /* shoulder + hip muscle masses */
+    add(body,SPH,matRed,sd*.92,3.02,.55,0,0,sd*.2,.52,.62,.85);
+    add(body,SPH,matRedDark,sd*.82,2.25,-1.8,0,0,sd*.15,.48,.66,.78);
+  });
   /* belly plates */
   for(var i=0;i<6;i++){
     var t=i/5;
@@ -2195,20 +2765,23 @@ function buildVolreus(sub){
   /* back spikes */
   for(var s=0;s<8;s++){
     var sz=1.6-s*.62,sy=3.55-Math.abs(s-2)*.13;
-    add(body,CONE,matRedDark,0,sy,sz,-.5,0,0,.2,.85,.2);
+    add(body,CONE,matRedDark,0,sy,sz,-.5,0,0,.22,1.02,.22);
     add(body,CONE,matRedDark,.5,sy-.35,sz-.2,-.5,0,-.55,.13,.5,.13);
     add(body,CONE,matRedDark,-.5,sy-.35,sz-.2,-.5,0,.55,.13,.5,.13);
   }
   /* neck + head */
   var neck=new THREE.Group();neck.position.set(0,2.9,1.85);body.add(neck);refs.neck=neck;
-  add(neck,SPH,matRed,0,.26,.5,-.5,0,0,.72,.68,1.15);
-  add(neck,SPH,matRed,0,.68,1.2,-.5,0,0,.58,.55,1.0);
+  add(neck,SPH,matRed,0,.26,.5,-.5,0,0,.82,.76,1.2);
+  add(neck,SPH,matRed,0,.68,1.2,-.5,0,0,.55,.52,1.05);
   add(neck,SPH,matBelly,0,.02,.6,-.6,0,0,.46,.3,.8);
   for(var n=0;n<3;n++)add(neck,CONE,matRedDark,0,.95+n*.32,.15+n*.5,-.7,0,0,.15,.55,.15);
   var head=new THREE.Group();head.position.set(0,1.08,2.05);neck.add(head);refs.head=head;
   var headMat=M(P.main,.72);refs.headMat=headMat;
   add(head,SPH,headMat,0,.1,-.15,0,0,0,.58,.5,.8);                    /* skull */
-  add(head,new THREE.BoxGeometry(.66,.42,1.6),headMat,0,-.04,.82,-.05,0,0); /* snout */
+  add(head,new THREE.BoxGeometry(.68,.44,.95),headMat,0,-.02,.42,-.03,0,0); /* snout, tapered */
+  add(head,new THREE.BoxGeometry(.48,.32,.9),headMat,0,-.1,1.2,-.09,0,0);
+  for(var cf=0;cf<3;cf++) /* crest plates sweeping off the skull */
+    add(head,CONE,matRedDark,0,.52-cf*.1,-.42-cf*.3,-1.05,0,0,.07,.62-cf*.1,.3);
   add(head,new THREE.BoxGeometry(.52,.24,.7),matRedDark,0,.24,1.05,-.22,0,0);   /* nose ridge */
   add(head,CONE,matRedDark,0,.4,1.32,-.55,0,0,.09,.34,.09);               /* nose horn */
   add(head,SPH,matClaw,.16,.14,1.58,0,0,0,.075);                        /* nostrils */
@@ -2216,7 +2789,7 @@ function buildVolreus(sub){
   /* brow ridges + eyes */
   [1,-1].forEach(function(sd){
     add(head,new THREE.BoxGeometry(.4,.18,.75),matRedDark,sd*.38,.36,.45,.12,sd*.3,sd*-.42);
-    var eye=add(head,SPH,new THREE.MeshStandardMaterial({color:0xffc21f,emissive:0xcc7a00,emissiveIntensity:.9,roughness:.3}),
+    var eye=add(head,SPH,new THREE.MeshStandardMaterial({color:0xffc21f,emissive:0xcc7a00,emissiveIntensity:.55,roughness:.3}),
       sd*.44,.2,.55,0,0,0,.105);
     eye.castShadow=false;
     if(sd>0)refs.eyeR=eye;else refs.eyeL=eye;
@@ -2255,11 +2828,11 @@ function buildVolreus(sub){
   /* wings */
   function wing(side){
     var w=new THREE.Group();w.position.set(side*1.05,3.25,.55);body.add(w);
-    var memMat=new THREE.MeshStandardMaterial({color:P.mem,emissive:P.memEm,emissiveIntensity:.5,roughness:.85,flatShading:true,
+    var memMat=new THREE.MeshStandardMaterial({color:P.mem,emissive:P.memEm,emissiveIntensity:.16,roughness:.85,flatShading:true,
       side:THREE.DoubleSide,transparent:true,opacity:.96});
     /* membrane shape (x out, z back) */
-    var pts=[[0,0,.9],[1.9,.55,1.15],[3.9,.75,.75],[5.5,.45,-.5],[4.6,-.25,-1.9],
-             [3.4,-.55,-1.35],[2.3,-.75,-2.15],[1.15,-.6,-1.55],[0,-.35,-1.15]];
+    var pts=[[0,0,.95],[1.9,.6,1.2],[4,.85,.7],[5.9,.5,-.7],[4.7,-.35,-1.7],
+             [3.9,-.12,-1.12],[3.1,-.72,-2.2],[2.2,-.32,-1.48],[1.2,-.78,-2],[0,-.4,-1.2]];
     var verts=[],idx=[];
     pts.forEach(function(p){verts.push(side*p[0],p[1],p[2])});
     for(var i=1;i<pts.length-1;i++)idx.push(0,i,i+1);
@@ -2268,12 +2841,12 @@ function buildVolreus(sub){
     geo.setIndex(idx);geo.computeVertexNormals();
     var mem=new THREE.Mesh(geo,memMat);mem.castShadow=true;w.add(mem);
     /* arm + finger bones */
-    bone(w,0,0,.55,side*1.9,.55,1.1,.17,matRed);
-    bone(w,side*1.9,.55,1.1,side*3.9,.75,.72,.13,matRed);
-    bone(w,side*3.9,.75,.72,side*5.5,.45,-.5,.09,matRedDark);
-    bone(w,side*1.9,.55,1.1,side*2.3,-.72,-2.1,.06,matRedDark);
-    bone(w,side*3.9,.75,.72,side*3.4,-.52,-1.32,.06,matRedDark);
-    bone(w,side*3.9,.75,.72,side*4.6,-.22,-1.88,.055,matRedDark);
+    bone(w,0,0,.55,side*1.9,.6,1.15,.18,matRed);
+    bone(w,side*1.9,.6,1.15,side*4,.85,.68,.13,matRed);
+    bone(w,side*4,.85,.68,side*5.9,.5,-.7,.085,matRedDark);
+    bone(w,side*1.9,.6,1.15,side*1.2,-.75,-1.95,.06,matRedDark);
+    bone(w,side*4,.85,.68,side*3.1,-.68,-2.15,.06,matRedDark);
+    bone(w,side*4,.85,.68,side*4.7,-.32,-1.65,.055,matRedDark);
     add(w,SPH,matRed,side*1.9,.55,1.1,0,0,0,.26);                     /* elbow */
     add(w,CONE,matClaw,side*2.05,.78,1.42,1.15,0,side*-.3,.11,.62,.11);/* wing claw */
     add(w,CONE,matRedDark,side*.35,.42,.75,-.6,0,side*-.5,.13,.55,.13);
@@ -2284,9 +2857,9 @@ function buildVolreus(sub){
   /* legs */
   function leg(side){
     var l=new THREE.Group();l.position.set(side*.88,1.85,-.55);body.add(l);
-    add(l,SPH,matRed,side*.18,-.35,.05,0,0,side*.15,.58,.85,.72);     /* thigh */
-    bone(l,side*.25,-.75,.1,side*.3,-1.45,-.18,.24,matRedDark);       /* shin */
-    add(l,new THREE.BoxGeometry(.62,.3,1.05),matRedDark,side*.3,-1.68,.12); /* foot */
+    add(l,SPH,matRed,side*.18,-.35,.05,0,0,side*.15,.62,.95,.8);     /* thigh */
+    bone(l,side*.25,-.8,.12,side*.3,-1.42,-.3,.2,matRedDark);       /* shin, digitigrade */
+    add(l,new THREE.BoxGeometry(.58,.26,1.18),matRedDark,side*.3,-1.7,.1); /* foot */
     [-.22,0,.22].forEach(function(off){
       add(l,CONE,matClaw,side*.3+off,-1.72,.78,1.95,off*1.4,0,.1,.55,.1);
     });
@@ -2297,7 +2870,7 @@ function buildVolreus(sub){
 
   /* tail */
   var tail=new THREE.Group();tail.position.set(0,2.45,-2.3);body.add(tail);refs.tail=tail;
-  var seg=[[0,0,-.5,.78],[0,.08,-1.5,.64],[0,.22,-2.5,.5],[0,.42,-3.4,.38]];
+  var seg=[[0,0,-.5,.86],[0,.08,-1.5,.7],[0,.22,-2.5,.54],[0,.42,-3.4,.4]];
   seg.forEach(function(p,i){
     add(tail,SPH,i%2?matRedDark:matRed,p[0],p[1],p[2],0,0,0,p[3],p[3]*.9,1.05);
     add(tail,CONE,matRedDark,0,p[1]+p[3]+.18,p[2],-.55,0,0,.15,.62-i*.07,.15);
@@ -2327,7 +2900,7 @@ function buildVolreus(sub){
 /* ---------- shared monster parts ---------- */
 function eyePair(head,refs,color,emissive,x,y,z,r){
   [1,-1].forEach(function(sd){
-    var eye=add(head,SPH,new THREE.MeshStandardMaterial({color:color,emissive:emissive,emissiveIntensity:.95,roughness:.3}),
+    var eye=add(head,SPH,new THREE.MeshStandardMaterial({color:color,emissive:emissive,emissiveIntensity:.6,roughness:.3}),
       sd*x,y,z,0,0,0,r||.105);
     eye.castShadow=false;
     if(sd>0)refs.eyeR=eye;else refs.eyeL=eye;
@@ -2348,10 +2921,10 @@ function dummyWing(body,x,y,z,mat){
 function makeWing(body,side,opts){
   var w=new THREE.Group();w.position.set(side*opts.x,opts.y,opts.z);body.add(w);
   var sc=opts.scale||1;
-  var memMat=new THREE.MeshStandardMaterial({color:opts.mem,emissive:opts.memEm||0x000000,emissiveIntensity:.45,
+  var memMat=new THREE.MeshStandardMaterial({color:opts.mem,emissive:opts.memEm||0x000000,emissiveIntensity:.14,
     roughness:.85,flatShading:true,side:THREE.DoubleSide,transparent:true,opacity:.96});
-  var pts=[[0,0,.9],[1.9,.55,1.15],[3.9,.75,.75],[5.5,.45,-.5],[4.6,-.25,-1.9],
-           [3.4,-.55,-1.35],[2.3,-.75,-2.15],[1.15,-.6,-1.55],[0,-.35,-1.15]];
+  var pts=[[0,0,.95],[1.9,.6,1.2],[4,.85,.7],[5.9,.5,-.7],[4.7,-.35,-1.7],
+           [3.9,-.12,-1.12],[3.1,-.72,-2.2],[2.2,-.32,-1.48],[1.2,-.78,-2],[0,-.4,-1.2]];
   var verts=[],idx=[];
   pts.forEach(function(p){verts.push(side*p[0]*sc,p[1]*sc,p[2]*sc)});
   for(var i=1;i<pts.length-1;i++)idx.push(0,i,i+1);
@@ -2359,11 +2932,11 @@ function makeWing(body,side,opts){
   geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
   geo.setIndex(idx);geo.computeVertexNormals();
   var mem=new THREE.Mesh(geo,memMat);mem.castShadow=true;w.add(mem);
-  bone(w,0,0,.55*sc,side*1.9*sc,.55*sc,1.1*sc,.16*sc,opts.bone);
-  bone(w,side*1.9*sc,.55*sc,1.1*sc,side*3.9*sc,.75*sc,.72*sc,.12*sc,opts.bone);
-  bone(w,side*3.9*sc,.75*sc,.72*sc,side*5.5*sc,.45*sc,-.5*sc,.085*sc,opts.boneDark||opts.bone);
-  bone(w,side*1.9*sc,.55*sc,1.1*sc,side*2.3*sc,-.72*sc,-2.1*sc,.055*sc,opts.boneDark||opts.bone);
-  bone(w,side*3.9*sc,.75*sc,.72*sc,side*3.4*sc,-.52*sc,-1.32*sc,.055*sc,opts.boneDark||opts.bone);
+  bone(w,0,0,.55*sc,side*1.9*sc,.6*sc,1.15*sc,.17*sc,opts.bone);
+  bone(w,side*1.9*sc,.6*sc,1.15*sc,side*4*sc,.85*sc,.68*sc,.12*sc,opts.bone);
+  bone(w,side*4*sc,.85*sc,.68*sc,side*5.9*sc,.5*sc,-.7*sc,.08*sc,opts.boneDark||opts.bone);
+  bone(w,side*1.9*sc,.6*sc,1.15*sc,side*1.2*sc,-.75*sc,-1.95*sc,.055*sc,opts.boneDark||opts.bone);
+  bone(w,side*4*sc,.85*sc,.68*sc,side*3.1*sc,-.68*sc,-2.15*sc,.055*sc,opts.boneDark||opts.bone);
   add(w,SPH,opts.bone,side*1.9*sc,.55*sc,1.1*sc,0,0,0,.24*sc);
   add(w,CONE,opts.claw||opts.bone,side*2.05*sc,.8*sc,1.42*sc,1.15,0,side*-.3,.1*sc,.58*sc,.1*sc);
   return {group:w,memMat:memMat};
@@ -2371,7 +2944,7 @@ function makeWing(body,side,opts){
 function tailKit(body,refs,y,z,segs,mats,spikeMat,tipFn){
   var tail=new THREE.Group();tail.position.set(0,y,z);body.add(tail);refs.tail=tail;
   segs.forEach(function(p,i){
-    add(tail,SPH,mats[i%mats.length],p[0],p[1],p[2],0,0,0,p[3],p[3]*.9,1.0);
+    add(tail,SPH,mats[i%mats.length],p[0],p[1],p[2],0,0,0,p[3],p[3]*.88,1.12);
     if(spikeMat)add(tail,CONE,spikeMat,0,p[1]+p[3]+.14,p[2],-.55,0,0,.13,.52-i*.05,.13);
   });
   var last=segs[segs.length-1];
@@ -2383,7 +2956,8 @@ function tailKit(body,refs,y,z,segs,mats,spikeMat,tipFn){
 }
 function jawKit(head,refs,y,z,w,len,mat,teethMat){
   var jaw=new THREE.Group();jaw.position.set(0,y,z);head.add(jaw);refs.jaw=jaw;
-  add(jaw,new THREE.BoxGeometry(w,.2,len),mat,0,-.08,len/2);
+  add(jaw,new THREE.BoxGeometry(w,.2,len*.62),mat,0,-.08,len*.31);
+  add(jaw,new THREE.BoxGeometry(w*.78,.16,len*.5),mat,0,-.1,len*.78);
   add(jaw,SPH,M(0x8c2b3a,.6),0,.02,len/2,0,0,0,w*.42,.09,len*.34);
   for(var i=0;i<5;i++){
     add(jaw,CONE,teethMat,w*.48,.1,.3+i*(len-0.5)/4,0,0,0,.045,.22,.045);
@@ -2395,15 +2969,16 @@ function jawKit(head,refs,y,z,w,len,mat,teethMat){
 /* ---------- ライガン (Rajang motif): knuckle-walking golden ape ---------- */
 function buildRaigan(furious){
   /* 激昂個体: near-black fur under a permanently blazing golden mane */
-  var P=furious?{fur:0x2e2622,furDark:0x1d1714,face:0x14100e,belly:0x4a3a30,
-                 mane:0xffc21f,maneEm:0x8a5200,furEnraged:0x3d2c20,head:0x1d1714}
+  var P=furious?{fur:0x4e3f34,furDark:0x362a22,face:0x2c221c,belly:0x63503f,
+                 mane:0xffc21f,maneEm:0x8a5200,furEnraged:0x5c4430,head:0x362a22}
                :{fur:0x8a6a3a,furDark:0x5d4526,face:0x3a2c1e,belly:0xc9a876,
                  mane:0xd8b36a,maneEm:0x000000,furEnraged:0xa87f42,head:0x5d4526};
   var fur=M(P.fur,.95),furDark=M(P.furDark,.95),face=M(P.face,.85),
-      maneMat=M(P.mane,.9),horn=M(0xe6dcc2,.5),claw=M(0x241a10,.5),teeth=M(0xf5eedd,.4);
+      maneMat=M(P.mane,.9),horn=M(0xe6dcc2,.5),claw=M(0x3c2e20,.5),teeth=M(0xf5eedd,.4);
   maneMat.emissive=new THREE.Color(P.maneEm);
   var group=new THREE.Group();group.scale.setScalar(furious?1.12:1.08);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(1.09,.93,1); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,fur,0,2.55,-.55,.35,0,0,1.42,1.3,1.95);                 /* torso, hunched */
   add(body,SPH,furDark,0,2.85,.65,.2,0,0,1.35,1.22,1.25);              /* chest/shoulders */
@@ -2487,6 +3062,7 @@ function buildKusharia(){
       belly=M(0xd8e2ea,.6,{metalness:.35}),horn=M(0x33424f,.4,{metalness:.6}),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(1.1);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(.92,1.03,1.07); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,steel,0,2.6,-.25,0,0,0,1.08,1.02,2.65);
   add(body,SPH,steel,0,2.8,1.0,0,0,0,.98,.95,1.35);
@@ -2556,6 +3132,7 @@ function buildDiablos(){
       horn=M(0xe8dcc0,.5),claw=M(0x2b2118,.5),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(1.14);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(1.11,.95,1); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,sand,0,2.55,-.3,0,0,0,1.48,1.36,2.55);
   add(body,SPH,sand,0,2.95,.85,0,0,0,1.32,1.2,1.4);                    /* hump */
@@ -2630,6 +3207,7 @@ function buildTigaros(){
       belly=M(0xe3cfa4,.92),claw=M(0x241a10,.5),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(1.12);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(1.03,.91,1.06); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,hide,0,2.35,-.45,0,0,0,1.28,1.14,2.45);
   add(body,SPH,hide,0,2.6,.95,0,0,0,1.3,1.22,1.35);                    /* massive shoulders */
@@ -2674,7 +3252,7 @@ function buildTigaros(){
       if(side>0&&off===0)refs.clawR=c;
     });
     /* membrane fin behind forearm */
-    var memMat=new THREE.MeshStandardMaterial({color:0xe09a5c,emissive:0x552a0c,emissiveIntensity:.4,
+    var memMat=new THREE.MeshStandardMaterial({color:0xe09a5c,emissive:0x552a0c,emissiveIntensity:.14,
       roughness:.85,flatShading:true,side:THREE.DoubleSide,transparent:true,opacity:.95});
     var geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.Float32BufferAttribute([
@@ -2733,17 +3311,18 @@ function buildVelBores(origin){
                 coreLight:0xff4a5a,mem:0xffffff,memEm:0x5c1c26,
                 memEnraged:0xfff2ee,memEmEnraged:0xa81e2e,memBroken:0xd8c4be,
                 headBroken:0xe0d4cc,eye:0xff3a4a,eyeEm:0xcc0e22,mouth:0xff5a6a}
-              :{hide:0x4e4554,hideDark:0x332c3a,plate:0x8a7a84,belly:0xd0b490,
-                horn:0xf0e4c8,claw:0x453a42,core:0xff5a26,coreEm:0xff3a0e,
+              :{hide:0x7d6f86,hideDark:0x5a4e66,plate:0xaa98a2,belly:0xd8bc96,
+                horn:0xf0e4c8,claw:0x6c5c68,core:0xff5a26,coreEm:0xff3a0e,
                 coreLight:0xff7a36,mem:0xc24428,memEm:0x7c2410,
-                memEnraged:0xe85a30,memEmEnraged:0xa83a14,memBroken:0x9a4a38,
-                headBroken:0x6a4a4a,eye:0xffb03a,eyeEm:0xdd5500,mouth:0xff6a26};
-  var hide=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.22}),
-      hideDark=M(P.hideDark,.7,origin?{metalness:.08,emissive:0x4c4742}:{metalness:.18}),
-      plate=M(P.plate,.5,{metalness:.35}),belly=M(P.belly,.9),
+                memEnraged:0xe85a30,memEmEnraged:0xa83a14,memBroken:0xa85642,
+                headBroken:0x7c5858,eye:0xffb03a,eyeEm:0xdd5500,mouth:0xff6a26};
+  var hide=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.07}),
+      hideDark=M(P.hideDark,.7,origin?{metalness:.08,emissive:0x4c4742}:{metalness:.05}),
+      plate=M(P.plate,.5,{metalness:origin?.35:.2}),belly=M(P.belly,.9),
       horn=M(P.horn,.5),claw=M(P.claw,.45),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(origin?1.38:1.3);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(1.05,1.06,1.02); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,hide,0,2.55,-.3,0,0,0,1.42,1.3,2.95);
   add(body,SPH,hide,0,2.85,1.05,0,0,0,1.28,1.18,1.6);                 /* chest */
@@ -2773,7 +3352,7 @@ function buildVelBores(origin){
   add(neck,SPH,belly,0,.02,.7,-.6,0,0,.5,.32,.9);
   for(var n=0;n<4;n++)add(neck,CONE,plate,0,1.0+n*.3,.1+n*.55,-.75,0,0,.17,.72,.1);
   var head=new THREE.Group();head.position.set(0,1.22,2.3);neck.add(head);refs.head=head;
-  var headMat=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.22});refs.headMat=headMat;
+  var headMat=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.07});refs.headMat=headMat;
   add(head,SPH,headMat,0,.12,-.18,0,0,0,.66,.56,.92);
   add(head,new THREE.BoxGeometry(.74,.46,1.85),headMat,0,-.05,.95,-.05,0,0);
   add(head,new THREE.BoxGeometry(.56,.26,.85),plate,0,.28,1.2,-.22,0,0);
@@ -2847,10 +3426,11 @@ function buildVelBores(origin){
    Low-slung quadruped, blade-edged wing arms, a tail clubbed with
    spikes it can fling, and eyes that burn red when enraged. */
 function buildNargaria(){
-  var fur=M(0x2b2f38,.92),furDark=M(0x1a1d24,.94),belly=M(0x8a8f9a,.9),
-      blade=M(0xd8dee8,.32,{metalness:.72}),claw=M(0x12141a,.45),teeth=M(0xf5eedd,.4);
+  var fur=M(0x5f6b80,.92),furDark=M(0x444f62,.94),belly=M(0x9aa0ac,.9),
+      blade=M(0xd8dee8,.32,{metalness:.72}),claw=M(0x262c38,.45),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(1.05);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(.9,.95,1.09); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,fur,0,2.25,-.5,0,0,0,1.22,1.08,2.5);
   add(body,SPH,fur,0,2.5,.95,0,0,0,1.24,1.14,1.3);                     /* shoulders */
@@ -2865,7 +3445,7 @@ function buildNargaria(){
   var neck=new THREE.Group();neck.position.set(0,2.7,1.85);body.add(neck);refs.neck=neck;
   add(neck,SPH,fur,0,.1,.45,-.4,0,0,.74,.66,.95);
   var head=new THREE.Group();head.position.set(0,.36,1.6);neck.add(head);refs.head=head;
-  var headMat=M(0x2b2f38,.92);refs.headMat=headMat;
+  var headMat=M(0x5f6b80,.92);refs.headMat=headMat;
   add(head,SPH,headMat,0,.08,-.15,0,0,0,.64,.54,.8);
   add(head,new THREE.BoxGeometry(.78,.44,1.2),headMat,0,-.1,.68,-.05,0,0);
   add(head,SPH,claw,0,.08,1.28,0,0,0,.16,.11,.1);                       /* nose */
@@ -2894,7 +3474,7 @@ function buildNargaria(){
       if(side>0&&off===0)refs.clawR=c;
     });
     /* the wing blade: a steel-edged membrane sweeping back from the forearm */
-    var memMat=new THREE.MeshStandardMaterial({color:0x3d434f,emissive:0x14181f,emissiveIntensity:.5,
+    var memMat=new THREE.MeshStandardMaterial({color:0x6d788c,emissive:0x20262f,emissiveIntensity:.18,
       roughness:.8,flatShading:true,side:THREE.DoubleSide,transparent:true,opacity:.97});
     var geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.Float32BufferAttribute([
@@ -2931,19 +3511,19 @@ function buildNargaria(){
     if(part==="head"&&refs.hornR)refs.hornR.visible=false;
     if(part==="wing"){
       if(refs.clawR)refs.clawR.visible=false;
-      if(refs.finMatR)refs.finMatR.color.setHex(0x272c35);
-      if(refs.finMatL)refs.finMatL.color.setHex(0x272c35);
+      if(refs.finMatR)refs.finMatR.color.setHex(0x4e586c);
+      if(refs.finMatL)refs.finMatL.color.setHex(0x4e586c);
     }
     if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
   };
-  refs.enrageVisual=function(){fur.color.setHex(0x1e2129)};
+  refs.enrageVisual=function(){fur.color.setHex(0x4b556c)};
   refs.resetVisual=function(){
     if(refs.hornR)refs.hornR.visible=true;
     if(refs.clawR)refs.clawR.visible=true;
-    if(refs.finMatR)refs.finMatR.color.setHex(0x3d434f);
-    if(refs.finMatL)refs.finMatL.color.setHex(0x3d434f);
+    if(refs.finMatR)refs.finMatR.color.setHex(0x6d788c);
+    if(refs.finMatL)refs.finMatL.color.setHex(0x6d788c);
     refs.tailTip.visible=true;refs.tailStump.visible=false;
-    fur.color.setHex(0x2b2f38);headMat.color.setHex(0x2b2f38);
+    fur.color.setHex(0x5f6b80);headMat.color.setHex(0x5f6b80);
   };
   return {group:group,body:body,refs:refs};
 }
@@ -2956,6 +3536,7 @@ function buildTeoria(){
       belly=M(0xe3cfa4,.92),horn=M(0xe8dcc0,.5),claw=M(0x2b2118,.5),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(1.18);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(1.07,1,1.01); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,hide,0,2.55,-.3,0,0,0,1.3,1.18,2.7);
   add(body,SPH,hide,0,2.8,1.0,0,0,0,1.18,1.08,1.45);
@@ -3034,10 +3615,11 @@ function buildTeoria(){
    A walking jaw: huge head, rows of fangs, tiny arms, dragon-element
    breath. It never stops coming forward. */
 function buildJoegal(){
-  var hide=M(0x4a5a3a,.88),hideDark=M(0x2e3a26,.9),scar=M(0x8a4a3a,.85),
+  var hide=M(0x5a6c4a,.88),hideDark=M(0x3f4f36,.9),scar=M(0x8a4a3a,.85),
       belly=M(0xc9b88a,.92),claw=M(0x1e1a12,.5),teeth=M(0xf5eedd,.4);
   var group=new THREE.Group();group.scale.setScalar(1.28);
   var body=new THREE.Group();group.add(body);
+  body.scale.set(1.09,1.03,1.05); /* posture: proportions carry the species */
   var refs={};
   add(body,SPH,hide,0,2.7,-.55,.18,0,0,1.5,1.42,2.5);                  /* barrel torso */
   add(body,SPH,hide,0,3.05,.75,.12,0,0,1.38,1.3,1.4);
@@ -3058,7 +3640,7 @@ function buildJoegal(){
   add(neck,SPH,hide,0,.18,.5,-.35,0,0,.95,.86,1.15);
   add(neck,SPH,scar,0,.55,.15,0,0,0,.8,.6,.7);
   var head=new THREE.Group();head.position.set(0,.62,1.8);neck.add(head);refs.head=head;
-  var headMat=M(0x4a5a3a,.88);refs.headMat=headMat;
+  var headMat=M(0x5a6c4a,.88);refs.headMat=headMat;
   add(head,SPH,headMat,0,.14,-.2,0,0,0,.82,.68,.95);
   add(head,new THREE.BoxGeometry(1.02,.56,1.7),headMat,0,-.08,.85,-.04,0,0); /* the jaw block */
   add(head,new THREE.BoxGeometry(.8,.24,.95),hideDark,0,.34,1.05,-.18,0,0);
@@ -3093,17 +3675,17 @@ function buildJoegal(){
     });
   refs.onBreak=function(part){
     if(part==="head"&&refs.hornR)refs.hornR.visible=false;
-    if(part==="wing")headMat.color.setHex(0x3d4c30);
+    if(part==="wing")headMat.color.setHex(0x4c5e40);
     if(part==="tail"){refs.tailTip.visible=false;refs.tailStump.visible=true}
   };
   refs.enrageVisual=function(){
-    hide.color.setHex(0x5d2e2a);scar.emissive=new THREE.Color(0x5a0e08);
+    hide.color.setHex(0x70403a);scar.emissive=new THREE.Color(0x5a0e08);
   };
   refs.resetVisual=function(){
     if(refs.hornR)refs.hornR.visible=true;
     refs.tailTip.visible=true;refs.tailStump.visible=false;
-    hide.color.setHex(0x4a5a3a);scar.emissive=new THREE.Color(0x000000);
-    headMat.color.setHex(0x4a5a3a);
+    hide.color.setHex(0x5a6c4a);scar.emissive=new THREE.Color(0x000000);
+    headMat.color.setHex(0x5a6c4a);
   };
   return {group:group,body:body,refs:refs};
 }
@@ -3304,9 +3886,9 @@ var hunter=new THREE.Group();scene.add(hunter);
 var hBody=new THREE.Group();hunter.add(hBody);
 var hRefs={};
 (function buildHunter(){
-  var armor=M(0x3a5a8c,.45,{metalness:.55}),armorDark=M(0x27364e,.5,{metalness:.5}),
-      trim=M(0xc9a55e,.35,{metalness:.7}),cloth=M(0x7a2e22,.9),
-      skin=M(0xe0aa7e,.75),leather=M(0x5a3d22,.9);
+  var armor=M(0x5e88c6,.45,{metalness:.28}),armorDark=M(0x42608a,.5,{metalness:.25}),
+      trim=M(0xdcb86e,.35,{metalness:.42}),cloth=M(0xb05238,.9),
+      skin=M(0xe8b48a,.75),leather=M(0x76522f,.9);
   /* legs */
   function leg(side){
     var l=new THREE.Group();l.position.set(side*.17,.92,0);hBody.add(l);
@@ -3349,7 +3931,7 @@ var hRefs={};
   /* great sword in right hand */
   var sword=new THREE.Group();sword.position.set(.2,-.76,.12);hRefs.armR.add(sword);
   hRefs.sword=sword;
-  var bladeMat=M(0xd7dee8,.22,{metalness:.9});
+  var bladeMat=M(0xd7dee8,.22,{metalness:.5});
   add(sword,new THREE.CylinderGeometry(.035,.04,.34,8),leather,0,0,0);
   add(sword,SPH,trim,0,-.22,0,0,0,0,.07);
   add(sword,new THREE.BoxGeometry(.34,.07,.1),trim,0,.2,0);
@@ -3365,14 +3947,14 @@ var hRefs={};
      screen around him. Shown only inside the 見切り window. */
   if(window.__glowTex){
     var cGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,
-      color:0xffd76a,transparent:true,opacity:0,depthWrite:false,
+      color:0xe4c88e,transparent:true,opacity:0,depthWrite:false,
       blending:THREE.AdditiveBlending}));
-    cGlow.scale.set(3.4,3.4,1);cGlow.position.y=1.25;cGlow.visible=false;
+    cGlow.scale.set(2.7,2.7,1);cGlow.position.y=1.25;cGlow.visible=false;
     hunter.add(cGlow);hRefs.counterGlow=cGlow;
   }
   hRefs.armorMat=armor;
   /* dual blades, one short curved blade per hand (shown when selected) */
-  var dualEdgeMat=M(0x9fe8ff,.25,{metalness:.6,emissive:0x1a5a6e,emissiveIntensity:.7});
+  var dualEdgeMat=M(0xb8d4d8,.28,{metalness:.6,emissive:0x1a4a52,emissiveIntensity:.45});
   hRefs.dualEdgeMat=dualEdgeMat;
   function dualBlade(side){
     var g=new THREE.Group();g.position.set(side*.2,-.76,.12);
@@ -3390,7 +3972,7 @@ var hRefs={};
   /* tachi: long slender curved blade in the right hand + scabbard at the
      left waist. While sheathed the blade hides and the hand rests on the
      scabbard handle; the draw slash brings it back out. */
-  var tachiEdgeMat=M(0x57d8b8,.25,{metalness:.6,emissive:0x14584c,emissiveIntensity:.9});
+  var tachiEdgeMat=M(0x8fc4b2,.28,{metalness:.6,emissive:0x10443a,emissiveIntensity:.5});
   hRefs.tachiEdgeMat=tachiEdgeMat;
   var tachi=new THREE.Group();tachi.position.set(.2,-.76,.12);tachi.visible=false;
   hRefs.armR.add(tachi);hRefs.tachi=tachi;
@@ -3511,7 +4093,7 @@ function makeTele(color){
   var disc=new THREE.Mesh(new THREE.CircleGeometry(1,36),
     new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.16,depthWrite:false}));
   disc.rotation.x=-Math.PI/2;disc.position.y=.05;g.add(disc);
-  var ring=new THREE.Mesh(new THREE.RingGeometry(.88,1,40),
+  var ring=new THREE.Mesh(new THREE.RingGeometry(.93,1,40),
     new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.85,
       depthWrite:false,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.07;g.add(ring);
@@ -3522,32 +4104,32 @@ function makeTele(color){
   g.visible=false;scene.add(g);
   return {g:g,disc:disc,ring:ring,pulse:pulse};
 }
-var teleMain=makeTele(0xff4a26),teleRoar=makeTele(0xffb03a);
+var teleMain=makeTele(0xd8542a),teleRoar=makeTele(0xc99a4a);
 var teleProj=[];
-for(var _tp=0;_tp<6;_tp++)teleProj.push(makeTele(0xff6a2e));
+for(var _tp=0;_tp<6;_tp++)teleProj.push(makeTele(0xd86a34));
 function setTele(t,x,z,radius,urgency){
   t.g.visible=true;
   t.g.position.set(x,0,z);
   t.g.scale.set(radius,1,radius);
-  var blink=.72+.28*Math.sin(G.time*(7+urgency*9));
-  t.disc.material.opacity=(.1+.16*urgency)*blink;
-  t.ring.material.opacity=.55+.4*urgency;
+  var blink=.8+.2*Math.sin(G.time*(6+urgency*8));
+  t.disc.material.opacity=(.05+.1*urgency)*blink;
+  t.ring.material.opacity=.42+.38*urgency;
   var ps=1-((G.time*1.4)%1)*.85;
   t.pulse.scale.set(ps,ps,1);
-  t.pulse.material.opacity=.45*(1-ps);
+  t.pulse.material.opacity=.3*(1-ps);
 }
 function hideTele(t){t.g.visible=false}
 /* charge lane: a translucent strip showing the rush path while it paws */
 var chargeLane=(function(){
   var g=new THREE.Group();
   var geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);
-  var lane=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xff4a26,
-    transparent:true,opacity:.15,depthWrite:false,side:THREE.DoubleSide}));
+  var lane=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xd8542a,
+    transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide}));
   lane.rotation.x=Math.PI/2;lane.position.y=.06;g.add(lane);
   [-.5,.5].forEach(function(off){
     var eg=new THREE.PlaneGeometry(.07,1);eg.translate(0,.5,0);
-    var edge=new THREE.Mesh(eg,new THREE.MeshBasicMaterial({color:0xff7a3a,
-      transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide}));
+    var edge=new THREE.Mesh(eg,new THREE.MeshBasicMaterial({color:0xd86a34,
+      transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}));
     edge.rotation.x=Math.PI/2;edge.position.set(off,.07,0);g.add(edge);
   });
   g.visible=false;scene.add(g);return g;
@@ -3897,6 +4479,7 @@ function refreshPartChips(flashPart){
 
 var dmgNums=[];
 function spawnDmgNum(worldPos,val,cls){
+  while(dmgNums.length>=13){var old=dmgNums.shift();if(old&&old.el)old.el.remove()}
   var el=document.createElement("div");
   el.className="dmg "+(cls||"");el.textContent=val;
   $("dmgLayer").appendChild(el);
@@ -3906,13 +4489,13 @@ var _v=new THREE.Vector3();
 function updateDmgNums(dt){
   for(var i=dmgNums.length-1;i>=0;i--){
     var d=dmgNums[i];if(!d||!d.el||!d.pos)continue;
-    d.t+=dt;d.pos.y+=dt*1.7;
+    d.t+=dt;d.pos.y+=dt*1.35;
     _v.copy(d.pos).project(camera);
-    if(_v.z>1||d.t>.95){d.el.remove();dmgNums.splice(i,1);continue}
+    if(_v.z>1||d.t>.85){d.el.remove();dmgNums.splice(i,1);continue}
     d.el.style.left=((_v.x*.5+.5)*viewW())+"px";
     d.el.style.top=((-_v.y*.5+.5)*viewH())+"px";
     d.el.style.opacity=clamp(1.3-d.t*1.5,0,1);
-    var s=d.t<.14?0.6+d.t/.14*0.55:1.15-(d.t-.14)*.18;
+    var s=d.t<.12?0.72+d.t/.12*0.34:1.06-(d.t-.12)*.14;
     d.el.style.transform="translate(-50%,-50%) scale("+s+")";
   }
 }
@@ -5952,6 +6535,13 @@ function refreshMetaUI(){
      own display (big ∞ + best run) and dims the monster strip;
      OFF brings the selected monster back exactly as it was */
   $("startOv").classList.toggle("chainMode",chainMode);
+  if(chainMode){$("startOv").classList.remove("listOpen");
+    $("btnMonList").setAttribute("aria-expanded","false")}
+  $("monCount").textContent=
+    ("0"+(MONSTERS.indexOf(cfg)+1)).slice(-2)+" / "+MONSTERS.length;
+  var opsStat=document.querySelector("#weaponOps .opsStat");
+  if(opsStat)opsStat.textContent="Lv."+weaponLv(weapon)+
+    "　防御力"+defOf(weapon)+(weapon==="bow"?"（低）":"");
   $("detailWrap").setAttribute("aria-label",chainMode
     ?"連続狩猟。力尽きるまで連続討伐、全12種完全ランダム"
     :"モンスター概要。左右スワイプで切り替え");
@@ -5977,7 +6567,7 @@ function refreshMetaUI(){
         :"◆ 全モンスターを討伐した者だけが挑める最終決戦";
     }else{
       $("qName").textContent=cfg.name;
-      $("qDiff").textContent=(cfg.rank==="high"?"上位 ":"")+
+      $("qDiff").textContent=
         "★★★★★".slice(0,cfg.diff)+"☆☆☆☆☆".slice(0,5-cfg.diff)+
         (cfg.finalBoss?"＋":"");
       $("qTarget").textContent=cfg.target;
@@ -6211,7 +6801,8 @@ var WEAPON_SHORT={
 function renderWeaponOps(id){
   var ops=$("weaponOps");ops.innerHTML="";
   var b=document.createElement("b");
-  b.textContent=WEAPONS[id].name;
+  b.className="opsStat";
+  b.textContent="Lv."+weaponLv(id)+"　防御力"+defOf(id)+(id==="bow"?"（低）":"");
   var s=document.createElement("span");
   s.className="opsShort";s.textContent=WEAPON_SHORT[id];
   var info=document.createElement("button");
@@ -6538,7 +7129,7 @@ function hunterAttack(chargeLvl,opts){
       H.isCounter>1?"ゲージ40消費 ― 三連斬":"一閃",1100);
     H.iframes=Math.max(H.iframes,.65)}
   else if(H.isDraw){SFX.drawSlash();buzz(16)}
-  else if(tachi)SFX.drawSlash();
+  else if(tachi)SFX.slashTachi();
   else if(H.isTrueCharge){/* SFX.trueCharged already played */}
   else if(H.charge>.12)SFX.charged();else SFX.slash();
   /* step in (dual blades take a short step each slash, staying glued;
@@ -6631,33 +7222,40 @@ function damageDragon(dmg,part,pos,crit,opts){
       H.gaugeBuff=true;
       banner("鬼人化！","攻撃力・移動速度アップ／スタミナ消費ダウン",1500);
       SFX.ping();SFX.slashDual();
-      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0xffd76a,30,5,.7,.1,2,3);
-      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0x9fe8ff,20,4,.6,.09,1,2.4);
+      spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.4,0)),0xe4c88e,22,4.5,.6,.09,2,2.6);
     }
   }
   var isTrue=!!(opts&&opts.trueCharge);
   var isCounterHit=!!(opts&&opts.counter);
   var counterCut=(opts&&opts.counterHit)||0; /* 1-3: empowered triple */
   if(counterCut)SFX.counterCut(counterCut);
-  else if(!isOtomo)SFX.hit(dmg>110);
+  else if(!isOtomo)SFX.hit(dmg>110,weapon);
   /* triple cuts: light hitstop/shake on ダ・ダ, the full counter weight
      on the last ダ！ */
-  G.hitstop=isOtomo?.01:counterCut?(counterCut>=3?.13:.05):
-    isTrue||isCounterHit?.13:dmg>130?.09:dmg<40?.012:.045;
+  G.hitstop=isOtomo?.01:counterCut?(counterCut>=3?.12:.045):
+    isTrue||isCounterHit?.12:dmg>130?.08:dmg<40?.01:.035;
   if(!isOtomo)
-    G.shake=Math.min(.65,G.shake+(counterCut?(counterCut>=3?.42:.2):
-      isTrue||isCounterHit?.42:dmg>110?.3:dmg<40?.05:.14));
-  spawnParticles(pos,0xffd76a,crit||isTrue?16:10,4.5,.5,.09,7,2);
-  spawnParticles(pos,0xc23a1e,8,3,.6,.1,8,1);
+    G.shake=Math.min(.6,G.shake+(counterCut?(counterCut>=3?.38:.16):
+      isTrue||isCounterHit?.38:dmg>110?.24:dmg<40?.035:.09));
+  /* a small directional flinch: the body gives away from the blow,
+     the head snaps when the head is what was hit. Purely visual —
+     position, poise and timing are untouched. */
+  var flinchAmp=isTrue||isCounterHit||crit?.06:dmg>110?.045:dmg<40?.018:.03;
+  var relSide=Math.sin(Math.atan2(pos.x-D.pos.x,pos.z-D.pos.z)-D.heading);
+  D.flinchT=.2;D.flinchAmp=flinchAmp;
+  D.flinchDir=relSide>=0?-1:1;
+  D.flinchHead=part==="head"?1:0;
+  spawnParticles(pos,0xe4c88e,crit||isTrue?12:6,4,.42,.08,7,1.8);
+  spawnParticles(pos,0x9c3416,5,2.6,.5,.09,8,.9);
   if(counterCut){
-    spawnParticles(pos,0x57d8b8,10+counterCut*4,5.5,.4,.09,4,2);
-    spawnParticles(pos,0xffd76a,6+counterCut*3,4.5,.45,.085,5,1.8);
+    spawnParticles(pos,0x8fc4b2,7+counterCut*3,5,.38,.08,4,1.8);
+    spawnParticles(pos,0xe4c88e,4+counterCut*2,4,.42,.08,5,1.6);
     buzz(counterCut>=3?[30,20,70]:16);
   }
   if(isTrue){
-    spawnParticles(pos,0xdff6ff,30,7,.7,.12,5,3);
-    spawnParticles(pos,0x57c8ff,22,8.5,.55,.1,3,2.4);
-    spawnParticles(pos,0xffffff,16,5,.45,.09,2,2);
+    spawnParticles(pos,0xe6eeee,20,6.5,.6,.11,5,2.6);
+    spawnParticles(pos,0xa8c4cc,14,7.5,.5,.09,3,2.2);
+    spawnParticles(pos,0xe4c88e,10,4.5,.42,.08,2,1.8);
     buzz([25,25,60]);
   }
   spawnDmgNum(pos,dmg,isOtomo?((opts&&opts.giant)?"crit giant oto":"small oto"):(crit||isTrue||isCounterHit)?"crit":(weapon==="dual"?"small":"")+(part==="head"?" weak":""));
@@ -6754,7 +7352,8 @@ function damageDragon(dmg,part,pos,crit,opts){
 function breakPart(part,pos){
   D.parts[part].broken=true;G.stats.parts++;
   SFX.breakPart();buzz([35,30,80]);
-  spawnParticles(pos,0xe6dcc2,22,6,.8,.11,9,3);
+  spawnParticles(pos,0xd8cdb2,16,5.5,.7,.1,9,2.6);
+  G.hitstop=Math.max(G.hitstop,.07);G.shake=Math.min(.6,G.shake+.16);
   banner("部位破壊","― "+cfg.partLabels[part]+" ―",1600);
   if(dRefs.onBreak)dRefs.onBreak(part);
   $({head:"partHead",wing:"partWing",tail:"partTail"}[part]).classList.add("broken");
@@ -7420,7 +8019,7 @@ function resetDragonState(){
   D.pos.set(0,0,-12);D.heading=0;D.maxHp=Q.hp;D.hp=Q.hp;D.poise=0;D.poiseMax=Q.poise;
   dragon.scale.setScalar(Q.scale);
   D.enraged=!!cfg.alwaysEnraged;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
-  D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;
+  D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;D.flinchT=0;D.stepIdx=0;
   D.powderCd=5;D.novaCd=20;D.powderQueue.length=0;
   D.asukaCd=8;D.asukaIdx=-1;D.asukaLock=false;D.asukaSlam=false;
   D.apocStage=0;D.apocPending=false;D.apocCd=0;D.apocSfx=0;D.apocSlam=false;
@@ -7499,7 +8098,7 @@ function selectMonster(idx){
     $("qTarget").textContent=cfg.target;
     $("qDesc").textContent=MON_SHORT[cfg.id]||cfg.desc;
     $("qPlace").textContent=cfg.place;
-    $("qDiff").textContent=(cfg.rank==="high"?"上位 ":"")+
+    $("qDiff").textContent=
       "★★★★★".slice(0,Q.diff)+"☆☆☆☆☆".slice(0,5-Q.diff)+
       (cfg.finalBoss?"＋":"");
     $("qReward").textContent="報酬 "+Q.rewardStr;
@@ -7516,6 +8115,7 @@ function selectMonster(idx){
 }
 /* Keep the selected card centred in the horizontal monster strip. */
 function centerSelCard(card){
+  if(!$("startOv").classList.contains("listOpen"))return;
   card=card||$("monsterGrid").querySelector(".monCard.sel");
   if(!card||!card.scrollIntoView)return;
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7924,6 +8524,20 @@ $("tabHigh").addEventListener("click",function(){
 $("monsterGrid").addEventListener("scroll",updateStripArrows,{passive:true});
 $("stripPrev").addEventListener("click",function(){scrollStrip(-1)});
 $("stripNext").addEventListener("click",function(){scrollStrip(1)});
+function stepMonster(dir){
+  if(chainMode)return;
+  var bm=boardMonsters(),i=bm.indexOf(cfg);
+  i=(i+dir+bm.length)%bm.length;
+  initAudio();selectMonster(MONSTERS.indexOf(bm[i]));refreshMetaUI();SFX.roar();
+}
+$("monPrev").addEventListener("click",function(){stepMonster(-1)});
+$("monNext").addEventListener("click",function(){stepMonster(1)});
+$("btnMonList").addEventListener("click",function(){
+  initAudio();SFX.ping();
+  var open=$("startOv").classList.toggle("listOpen");
+  this.setAttribute("aria-expanded",String(open));
+  if(open)requestAnimationFrame(function(){centerSelCard();updateStripArrows()});
+});
 /* mouse wheel over the monster strip scrolls it sideways */
 $("monsterGrid").addEventListener("wheel",function(e){
   if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
@@ -8391,11 +9005,11 @@ function updateHunter(dt){
       armR.rotation.set(-1.35,0,-1.35);
       hRefs.armL.rotation.set(-1.35,0,1.35);
       hRefs.dualR.rotation.x=-.25;hRefs.dualL.rotation.x=-.25;
-      hRefs.arc.material.opacity=Math.sin(rp*Math.PI)*.85;
+      hRefs.arc.material.opacity=Math.sin(rp*Math.PI)*.55;
       hRefs.arc.rotation.z=lerp(2.6,-.4,rp);
       hRefs.arc.scale.setScalar(1.05);
-      hRefs.arc.material.color.setHex(H.gaugeBuff?0xffd76a:0x9fe8ff);
-      hRefs.dualEdgeMat.emissiveIntensity=H.gaugeBuff?2.6:1.6;
+      hRefs.arc.material.color.setHex(H.gaugeBuff?0xe4c88e:0xc4dcd8);
+      hRefs.dualEdgeMat.emissiveIntensity=H.gaugeBuff?1.4:.85;
     }else{
       armR.rotation.set(-2.4,0,-.3);
     }
@@ -8407,7 +9021,7 @@ function updateHunter(dt){
     hRefs.arc.material.opacity=0;
   }else if(H.action==="attack"&&weapon==="dual"){
     var ddur=H.combo===5?.25:.15,dap=clamp(H.actionT/ddur,0,1);
-    var dsw=Math.pow(dap,.55);
+    var dsw=swingLight(dap);
     hRefs.dualR.rotation.x=lerp(-.9,.3,dap);
     hRefs.dualL.rotation.x=lerp(-.9,.3,dap);
     if(H.combo===5){ /* spinning finisher, both blades out */
@@ -8422,17 +9036,17 @@ function updateHunter(dt){
     }else if(H.combo%2===0){ /* right slash */
       armR.rotation.set(-1.6,lerp(1.35,-1.45,dsw),-.5);
       hRefs.armL.rotation.set(-.35,0,.65);
-      hBody.rotation.y=lerp(.55,-.55,dap);
+      hBody.rotation.y=lerp(.55,-.55,dsw);
     }else{ /* left slash */
       hRefs.armL.rotation.set(-1.6,lerp(-1.35,1.45,dsw),.5);
       armR.rotation.set(-.35,0,-.65);
-      hBody.rotation.y=lerp(-.55,.55,dap);
+      hBody.rotation.y=lerp(-.55,.55,dsw);
     }
-    hRefs.arc.material.opacity=Math.sin(dap*Math.PI)*.8;
+    hRefs.arc.material.opacity=Math.sin(dap*Math.PI)*.5;
     hRefs.arc.rotation.z=(H.combo%2===0?lerp(2.6,-.4,dap):lerp(-.4,2.6,dap));
     hRefs.arc.scale.setScalar(H.combo===5?1.25:.85);
-    hRefs.arc.material.color.setHex(H.gaugeBuff?0xffd76a:0x9fe8ff);
-    hRefs.dualEdgeMat.emissiveIntensity=H.gaugeBuff?2.6:1.6;
+    hRefs.arc.material.color.setHex(H.gaugeBuff?0xe4c88e:0xc4dcd8);
+    hRefs.dualEdgeMat.emissiveIntensity=H.gaugeBuff?1.4:.85;
   }else if(H.action==="attack"&&weapon==="tachi"){
     var tdur=hunterAtkDur();
     /* counter follow-through: after the draw slash, 納刀 -- the blade
@@ -8474,7 +9088,7 @@ function updateHunter(dt){
       hRefs.tachiBlade.scale.y=lerp(1,.12,sl); /* exposed blade shrinks */
       hRefs.tachi.visible=rt<RESHEATH_CLICK;   /* home as the click lands */
       hRefs.arc.material.opacity=0;
-      hRefs.tachiEdgeMat.emissiveIntensity=lerp(lerp(3.2,2,sp),.8,sl);
+      hRefs.tachiEdgeMat.emissiveIntensity=lerp(lerp(1.9,1.2,sp),.5,sl);
       if(!H.resheathStepDone){H.resheathStepDone=true;SFX.stepBack()}
       if(rt>=RESHEATH_STEP&&!H.resheathSlideDone){
         H.resheathSlideDone=true;SFX.sheathSlide()}
@@ -8509,21 +9123,21 @@ function updateHunter(dt){
         hRefs.armL.rotation.set(-.5,0,.9);
         hBody.position.y=Math.sin(tap2*Math.PI)*.14;
       }else if(H.combo===1){ /* reverse sweep */
-        armR.rotation.set(-1.5,lerp(-1.6,1.5,tsw),-.4);
-        hBody.rotation.y=lerp(-.7,.7,tap2);
+        armR.rotation.set(-1.5,lerp(-1.6,1.5,swingLight(tap2)),-.4);
+        hBody.rotation.y=lerp(-.7,.7,swingLight(tap2));
       }else if(H.combo===2){ /* diagonal rising cut */
-        armR.rotation.set(lerp(.7,-2.7,tsw),.5,-.3);
-        hBody.rotation.x=lerp(.24,-.16,tap2);
+        armR.rotation.set(lerp(.7,-2.7,swingLight(tap2)),.5,-.3);
+        hBody.rotation.x=lerp(.24,-.16,swingLight(tap2));
       }else{ /* opening sweep */
-        armR.rotation.set(-1.5,lerp(1.5,-1.6,tsw),-.4);
-        hBody.rotation.y=lerp(.7,-.7,tap2);
+        armR.rotation.set(-1.5,lerp(1.5,-1.6,swingLight(tap2)),-.4);
+        hBody.rotation.y=lerp(.7,-.7,swingLight(tap2));
       }
       hRefs.tachi.rotation.x=lerp(.9,-.2,tap2);
-      hRefs.arc.material.opacity=Math.sin(tap2*Math.PI)*(H.isCounter?.95:.8);
+      hRefs.arc.material.opacity=Math.sin(tap2*Math.PI)*(H.isCounter?.8:.5);
       hRefs.arc.rotation.z=lerp(2.6,-.5,tap2);
       hRefs.arc.scale.setScalar(H.isCounter?2.25:H.isDraw?1.5:1.15);
-      hRefs.arc.material.color.setHex(H.isCounter>1?0xffd76a:H.isCounter||H.isDraw?0x57d8b8:0xbff5e4);
-      hRefs.tachiEdgeMat.emissiveIntensity=H.isCounter?3.2:H.isDraw?2.2:1.4;
+      hRefs.arc.material.color.setHex(H.isCounter>1?0xe4c88e:H.isCounter||H.isDraw?0x8fc4b2:0xd4e6dc);
+      hRefs.tachiEdgeMat.emissiveIntensity=H.isCounter?1.9:H.isDraw?1.3:.8;
     }
   }else if(H.action==="attack"){
     var dur2=hunterAtkDur(),ap=clamp(H.actionT/dur2,0,1);
@@ -8534,30 +9148,30 @@ function updateHunter(dt){
          pulled to the hunter's left, body wound up), unwinding across
          the front and finishing low on the far side. Timing, damage
          and reach are exactly as before; only the motion changed. */
-      var tsw2=Math.pow(ap,.55);
+      var tsw2=swingHeavy(ap);
       armR.rotation.set(-1.5,lerp(1.55,-1.75,tsw2),-.45);
       hRefs.armL.rotation.set(-.5,0,.9);
-      hBody.rotation.y=lerp(.75,-.8,ap);
+      hBody.rotation.y=lerp(.75,-.8,tsw2);
       hBody.rotation.x=lerp(.28,.38,ap);
       hBody.position.y=lerp(-.3,-.12,ap)+Math.sin(ap*Math.PI)*.06;
       hRefs.legR.rotation.x=lerp(.55,.3,ap);
       hRefs.legL.rotation.x=lerp(-.65,-.35,ap);
     }else if(H.combo===1){ /* horizontal sweep */
-      armR.rotation.set(-1.5,lerp(1.5,-1.6,Math.pow(ap,.6)),-.4);
-      hBody.rotation.y=lerp(.7,-.7,ap);
+      armR.rotation.set(-1.5,lerp(1.5,-1.6,swingHeavy(ap)),-.4);
+      hBody.rotation.y=lerp(.7,-.7,swingHeavy(ap));
     }else if(H.combo===2){ /* rising slash */
-      armR.rotation.set(lerp(.9,-2.9,Math.pow(ap,.55)),0,-.25);
-      hBody.rotation.x=lerp(.22,-.18,ap);
+      armR.rotation.set(lerp(.9,-2.9,swingHeavy(ap)),0,-.25);
+      hBody.rotation.x=lerp(.22,-.18,swingHeavy(ap));
     }else{ /* overhead chop / charged */
-      armR.rotation.set(lerp(-3.1,.75,Math.pow(ap,.5)),0,-.15);
-      hBody.rotation.x=lerp(-.24,.3,ap);
+      armR.rotation.set(lerp(-3.1,.75,swingHeavy(ap)),0,-.15);
+      hBody.rotation.x=lerp(-.24,.3,swingHeavy(ap));
     }
     sword.rotation.x=lerp(-.5,.35,ap);
-    hRefs.arc.material.opacity=Math.sin(ap*Math.PI)*(H.isTrueCharge?.95:.75);
+    hRefs.arc.material.opacity=Math.sin(ap*Math.PI)*(H.isTrueCharge?.8:.48);
     hRefs.arc.rotation.z=lerp(2.4,-.6,ap)+
       ((H.combo===1||H.isTrueCharge)?1.2:0);
     hRefs.arc.scale.setScalar(H.isTrueCharge?1.95:H.charge>.12?1.45:1.05);
-    hRefs.arc.material.color.setHex(H.isTrueCharge?0xeaf9ff:H.charge>.5?0xffd76a:0xbfe2ff);
+    hRefs.arc.material.color.setHex(H.isTrueCharge?0xe6eeee:H.charge>.5?0xe4c88e:0xd2dadd);
   }else if(H.charging||H.counterDelay>0){
     if(weapon==="tachi"){
       if(H.sheath||H.counterDelay>0||H.bladeSheathed){
@@ -8568,7 +9182,7 @@ function updateHunter(dt){
         armR.rotation.set(-.3,.85,-.85);
         hRefs.armL.rotation.set(-.75,0,.55);
         hBody.rotation.y=.48;hBody.rotation.x=.16;hBody.position.y=-.13;
-        hRefs.tachiEdgeMat.emissiveIntensity=H.counterWindow>0?3.4:1.8;
+        hRefs.tachiEdgeMat.emissiveIntensity=H.counterWindow>0?2:1;
       }else{
         hRefs.tachi.visible=true;
         armR.rotation.set(-.8,.5,-.7);
@@ -8576,9 +9190,13 @@ function updateHunter(dt){
       }
     }else if(weapon==="bow"){
       var blvl=chargeLevel((performance.now()-chargeStart)/1000);
-      hRefs.armL.rotation.set(-1.52,0,.12);
-      armR.rotation.set(lerp(-1.45,-.5,blvl),0,lerp(-.1,-.9,blvl));
-      hBody.rotation.y=.34;hBody.rotation.x=-.04;hBody.position.y=-.05;
+      /* the draw strains: shoulders sink and the bow arm starts to
+         tremble as the string comes back to full */
+      var strain=Math.sin(t*27)*.022*blvl*blvl;
+      hRefs.armL.rotation.set(-1.52+strain,0,.12);
+      armR.rotation.set(lerp(-1.45,-.5,blvl)+strain*.6,0,lerp(-.1,-.9,blvl));
+      hBody.rotation.y=.34;hBody.rotation.x=-.04-.05*blvl;
+      hBody.position.y=-.05-.07*blvl;
     }else if(H.trueChargeReady){
       /* 真・溜め斬り charging stance: instead of raising the blade
          overhead, the hunter sinks low and pulls the sword back to
@@ -8622,7 +9240,7 @@ function updateHunter(dt){
       hRefs.armL.rotation.set(-.3-swing*.55,0,.55);
       hRefs.dualR.rotation.x=1.95;hRefs.dualL.rotation.x=1.95;
       hBody.rotation.x=H.moving*.22;
-      hRefs.dualEdgeMat.emissiveIntensity=.7;
+      hRefs.dualEdgeMat.emissiveIntensity=.45;
     }else if(weapon==="tachi"&&H.bladeSheathed){
       /* after a counter the blade stays in the scabbard, hand on the
          handle, until the next slash draws it */
@@ -8630,13 +9248,13 @@ function updateHunter(dt){
       armR.rotation.set(-.3,.85,-.85);
       hRefs.armL.rotation.set(-.75,0,.55);
       hBody.rotation.y=.48;
-      hRefs.tachiEdgeMat.emissiveIntensity=H.gauge>=40?2.2:.9;
+      hRefs.tachiEdgeMat.emissiveIntensity=H.gauge>=40?1.3:.55;
     }else if(weapon==="tachi"){
       /* blade held low and diagonal, ready to sheath */
       hRefs.tachi.visible=true;
       armR.rotation.set(-.4+swing*.4,.35,-.62);
       hRefs.tachi.rotation.x=.95;hRefs.tachi.rotation.z=0;
-      hRefs.tachiEdgeMat.emissiveIntensity=H.gauge>=40?2.2:.9;
+      hRefs.tachiEdgeMat.emissiveIntensity=H.gauge>=40?1.3:.55;
     }else{
       /* idle / run: sword shouldered */
       armR.rotation.set(-.55+swing*.35,0,-.42);
@@ -8659,9 +9277,9 @@ function updateHunter(dt){
   }
   /* counter halo: fast pulse on the hunter's body during the window */
   if(hRefs.counterGlow&&hRefs.counterGlow.visible){
-    var cp=.5+.5*Math.sin(t*26);
-    hRefs.counterGlow.material.opacity=.55+.45*cp;
-    var cs=3.1+.55*cp;hRefs.counterGlow.scale.set(cs,cs,1);
+    var cp=.5+.5*Math.sin(t*17);
+    hRefs.counterGlow.material.opacity=.3+.3*cp;
+    var cs=2.5+.4*cp;hRefs.counterGlow.scale.set(cs,cs,1);
   }
   /* i-frame blink */
   hBody.visible=!(H.iframes>.25&&Math.floor(t*18)%2===0);
@@ -8683,9 +9301,10 @@ function updateDragon(dt){
 
   if(G.mode==="menu"){
     /* idle display */
-    neckPitch=Math.sin(t*.7)*.06;
-    jawOpen=.1+Math.max(0,Math.sin(t*.45))*.16;
-    wingFlap=Math.sin(t*1.1)*.07;
+    neckPitch=Math.sin(t*.55)*.05;
+    neckYaw=Math.sin(t*.21)*.34+Math.sin(t*.083)*.18;
+    jawOpen=.08+Math.max(0,Math.sin(t*.32))*.13;
+    wingFlap=Math.sin(t*.9)*.05;
   }else if(D.dead){
     hideNovaGlow();
     var dp=clamp(D.t/1.4,0,1);
@@ -8710,6 +9329,8 @@ function updateDragon(dt){
         D.walkPhase+=dt*2.6;
       }
       neckPitch=Math.sin(t*1.4)*.05;
+      var stepIdx=Math.floor(D.walkPhase/Math.PI);
+      if(stepIdx!==D.stepIdx){D.stepIdx=stepIdx;if(G.mode==="fight")SFX.step(d)}
       D.decideT-=dt*speedMul;
       if(D.decideT<=0){D.decideT=rand(.32,.85);D.strafeDir=Math.random()<.5?-1:1;dragonDecide()}
       break;
@@ -9376,7 +9997,7 @@ function updateDragon(dt){
         bodyRoll=lerp(bodyRoll,1.1,dt*6);
         wingFlap=Math.sin(t*16)*.6;
         if(D.pos.y<=.05){
-          G.shake=.85;SFX.boom();buzz(95);
+          G.shake=.85;SFX.land(d);buzz(95);
           spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.6,0)),0xb09a72,44,9,1.1,.16,8,5);
           spawnParticles(D.pos.clone().add(new THREE.Vector3(0,1,0)),0xffd76a,16,6,.7,.12,7,3);
         }
@@ -9424,11 +10045,16 @@ function updateDragon(dt){
 
   /* ---- dragon pose ---- */
   var breathe=Math.sin(t*1.9)*.045;
+  var flinch=0;
+  if(D.flinchT>0){
+    D.flinchT-=dt;
+    flinch=Math.sin(clamp(1-D.flinchT/.2,0,1)*Math.PI)*(D.flinchAmp||0);
+  }
   dBody.position.y=bodyY+breathe+(flying?0:Math.abs(Math.sin(D.walkPhase))*.13);
-  dBody.rotation.z=bodyRoll+Math.sin(D.walkPhase)*.035;
-  dBody.rotation.x=bodyPitch;
-  dRefs.neck.rotation.x=neckPitch+Math.sin(t*1.3)*.03;
-  dRefs.neck.rotation.y=headShake+(neckYaw!=null?neckYaw:
+  dBody.rotation.z=bodyRoll+Math.sin(D.walkPhase)*.035+(D.flinchDir||1)*flinch;
+  dBody.rotation.x=bodyPitch-flinch*.7;
+  dRefs.neck.rotation.x=neckPitch+Math.sin(t*1.3)*.03-(D.flinchHead?flinch*1.1:0);
+  dRefs.neck.rotation.y=headShake+(D.flinchHead?(D.flinchDir||1)*flinch*1.6:0)+(neckYaw!=null?neckYaw:
     clamp(angDiff(D.heading,Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z)),-.5,.5)*.35);
   dRefs.jaw.rotation.x=jawOpen*.62;
   if(D.wingFold==null)D.wingFold=1;
@@ -9487,14 +10113,14 @@ function updateCamera(dt){
        untouched. */
     var shortLand=!portrait&&viewH()<=540;
     var ang=.42+Math.sin(G.time*.09)*.16;
-    var mr=(portrait?23.5:shortLand?22:17.5)*(cfg.scale||1);
+    var mr=(portrait?24.5:shortLand?22:17.5)*(cfg.scale||1);
     var cx=Math.sin(ang)*mr,cz=-9+Math.cos(ang)*mr;
     camera.position.set(cx,(portrait?5.2:4.8)+Math.sin(G.time*.3)*.5,cz);
     /* portrait cards are slim now, so the band is tall: aim higher to
        drop the monster into its centre instead of hugging the strip.
        Looking left of / below the monster moves it right and up. */
     camera.lookAt(portrait?0:shortLand?0:-3.4,
-      portrait?.7:shortLand?.2:1.1,-9);
+      portrait?.55:shortLand?.2:.75,-9);
     return;
   }
   if(G.lockOn&&G.mode==="fight"){
