@@ -2065,194 +2065,640 @@ function swingLight(p){
 }
 var $=function(id){return document.getElementById(id)};
 
-/* ================= audio (synth) ================= */
-var AC=null,masterGain=null,muted=false;
+/* ================= audio (synth) =================
+   No audio assets: every effect is layered synthesis in the manner of a
+   big-game hunt — a sharp transient, a flesh / dirt / membrane noise
+   body, a sub thump you feel, inharmonic metal where the part is hard,
+   all of it randomised a little per hit, sent through a generated
+   arena reverb and a master compressor so layers glue instead of
+   clipping. No bare beeps, and no bell / chime resonance anywhere:
+   where metal must actually read as metal (the tachi counter's
+   tsuba), it is friction noise only -- a long stream of short
+   broad grains, never one narrow sustained band (that
+   whistles ギィィ). No low knock (that
+   reads as a wooden bat) and no smooth oscillator ring (that
+   reads as a round ポリィィン): metal rubbing on metal is noise. */
+var AC=null,masterGain=null,sfxBus=null,verbSend=null,muted=false;
+var _nb=null,_lb=null,_distCurve=null;
 function initAudio(){
   if(AC){if(AC.state==="suspended")AC.resume();return}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    masterGain=AC.createGain();masterGain.gain.value=muted?0:.55;masterGain.connect(AC.destination);
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-15;comp.knee.value=18;comp.ratio.value=5;
+    comp.attack.value=.003;comp.release.value=.24;
+    comp.connect(AC.destination);
+    masterGain=AC.createGain();masterGain.gain.value=muted?0:.85;
+    masterGain.connect(comp);
+    sfxBus=AC.createGain();sfxBus.gain.value=1;sfxBus.connect(masterGain);
+    /* generated impulse: 2.2s of decaying stereo noise = stone arena */
+    var len=(AC.sampleRate*2.2)|0,ir=AC.createBuffer(2,len,AC.sampleRate);
+    for(var ch=0;ch<2;ch++){var dd=ir.getChannelData(ch);
+      for(var i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    var verb=AC.createConvolver();verb.buffer=ir;
+    var verbOut=AC.createGain();verbOut.gain.value=.34;
+    var verbLp=AC.createBiquadFilter();verbLp.type="lowpass";verbLp.frequency.value=4200;
+    verb.connect(verbLp);verbLp.connect(verbOut);verbOut.connect(masterGain);
+    verbSend=AC.createGain();verbSend.gain.value=1;verbSend.connect(verb);
     startBGM();
   }catch(e){}
 }
-function noiseBuf(){
-  var b=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate),d=b.getChannelData(0);
-  for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  return b;
+function noiseBufs(){
+  if(_nb)return;
+  var n=(AC.sampleRate*2)|0,i,w,y=0;
+  _nb=AC.createBuffer(1,n,AC.sampleRate);
+  _lb=AC.createBuffer(1,n,AC.sampleRate);
+  var a=_nb.getChannelData(0),b=_lb.getChannelData(0);
+  for(i=0;i<n;i++){w=Math.random()*2-1;a[i]=w;
+    y+=.14*(w-y);b[i]=Math.max(-1,Math.min(1,y*2.6))} /* low, body-heavy */
 }
-var _nb=null;
-function playNoise(dur,type,f0,f1,vol){
-  if(!AC||muted)return; if(!_nb)_nb=noiseBuf();
-  var s=AC.createBufferSource();s.buffer=_nb;s.loop=true;
-  var f=AC.createBiquadFilter();f.type=type;
-  f.frequency.setValueAtTime(f0,AC.currentTime);
-  f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),AC.currentTime+dur);
-  var g=AC.createGain();g.gain.setValueAtTime(vol,AC.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
-  s.connect(f);f.connect(g);g.connect(masterGain);s.start();s.stop(AC.currentTime+dur+.05);
+function noiseBuf(){noiseBufs();return _nb}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function envGain(t,v,attack,dur,hold){
+  var g=AC.createGain(),a=Math.max(.0015,attack||.004);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(v,t+a);
+  if(hold){ /* sustained contact (metal dragged on metal): the level
+       sags a little while the surfaces stay pressed together, then
+       releases. Without this the exponential decay below kills a
+       .5s scrape inside 100ms and the metal never reads. */
+    var ht=t+Math.max(a+.01,dur*hold);
+    g.gain.linearRampToValueAtTime(v*.74,ht);
+    g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(dur,a+.02));
+  }else
+    g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(dur,a+.01));
+  return g;
 }
-function playTone(dur,type,f0,f1,vol,delay){
-  if(!AC||muted)return;var t=AC.currentTime+(delay||0);
-  var o=AC.createOscillator();o.type=type;
-  o.frequency.setValueAtTime(f0,t);
-  o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
-  var g=AC.createGain();g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(vol,t+.02);
-  g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.05);
+function route(node,rev,dest){
+  node.connect(dest||sfxBus);
+  if(rev&&verbSend&&!dest){
+    var rg=AC.createGain();rg.gain.value=rev;
+    node.connect(rg);rg.connect(verbSend);
+    return rg;
+  }
+  return null;
 }
+/* growl / flicker AM as a series gain, so the modulation depth rides
+   the envelope instead of pulsing on after the sound has decayed */
+function amStage(g,t,rate,depth,dur){
+  var ag=AC.createGain();ag.gain.value=1-depth;
+  var o=AC.createOscillator(),og=AC.createGain();
+  o.type="sine";o.frequency.value=rate;og.gain.value=depth;
+  o.connect(og);og.connect(ag.gain);o.start(t);o.stop(t+dur+.05);
+  g.connect(ag);
+  return {out:ag,extra:[ag,og]};
+}
+function cleanup(src,nodes){
+  src.onended=function(){
+    for(var i=0;i<nodes.length;i++)
+      if(nodes[i])try{nodes[i].disconnect()}catch(e){}
+  };
+}
+/* one noise layer: filtered, swept, enveloped, pitch-jittered */
+function nz(o){
+  if(!AC||muted)return;noiseBufs();
+  var t=AC.currentTime+(o.d||0),dur=o.dur||.2;
+  var s=AC.createBufferSource();s.buffer=o.low?_lb:_nb;s.loop=true;
+  s.playbackRate.value=(o.rate||1)*rnd(.92,1.08);
+  var f=AC.createBiquadFilter();f.type=o.type||"bandpass";f.Q.value=o.q||.9;
+  var f0=(o.f0||1000)*rnd(.94,1.06);
+  f.frequency.setValueAtTime(f0,t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(30,o.f1||f0),t+dur);
+  var g=envGain(t,o.v||.3,o.a,dur,o.hold);
+  s.connect(f);f.connect(g);
+  var tail=g,extra=[f,g];
+  if(o.am){var am=amStage(g,t,o.am,o.amDepth||.4,dur);
+    tail=am.out;extra=extra.concat(am.extra)}
+  extra.push(route(tail,o.rev,o.dest));
+  cleanup(s,extra);
+  s.start(t,rnd(0,1.4));s.stop(t+dur+.08);
+}
+/* one oscillator layer, optionally through a sweeping lowpass (brass,
+   growl, grunt) with vibrato / growl-AM */
+function tn(o){
+  if(!AC||muted)return;
+  var t=AC.currentTime+(o.d||0),dur=o.dur||.2;
+  var osc=AC.createOscillator();osc.type=o.type||"sine";
+  osc.detune.value=rnd(-(o.det||4),o.det||4);
+  var f0=(o.f0||440)*rnd(.995,1.005);
+  osc.frequency.setValueAtTime(f0,t);
+  if(o.f1&&o.f1!==f0)
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1),t+dur);
+  var extra=[];
+  if(o.vib){var vo=AC.createOscillator(),vg=AC.createGain();
+    vo.frequency.value=o.vib;vg.gain.value=o.vibDepth||f0*.012;
+    vo.connect(vg);vg.connect(osc.frequency);
+    vo.start(t);vo.stop(t+dur+.05);extra.push(vg)}
+  var g=envGain(t,o.v||.2,o.a,dur);
+  var head=osc;
+  if(o.lp){var f=AC.createBiquadFilter();f.type="lowpass";f.Q.value=o.q||.7;
+    f.frequency.setValueAtTime(o.lp,t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(60,o.lp1||o.lp),t+dur);
+    osc.connect(f);head=f;extra.push(f)}
+  head.connect(g);extra.push(g);
+  var tail=g;
+  if(o.am){var am=amStage(g,t,o.am,o.amDepth||.4,dur);
+    tail=am.out;extra=extra.concat(am.extra)}
+  extra.push(route(tail,o.rev,o.dest));
+  cleanup(osc,extra);
+  osc.start(t);osc.stop(t+dur+.08);
+}
+/* --- shared building blocks --- */
+function thump(v,d,f0,dur){ /* felt more than heard */
+  tn({type:"sine",f0:f0||130,f1:(f0||130)*.3,dur:dur||.22,v:v,d:d||0,a:.003,rev:.18});
+  nz({low:true,type:"lowpass",f0:320,f1:70,dur:(dur||.22)*.8,v:v*.55,d:d||0});
+}
+function crack(v,d,f){ /* the first 30ms that sell an impact */
+  nz({type:"bandpass",f0:f||2600,f1:(f||2600)*.45,q:1.3,dur:.04,v:v,d:d||0,a:.0015});
+}
+function grains(n,v,d,f0,f1,spread){ /* crunch / debris / crackle */
+  for(var i=0;i<n;i++)
+    nz({type:"bandpass",f0:rnd(f0,f1),f1:rnd(f0,f1)*.5,q:2.2,
+        dur:rnd(.02,.055),v:v*rnd(.5,1),d:(d||0)+Math.random()*(spread||.09),a:.0015});
+}
+/* Blade-on-steel deflection: broadband friction noise only. A blade
+   sliding on steel is a シャッ of grit and hiss whose bands sweep as
+   the contact point travels, juddering with stick-slip AM -- no
+   pitched ring of its own. (The 鍔 catch below is the same idea
+   rebuilt as short grains plus a flash, nothing sustained.) */
+function scrape(v,d,dur,f0,f1,hold,revMul){
+  dur=dur||.25;f0=f0||4800;f1=f1||1500;
+  var rm=revMul==null?1:revMul; /* counter passes a low one: no long tail */
+  nz({type:"bandpass",f0:f0,f1:f1,q:1.25,dur:dur,v:v,d:d||0,a:.007,
+      am:rnd(46,62),amDepth:.3,rev:.3*rm,hold:hold});
+  nz({type:"highpass",f0:f0*.78,f1:Math.max(1800,f1*1.5),dur:dur*.88,
+      v:v*.42,d:d||0,a:.01,rev:.26*rm,hold:hold});
+  nz({type:"bandpass",f0:f0*.36,f1:Math.max(320,f1*.5),q:1.9,dur:dur*1.12,
+      v:v*.58,d:(d||0)+.012,a:.008,am:rnd(36,48),amDepth:.36,rev:.28*rm,
+      hold:hold});
+}
+function metalHit(v,d,bright){ /* dull contact: knock + short scrape, dies at once */
+  crack(v,d,bright?3200:2100);
+  tn({type:"triangle",f0:bright?300:230,f1:88,dur:.09,v:v*.75,d:d||0});
+  scrape(v*.6,d,.15,bright?5400:3600,1600);
+  grains(4,v*.32,(d||0)+.005,1800,5200,.07);
+}
+/* 太刀カウンターの鍔音: しゃりーーん -- ONE long slide of
+   metal on metal, about a second, built as friction and
+   nothing else. The user asked for the stretch itself
+   (しゃりーーん): the previous じゃりっ、しゃきん was cut
+   to ~150ms and the りーー was missing. But every earlier
+   failure still binds: a held narrow band whistles ギィィ,
+   a smooth oscillator ring reads as a round ポリィィン, a
+   long pitched resonance reads as a bat's カーーーン, a low
+   knock as a wooden bat. So the length here is NOT a tone
+   held longer -- it is the scrape held longer: ~85 short
+   broad grains (Q<=1.9, 18-48ms, each at its own scattered
+   frequency, flat or rising, never falling) streamed over
+   ~0.9s so they overlap into one continuous rub, plus
+   micro-catch clicks (the asperities biting as the blade
+   travels), a few stick-slip judder clusters, and broad
+   hiss beds in short rising segments underneath. No
+   oscillator, nothing below ~1.9kHz, no stable pitch for
+   the ear to lock onto -- the centre only brightens gently
+   as the contact point runs, and the level peaks early then
+   sags away into the ん: sparse high sparkle grains, still
+   scattered, dying by ~1.05s as the resheath slide begins. */
+function steelClash(v,d){
+  d=d||0;
+  /* level along the slide: quick rise, peak, long sag to ん */
+  function envAt(x){return x<.1?.65+3.5*x:Math.exp(-1.55*(x-.1))}
+  /* --- しゃ: the catch, first contact --- */
+  nz({type:"highpass",f0:5200,f1:8400,dur:.05,v:v*.5,d:d,a:.001,rev:.06});
+  nz({type:"bandpass",f0:3000,f1:4700,q:.8,dur:.06,v:v*.4,d:d,
+      a:.0012,rev:.06});
+  for(var ai=0;ai<16;ai++){
+    var af=rnd(2600,9800);
+    nz({type:"bandpass",f0:af,f1:af*rnd(1.05,1.18),q:rnd(.9,1.4),
+        dur:rnd(.008,.02),v:v*.3*rnd(.4,1),
+        d:d+Math.random()*.05,a:.001,rev:.05});
+  }
+  /* --- りーー: the stretch. A stream of broad friction
+     grains, ~10ms apart and 18-48ms long, so three or four
+     always overlap: one unbroken rub whose texture keeps
+     changing. Frequencies scatter around a centre that
+     brightens 3.6k->5.4k over the slide; every grain rises
+     a touch, none falls, no two share a pitch. --- */
+  for(var gi=0;gi<85;gi++){
+    var gt=.025+(gi+Math.random()*.8)/85*.88;
+    var centre=3600+1800*(gt/.92);
+    var gf=Math.max(2200,Math.min(10500,centre*rnd(.62,1.75)));
+    nz({type:"bandpass",f0:gf,f1:gf*rnd(1.02,1.12),q:rnd(.8,1.9),
+        dur:rnd(.018,.048),v:v*.2*envAt(gt/.92)*rnd(.45,1),
+        d:d+gt,a:.001,rev:.1});
+  }
+  /* micro-catches: tiny bright ticks scattered along the
+     whole slide -- the grit of steel, what keeps a long
+     scrape reading as metal instead of wind */
+  for(var ci=0;ci<36;ci++){
+    var ct=.02+Math.pow(Math.random(),.8)*.85,cf=rnd(3800,11000);
+    nz({type:"bandpass",f0:cf,f1:cf*rnd(1.03,1.1),q:rnd(1,1.8),
+        dur:rnd(.005,.011),v:v*.16*envAt(ct/.92)*rnd(.5,1),
+        d:d+ct,a:.0008,rev:.08});
+  }
+  /* stick-slip judder: every ~110ms the blade bites a
+     little harder -- a small low cluster inside the rub */
+  for(var ki=0;ki<7;ki++){
+    var kt=.07+ki*.11+rnd(-.02,.02);
+    for(var kj=0;kj<3;kj++){
+      var kf=rnd(2300,3700);
+      nz({type:"bandpass",f0:kf,f1:kf*rnd(1.04,1.14),q:rnd(.9,1.5),
+          dur:rnd(.014,.03),v:v*.22*envAt(kt/.92)*rnd(.6,1),
+          d:d+kt+Math.random()*.018,a:.001,rev:.08});
+    }
+  }
+  /* broad beds under the grains, in short rising segments
+     with a held sag -- the body of the rub, never one
+     sustained band. Mid grit first, then the hiss. */
+  nz({type:"bandpass",f0:1900,f1:2600,q:.8,dur:.55,v:v*.16,d:d+.01,
+      a:.01,hold:.4,rev:.08});
+  nz({type:"bandpass",f0:2300,f1:3000,q:.8,dur:.45,v:v*.09,d:d+.42,
+      a:.02,hold:.4,rev:.08});
+  var beds=[[.02,3400,4300,.3],[.24,4100,5000,.26],
+            [.46,4700,5600,.21],[.66,5200,6100,.17]];
+  for(var bi=0;bi<beds.length;bi++){
+    var b=beds[bi];
+    nz({type:"bandpass",f0:b[1],f1:b[2],q:.65,dur:.3,v:v*b[3],
+        d:d+b[0],a:.015,hold:.5,rev:.14});
+  }
+  nz({type:"highpass",f0:6000,f1:8000,dur:.8,v:v*.1,d:d+.03,
+      a:.025,hold:.45,rev:.12});
+  /* --- ん: sparse sparkle as the slide lets go, scattered
+     high grains thinning out to ~1.05s -- shimmer, no ring --- */
+  for(var si=0;si<16;si++){
+    var st=.55+(si+Math.random()*.8)/16*.45,sf=rnd(5600,11800);
+    nz({type:"bandpass",f0:sf,f1:sf*rnd(1.02,1.09),q:rnd(1,2.2),
+        dur:rnd(.025,.06),v:v*.17*envAt(st/.92)*rnd(.5,1),
+        d:d+st,a:.0015,rev:.14});
+  }
+}
+function whoosh(dur,f0,f1,v,lowV,d){
+  nz({type:"bandpass",f0:f0,f1:f1,q:1.15,dur:dur,v:v,d:d||0,a:dur*.36,rev:.22});
+  if(lowV)nz({low:true,type:"lowpass",f0:560,f1:150,dur:dur,v:lowV,d:d||0,a:dur*.3});
+}
+function brass(f,dur,v,d){ /* saw pair through an opening lowpass */
+  tn({type:"sawtooth",f0:f,dur:dur,v:v,d:d||0,a:.035,lp:750,lp1:1900,rev:.45,vib:5.2,vibDepth:f*.006});
+  tn({type:"sawtooth",f0:f,dur:dur,v:v*.6,d:d||0,a:.045,lp:650,lp1:1500,rev:.45,det:9});
+  tn({type:"triangle",f0:f/2,dur:dur,v:v*.5,d:d||0,a:.04,rev:.3});
+}
+function boomLayer(v,d,dur){
+  crack(v*.8,d,1900);
+  nz({low:true,type:"lowpass",f0:950,f1:48,dur:dur||.8,v:v,d:d||0,a:.004,rev:.5});
+  tn({type:"sine",f0:118,f1:27,dur:(dur||.8)*.95,v:v*.95,d:d||0,a:.004,rev:.35});
+  grains(6,v*.32,(d||0)+.05,500,2400,.35);
+}
+/* distorted bus for monster throats */
+function distBus(lpF,rev){
+  if(!_distCurve){_distCurve=new Float32Array(256);
+    for(var i=0;i<256;i++){var x=i/128-1;
+      _distCurve[i]=(3.2*x)/(1+2.2*Math.abs(x))}}
+  var inp=AC.createGain();inp.gain.value=1;
+  var sh=AC.createWaveShaper();sh.curve=_distCurve;sh.oversample="2x";
+  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=lpF;
+  inp.connect(sh);sh.connect(lp);route(lp,rev);
+  return inp;
+}
+
 var SFX={
-  /* greatsword: a broad, slow whoosh with air behind it */
-  slash:function(){playNoise(.24,"bandpass",1500,380,.3);playNoise(.2,"lowpass",600,160,.14)},
-  /* tachi: one thin, fast cut */
-  slashTachi:function(){playNoise(.13,"bandpass",4200,1300,.2);playTone(.1,"sine",2400,1200,.045)},
-  slashDual:function(){playNoise(.09,"bandpass",3400,1200,.15)},
+  /* ---- weapon swings: wind only ---- */
+  slash:function(){whoosh(.3,1150,250,.54,.34);
+    nz({type:"bandpass",f0:2100,f1:480,q:1.6,dur:.26,v:.14,a:.09,rev:.2})},
+  slashTachi:function(){whoosh(.16,3900,850,.38,.08);
+    nz({type:"bandpass",f0:5600,f1:1500,q:1.8,dur:.13,v:.1,a:.045,rev:.2})},
+  slashDual:function(){whoosh(.11,rnd(2700,3400),950,.3,.05)},
+  drawSlash:function(){
+    nz({type:"bandpass",f0:2400,f1:5200,q:2.4,dur:.07,v:.16}); /* scabbard scrape */
+    whoosh(.23,3700,650,.48,.12,.045);
+  },
+  counter:function(){
+    /* しゃりーーん, then the draw slash riding over its
+       stretch. The catch is steelClash alone: one long slide
+       of granular friction, ~1s, no held narrow band (ギィィ),
+       no low punch (wooden bat), no oscillator ring
+       (ポリィィン / カーーーン), no falling pitch. The slash
+       wind after it is the approved 空を切る音, its low body
+       trimmed so the catch stays scrape. */
+    steelClash(.95,0);                      /* 鍔: しゃりーーん */
+    whoosh(.36,4300,1100,.52,.07,.15);      /* draw slash wind, after
+        the flash -- catch first, then the cut */
+    nz({type:"highpass",f0:3800,f1:5800,dur:.22,v:.05,d:.15,a:.05,rev:.12});
+                                            /* brief grit over the slash */
+  },
+  charged:function(){
+    whoosh(.4,950,210,.68,.46);thump(.3,.04,105,.3);
+  },
+  trueCharged:function(){
+    whoosh(.5,1200,170,.78,.56);
+    thump(.6,.05,92,.45);
+    nz({type:"highpass",f0:3000,f1:7200,dur:.5,v:.16,a:.08,rev:.45});
+  },
+  sheath:function(){
+    nz({type:"bandpass",f0:3200,f1:1700,q:2,dur:.09,v:.15});crack(.1,.07,3600);
+  },
+  stepBack:function(){
+    nz({low:true,type:"lowpass",f0:650,f1:190,dur:.15,v:.18,a:.02});
+    grains(3,.07,0,700,1800,.07);
+  },
+  sheathSlide:function(){
+    scrape(.1,0,.34,2400,4300);
+  },
+  sheathClick:function(){
+    metalHit(.2,0,true);
+    tn({type:"triangle",f0:330,f1:145,dur:.08,v:.2}); /* scabbard mouth knock */
+  },
   shoot:function(lvl){
     lvl=lvl||0;
-    playNoise(.18+lvl*.16,"bandpass",1900+lvl*900,420,.34+lvl*.22);
-    playTone(.2+lvl*.14,"triangle",540+lvl*260,150,.12+lvl*.1);
-    if(lvl>.12){playNoise(.3,"lowpass",1100,180,.16+lvl*.2);playTone(.34,"sine",180+lvl*90,52,.14+lvl*.18)}
-    if(lvl>=.85){playTone(.5,"sine",1320,1980,.12,.02);playNoise(.42,"highpass",3200,6500,.14)}
+    crack(.3+lvl*.25,0,1900); /* string snap */
+    tn({type:"triangle",f0:210+lvl*90,f1:68,dur:.16+lvl*.1,v:.22+lvl*.18});
+    whoosh(.2+lvl*.16,2500+lvl*900,520,.34+lvl*.26,.1+lvl*.16,.015);
+    if(lvl>.12)thump(.26+lvl*.3,.01,125,.26);
+    if(lvl>=.85)nz({type:"highpass",f0:3200,f1:6800,dur:.42,v:.13,d:.02,a:.07,rev:.4});
   },
-  ping:function(){playTone(.32,"sine",1568,1568,.16);playTone(.4,"sine",2093,2093,.12,.07)},
-  meow:function(){playTone(.2,"sine",820,1280,.1);playTone(.24,"sine",1280,920,.09,.15)},
-  horn:function(){playTone(.5,"triangle",659,659,.16);playTone(.5,"triangle",784,784,.16,.22);playTone(.8,"triangle",1047,1047,.18,.44);playTone(.8,"sine",523,523,.08,.44)},
-  otoDown:function(){playTone(.3,"sine",1100,420,.13);playNoise(.18,"lowpass",700,200,.16)},
-  otoBomb:function(){playNoise(.38,"bandpass",480,1900,.16);playTone(.32,"sine",680,1420,.055)},
-  otoBoom:function(){playNoise(.55,"lowpass",950,70,.5);playTone(.5,"sine",130,38,.45);playNoise(.3,"bandpass",2400,500,.18)},
-  charged:function(){playNoise(.3,"bandpass",900,3200,.4);playTone(.3,"sawtooth",160,420,.08)},
-  trueCharged:function(){playNoise(.45,"bandpass",700,4200,.5);playTone(.45,"sawtooth",140,560,.12);playTone(.55,"sine",1568,2093,.14,.02);playTone(.5,"sine",98,44,.32,.05)},
-  sheath:function(){playNoise(.09,"highpass",3200,5200,.1);playTone(.12,"sine",1180,880,.07)},
-  /* resheath beats: a soft step back, the blade gliding home, then the
-     final click as the guard seats against the scabbard mouth */
-  stepBack:function(){playNoise(.14,"lowpass",700,240,.12)},
-  sheathSlide:function(){playNoise(.34,"bandpass",2400,4200,.07);playTone(.3,"sine",1568,2093,.035)},
-  sheathClick:function(){playNoise(.035,"highpass",4200,6500,.22);playTone(.07,"sine",2637,1976,.14);playTone(.06,"triangle",392,196,.12)},
-  drawSlash:function(){playNoise(.22,"bandpass",3400,800,.34);playTone(.2,"sine",1568,784,.09)},
-  counter:function(){playNoise(.4,"bandpass",900,4600,.5);playTone(.42,"sawtooth",180,620,.1);playTone(.5,"sine",1760,2349,.15,.02);playTone(.45,"sine",110,48,.3,.04)},
-  /* empowered counter's three delayed cuts: each ダ sharper/heavier */
-  counterCut:function(n){playNoise(.09,"bandpass",4600-n*700,900,.34);playTone(.13,"triangle",280-n*45,58,.48);if(n>=3)playTone(.3,"sine",110,44,.34)},
-  hit:function(big,kind){
-    if(kind==="dual"){ /* light tick on hide */
-      playNoise(.07,"bandpass",2800,900,.22);playTone(.08,"triangle",320,120,.22);
-    }else if(kind==="tachi"){ /* slice, then the edge biting */
-      playNoise(.1,"bandpass",3600,800,.26);playTone(.12,"triangle",240,80,.34);
-    }else if(kind==="bow"){ /* arrow thunk */
-      playNoise(.09,"lowpass",1100,240,.34);playTone(.13,"sine",180,62,.36);
-    }else{ /* greatsword: deep thud through the whole body */
-      playTone(.18,"triangle",big?128:168,48,.55);playNoise(.15,"lowpass",1100,220,.4);
-      if(big)playTone(.3,"sine",86,36,.4,.01);
+  /* ---- the hit: flesh, scale or hard shell by part.
+     Blade weapons （大剣・太刀・双剣） always cut: a tearing slash whose
+     weight and sharpness carry the difference — a clean hit (orange
+     damage) bites deeper and heavier. No weapon rings: hard parts
+     answer with a dull knock and a short scrape. ---- */
+  hit:function(big,kind,part,crit){
+    var w=kind==="dual"?.5:kind==="tachi"?.8:kind==="bow"?.85:1;
+    var s=w*(big?1.35:1),hard=part==="leg",weak=part==="head";
+    var blade=kind!=="bow";
+    crack(.5*s,0,weak?3400:hard?3000:2400);
+    /* wet flesh body: low noise squelch + crunch grains */
+    nz({low:true,type:"bandpass",f0:hard?900:560,f1:150,q:1.1,
+        dur:.15,v:(hard?.2:.55)*s,rate:.8,rev:.2});
+    grains(kind==="dual"?2:4,(hard?.16:.3)*s,.005,700,1900,.06);
+    thump((kind==="sword"?.62:kind==="dual"?.2:.38)*s,0,big?112:138,.2);
+    if(blade){
+      /* the cut itself: blade tearing through flesh, swept down.
+         大剣 heavy and low, 太刀 sharp, 双剣 a quick nick; a weak
+         point or clean hit opens the tear wider and longer. */
+      var cut=kind==="sword"?{f0:1050,f1:170,dur:.24,v:.52,q:1}:
+              kind==="tachi"?{f0:2150,f1:400,dur:.15,v:.44,q:1.4}:
+                             {f0:2650,f1:780,dur:.085,v:.32,q:1.6};
+      if(hard){ /* shell: gritty scrape and a dull knock, no ring */
+        nz({type:"bandpass",f0:2900,f1:1150,q:2.4,dur:.13,v:.3*s,rev:.25});
+        grains(5,.22*s,.004,1500,3400,.07);
+        tn({type:"triangle",f0:210,f1:82,dur:.1,v:.26*s});
+      }else{
+        nz({type:"bandpass",f0:cut.f0*(weak?1.25:1),f1:cut.f1,q:cut.q,
+            dur:cut.dur*(crit?1.45:weak?1.2:1),
+            v:cut.v*s*(crit?1.3:weak?1.15:1),a:.004,rev:.22});
+        nz({low:true,type:"bandpass",f0:420,f1:110,q:.9,rate:.7,
+            dur:.2*(crit?1.5:1),v:(crit?.6:.4)*s,d:.008,rev:.2}); /* deep tear */
+      }
+    }
+    if(kind==="tachi")whoosh(.09,4200,1100,.16,0);
+    if(kind==="bow")tn({type:"triangle",f0:330,f1:120,dur:.09,v:.3*s}); /* shaft knock */
+    if(weak&&!blade){metalHit(.24*s,0,true);
+      scrape(.16*s,.01,.2,5200,1900)}
+    if(weak&&blade)grains(3,.26*s,.01,900,2200,.05); /* flesh gives way */
+    if(hard&&!blade){metalHit(.36*s,0,false);
+      scrape(.2*s,.01,.22,3800,1300)}
+    if(crit){
+      if(!blade)metalHit(.22,0,true);
+      else crack(.34*s,.012,kind==="sword"?1500:2300); /* the bite lands */
+      thump(.35,.01,96,.32);
     }
   },
-  /* a dragon footfall: felt more than heard, fading with distance */
+  counterCut:function(n){
+    whoosh(.13,4400-n*500,800,.36,.06);
+    crack(.42+n*.12,.02,3000);
+    nz({low:true,type:"bandpass",f0:620,f1:160,q:1.1,dur:.16,v:.5,rate:.8,d:.02,rev:.2});
+    grains(4,.28,.025,700,2000,.06);
+    thump(.34+n*.14,.02,128-n*10,.24);
+    /* each cut still scrapes steel on steel, shorter than the catch:
+       friction noise only, swelling to the third cut */
+    scrape(n>=3?.34:.22,.02,n>=3?.44:.27,3400,6200); /* rising, never falls */
+    grains(5,.09,.03,2400,6200,.2);
+    if(n>=3)thump(.5,.03,88,.4);
+  },
+  breakPart:function(){ /* バキッ — snap, crunch, debris */
+    crack(.75,0,1650);crack(.55,.045,920);
+    grains(7,.4,.01,600,2600,.13);
+    nz({low:true,type:"bandpass",f0:480,f1:120,q:1,dur:.24,v:.55,rate:.75,rev:.3});
+    metalHit(.22,0,false);
+    thump(.55,.01,102,.34);
+    nz({type:"lowpass",f0:1300,f1:300,dur:.45,v:.24,d:.09,a:.03,rev:.45});
+  },
+  /* ---- monster body: weight in every contact ---- */
   step:function(dist){
     var v=clamp(1.15-dist/30,0,1);if(v<=.03)return;
-    playNoise(.16,"lowpass",300,70,.3*v);playTone(.18,"sine",64,34,.34*v);
+    thump(.5*v,0,66,.26);
+    nz({low:true,type:"lowpass",f0:380,f1:80,dur:.2,v:.42*v,rev:.25});
+    grains(3,.14*v,.02,400,1300,.09);
   },
   land:function(dist){
     var v=clamp(1.25-dist/34,.15,1);
-    playNoise(.4,"lowpass",700,60,.55*v);playTone(.42,"sine",92,30,.55*v);
+    thump(.85*v,0,78,.5);
+    nz({low:true,type:"lowpass",f0:760,f1:55,dur:.5,v:.65*v,rev:.45});
+    grains(7,.3*v,.03,350,1700,.3);
+    crack(.3*v,0,1100);
   },
-  hurt:function(){playTone(.25,"square",220,90,.22);playNoise(.2,"lowpass",900,200,.3)},
-  /* each monster roars in its own voice */
+  wing:function(dist){
+    var v=dist==null?1:clamp(1.2-dist/36,.12,1);
+    nz({low:true,type:"lowpass",f0:460,f1:105,dur:.62,v:.55*v,a:.2,rev:.3});
+    nz({type:"bandpass",f0:760,f1:230,q:1,dur:.55,v:.2*v,a:.16,rev:.3});
+    tn({type:"sawtooth",f0:92,f1:58,dur:.5,v:.07*v,lp:300,am:9,amDepth:.5}); /* membrane creak */
+  },
   roar:function(id){
     id=id||((typeof cfg!=="undefined"&&cfg)?cfg.id:"vol");
-    if(id==="rai"){ /* electric screech over a chesty bellow */
-      playTone(1.15,"sawtooth",196,64,.42);playTone(1.0,"square",294,92,.2,.03);
-      playTone(.55,"sine",1900,320,.16,.05);playTone(.4,"sine",2600,700,.1,.22);
-      playNoise(1.1,"bandpass",2400,700,.4);playNoise(.9,"lowpass",800,180,.4);
-    }else if(id==="kush"){ /* wind rushing through a steel throat, bell-like */
-      playNoise(1.7,"bandpass",420,1900,.5);playNoise(1.5,"bandpass",1600,380,.34,.35);
-      playTone(1.6,"sine",72,46,.4);playTone(1.3,"sine",880,864,.07,.1);
-      playTone(1.1,"sine",1318,1290,.05,.28);
-    }else if(id==="dia"){ /* sub-bass bellow with sand scouring */
-      playTone(1.7,"sine",58,32,.68);playTone(1.6,"sawtooth",74,40,.42);
-      playTone(1.4,"sawtooth",111,58,.22,.05);
-      playNoise(1.5,"lowpass",420,110,.55);playTone(.5,"sine",96,40,.5,.55);
-    }else if(id==="vel"){ /* the end: sub-bass bellow, tolling bell, crackling hellfire */
-      playTone(2.1,"sine",49,27,.72);playTone(2.0,"sawtooth",65,34,.5);
-      playTone(1.9,"sawtooth",98,49,.34,.04);playTone(1.7,"sawtooth",147,72,.2,.08);
-      playTone(1.8,"sine",196,190,.12,.12);playTone(1.5,"sine",294,286,.07,.3);
-      playNoise(1.9,"lowpass",640,110,.62);playNoise(1.2,"bandpass",1500,4200,.2,.25);
-      playTone(.9,"sawtooth",73,38,.44,.62);playNoise(.8,"lowpass",520,120,.46);
-    }else if(id==="narga"){ /* panther screech over a low growl */
-      playTone(1.0,"sawtooth",330,98,.36);playTone(.7,"sine",1560,520,.18,.04);
-      playTone(.5,"sine",2340,880,.1,.18);
-      playNoise(1.0,"bandpass",3200,900,.42);playNoise(.9,"lowpass",700,160,.4);
-    }else if(id==="gou"){ /* furious: deeper, denser raigan */
-      playTone(1.3,"sawtooth",147,49,.5);playTone(1.15,"square",220,66,.24,.03);
-      playTone(.6,"sine",2200,380,.18,.05);playTone(.45,"sine",3100,760,.12,.24);
-      playNoise(1.25,"bandpass",2800,700,.46);playNoise(1.05,"lowpass",900,160,.48);
-    }else if(id==="teo"){ /* lion emperor: chesty roar, crackling powder */
-      playTone(1.7,"sawtooth",82,38,.58);playTone(1.6,"sawtooth",123,55,.4,.03);
-      playTone(1.5,"sine",55,29,.62);
-      playNoise(1.6,"lowpass",820,140,.58);playNoise(1.1,"bandpass",1800,4200,.18,.2);
-    }else if(id==="joe"){ /* devouring brute: wet, grinding bellow */
-      playTone(1.8,"sawtooth",66,30,.62);playTone(1.7,"sawtooth",99,44,.44,.04);
-      playTone(1.5,"square",132,58,.2,.07);
-      playNoise(1.6,"lowpass",560,110,.6);playNoise(.9,"bandpass",700,2400,.22,.3);
-    }else if(id==="origin"){ /* white origin: vel's toll, higher and colder */
-      playTone(2.2,"sine",55,30,.72);playTone(2.1,"sawtooth",73,38,.5);
-      playTone(2.0,"sawtooth",110,55,.34,.04);playTone(1.8,"sawtooth",165,82,.2,.08);
-      playTone(1.9,"sine",262,256,.12,.12);playTone(1.6,"sine",392,384,.07,.3);
-      playNoise(2.0,"lowpass",720,120,.6);playNoise(1.3,"bandpass",2200,5600,.22,.25);
-      playTone(.95,"sawtooth",82,42,.44,.62);playNoise(.85,"lowpass",580,130,.46);
-    }else if(id==="tig"){ /* the loudest: layered shockwave, double pulse */
-      playTone(1.6,"sawtooth",82,40,.55);playTone(1.6,"sawtooth",123,58,.4,.02);
-      playTone(1.4,"sawtooth",164,76,.26,.04);playTone(1.5,"sine",55,30,.6);
-      playNoise(1.5,"lowpass",950,150,.6);
-      playTone(.8,"sawtooth",98,48,.4,.42);playNoise(.7,"lowpass",700,140,.42);
-    }else{ /* vol: fiery wyvern roar */
-      playTone(1.5,"sawtooth",92,44,.5);playTone(1.5,"sawtooth",138,63,.32,.04);
-      playNoise(1.4,"lowpass",700,160,.5);playNoise(.8,"bandpass",900,2600,.16,.12);
+    var R={
+      vol:   {f:92, dur:1.5,v:1,  rough:.55,breath:.5},
+      rai:   {f:148,dur:1.2,v:.95,rough:.6, breath:.4,screech:1950},
+      kush:  {f:74, dur:1.8,v:.95,rough:.35,breath:.95,wind:true},
+      dia:   {f:57, dur:1.8,v:1.1,rough:.5, breath:.45,sub:1.25,sand:true},
+      tig:   {f:84, dur:1.6,v:1.1,rough:.65,breath:.55,pulse:true},
+      vel:   {f:64, dur:2.1,v:1.15,rough:.7,breath:.55,sub:1.2,pulse:true},
+      vol2:  {f:98, dur:1.5,v:1.05,rough:.6,breath:.5},
+      narga: {f:196,dur:1.05,v:.9,rough:.45,breath:.4,screech:1560},
+      gou:   {f:128,dur:1.35,v:1.05,rough:.7,breath:.45,screech:2250},
+      teo:   {f:81, dur:1.75,v:1.1,rough:.6,breath:.5,sub:1.15,crackle:true},
+      joe:   {f:65, dur:1.85,v:1.1,rough:.75,breath:.5,sub:1.15,wet:true},
+      origin:{f:70, dur:2.2,v:1.15,rough:.6,breath:.6,sub:1.2,pulse:true}
+    }[id]||{f:92,dur:1.5,v:1,rough:.55,breath:.5};
+    var bus=distBus(1050,.5),f=R.f,dur=R.dur,formants=[];
+    /* throat: detuned saws gliding down, growl-AM, through distortion */
+    [[1,.5],[1.5,.3],[2.02,.2],[.5,.34]].forEach(function(p){
+      tn({type:"sawtooth",f0:f*p[0],f1:f*p[0]*.52,dur:dur,v:p[1]*R.v,
+          a:.07,am:27,amDepth:.42,dest:bus,det:14});
+    });
+    /* formants: the vowel inside the bellow */
+    [[520,.16],[1150,.09]].forEach(function(p){
+      var bp=AC.createBiquadFilter();bp.type="bandpass";bp.Q.value=3.5;
+      bp.frequency.setValueAtTime(p[0],AC.currentTime);
+      bp.frequency.exponentialRampToValueAtTime(p[0]*.62,AC.currentTime+dur);
+      bp.connect(bus);formants.push(bp);
+      tn({type:"sawtooth",f0:f*2,f1:f*1.04,dur:dur,v:p[1]*R.v,a:.08,
+          am:27,amDepth:.4,dest:bp,det:10});
+    });
+    tn({type:"sine",f0:Math.max(38,f*.72),f1:27,dur:dur*1.02,
+        v:.62*R.v*(R.sub||1),a:.05,rev:.4}); /* sub-bass chest */
+    nz({low:true,type:"lowpass",f0:720,f1:130,dur:dur,v:.5*R.breath*R.v,
+        a:.1,am:19,amDepth:.35,rev:.5}); /* breath blast */
+    if(R.wind)nz({type:"bandpass",f0:420,f1:2100,q:1.6,dur:dur,v:.42,a:.25,rev:.55});
+    if(R.sand)grains(10,.2,.1,900,3200,1.1);
+    if(R.crackle)grains(12,.16,.15,1600,4600,1.2);
+    if(R.wet)nz({low:true,type:"bandpass",f0:380,f1:900,q:2,dur:dur*.8,
+                  v:.3,a:.15,rate:.6,rev:.35});
+    if(R.screech){
+      tn({type:"sawtooth",f0:R.screech,f1:R.screech*.24,dur:dur*.62,v:.13*R.v,
+          d:.04,a:.03,lp:3400,lp1:900,am:31,amDepth:.35,rev:.45,vib:23,vibDepth:R.screech*.03});
+    }
+    setTimeout(function(){
+      try{bus.disconnect()}catch(e){}
+      formants.forEach(function(bp){try{bp.disconnect()}catch(e){}});
+    },(dur+2.8)*1000);
+    if(R.pulse){ /* second chest pulse, the shockwave doubling */
+      tn({type:"sawtooth",f0:f*.95,f1:f*.5,dur:dur*.55,v:.34*R.v,d:.44,
+          a:.04,am:27,amDepth:.4,dest:bus,det:12});
+      thump(.5*R.v,.44,72,.4);
     }
   },
-  fire:function(){playNoise(.55,"lowpass",1800,240,.42)},
-  boom:function(){playNoise(.7,"lowpass",900,60,.65);playTone(.6,"sine",110,32,.6)},
-  powder:function(){playNoise(.8,"bandpass",600,3400,.34);playNoise(.6,"highpass",2400,5200,.14,.08)},
-  /* electrified pounce chain: crackling charge that climbs with each leap,
-     then a thunderclap slam (the last leap lands hardest) */
+  fire:function(){ /* breath: furnace roar with flame flicker */
+    nz({low:true,type:"lowpass",f0:1700,f1:280,dur:.95,v:.58,a:.09,
+        am:13,amDepth:.34,rev:.45});
+    nz({type:"bandpass",f0:760,f1:230,q:.9,dur:.9,v:.32,a:.07,am:17,amDepth:.3,rev:.4});
+    tn({type:"sawtooth",f0:74,f1:41,dur:.9,v:.2,lp:260,am:11,amDepth:.4});
+    grains(8,.13,.06,1500,4200,.7);
+  },
+  apocBreath:function(){
+    nz({low:true,type:"lowpass",f0:2400,f1:240,dur:3.3,v:.62,a:.16,
+        am:9,amDepth:.3,rev:.55});
+    nz({type:"bandpass",f0:920,f1:210,q:.9,dur:3.2,v:.36,a:.14,am:13,amDepth:.3,rev:.5});
+    tn({type:"sawtooth",f0:73,f1:38,dur:3.1,v:.26,lp:300,am:8,amDepth:.4});
+    tn({type:"sine",f0:49,f1:27,dur:2.6,v:.55,a:.1,rev:.4});
+    grains(16,.12,.2,1400,4400,2.6);
+  },
+  powder:function(){
+    nz({type:"bandpass",f0:700,f1:3500,q:1.2,dur:.85,v:.3,a:.12,rev:.35});
+    nz({type:"highpass",f0:2600,f1:5400,dur:.7,v:.14,d:.08,a:.1,rev:.35});
+    grains(12,.15,.05,1800,5200,.7);
+  },
+  boom:function(){boomLayer(.78,0,.85)},
+  otoBoom:function(){boomLayer(.62,0,.7)},
+  novaBoom:function(){
+    boomLayer(.95,0,1.5);scrape(.15,.02,.55,3200,750);grains(7,.16,.05,900,3400,.5);
+    nz({type:"highpass",f0:2400,f1:6000,dur:.6,v:.18,a:.02,rev:.6});
+  },
   zapCharge:function(i){
     i=i||0;
-    playNoise(.34,"highpass",2600+i*500,6400,.2);
-    playTone(.34,"sine",880+i*330,1760+i*660,.1);
-    playTone(.16,"square",2340+i*420,1180,.05,.05);
-    playTone(.12,"square",3120+i*380,1560,.04,.16);
+    grains(7,.16,0,2600+i*400,6400,.3);
+    tn({type:"sawtooth",f0:760+i*300,f1:1650+i*620,dur:.34,v:.07,lp:2600,am:43,amDepth:.5,rev:.3});
+    crack(.09,.04,3600);scrape(.07,.04,.18,6200,2500);
   },
   zapSlam:function(big){
-    playNoise(big?.85:.65,"lowpass",1100,52,big?.78:.62);
-    playTone(big?.75:.6,"sine",118,30,big?.72:.58);
-    playNoise(.34,"bandpass",4200,700,.4);
-    playTone(.3,"sine",2630,660,.14);
-    playTone(.2,"square",3520,1320,.06,.04);
-    if(big)playNoise(.5,"highpass",1800,5600,.22,.06);
+    crack(.6,0,3800);boomLayer(big?.88:.7,0,big?.95:.75);
+    metalHit(.2,0,true);grains(8,.18,.04,2400,6200,.4);
   },
-  novaCharge:function(){playTone(2.5,"sawtooth",88,740,.11);playNoise(2.5,"bandpass",380,3400,.3);playTone(2.5,"sine",176,1480,.07,.1)},
-  novaBoom:function(){playNoise(1.5,"lowpass",1500,38,.85);playTone(1.3,"sine",96,23,.85);playNoise(.55,"bandpass",2600,420,.34);playTone(.9,"sawtooth",73,31,.4,.05)},
-  /* final-boss event breath: a deep charge tolling up outside the arena,
-     then a long furnace roar for each sweep across the courtyard */
+  novaCharge:function(){
+    tn({type:"sawtooth",f0:86,f1:720,dur:2.5,v:.1,lp:500,lp1:2400,am:7,amDepth:.35,rev:.5});
+    nz({type:"bandpass",f0:360,f1:3400,q:1.4,dur:2.5,v:.28,a:.5,rev:.5});
+    [[.1,94],[1.15,84],[1.95,75]].forEach(function(p){thump(.36,p[0],p[1],.55);nz({low:true,type:"lowpass",f0:520,f1:120,dur:.5,v:.26,d:p[0],rev:.45})});
+    grains(10,.1,.4,2000,5600,1.9);
+  },
   apocCharge:function(long){
-    if(long){
-      /* the ~3s charge outside the arena: tolling pulses that climb
-         and quicken toward the breath, over a deep rising drone */
-      playTone(3,"sawtooth",58,392,.09);playTone(3,"sine",116,784,.05,.05);
-      playNoise(3,"bandpass",300,3600,.13);
-      [0,.65,1.25,1.8,2.3,2.7].forEach(function(dl,i){
-        playTone(.7,"sawtooth",73+i*36,110+i*54,.13,dl);
-        playTone(.55,"sine",146+i*72,220+i*108,.07,dl+.04);
-      });
-      return;
-    }
-    playTone(1.7,"sawtooth",58,392,.16);playTone(1.7,"sine",116,784,.09,.05);playNoise(1.7,"bandpass",300,3600,.26)
+    var tolls=long?[0,.65,1.25,1.8,2.3,2.7]:[0,.55,1.05,1.45];
+    var span=long?3:1.7;
+    tn({type:"sawtooth",f0:57,f1:380,dur:span,v:.09,lp:420,lp1:1900,am:6,amDepth:.35,rev:.55});
+    nz({type:"bandpass",f0:300,f1:3600,q:1.4,dur:span,v:.15,a:.4,rev:.5});
+    tolls.forEach(function(dl,i){thump(.34+i*.05,dl,88-i*4,.6);nz({low:true,type:"lowpass",f0:460,f1:105,dur:.55,v:.24,d:dl,rev:.5});scrape(.06+i*.015,dl,.3,2600,900)});
   },
-  apocBreath:function(){playNoise(3.3,"lowpass",2600,260,.55);playNoise(3.3,"bandpass",900,240,.34);playTone(3.1,"sawtooth",73,41,.3);playTone(1.2,"sine",49,29,.5)},
-  roll:function(){playNoise(.22,"lowpass",700,240,.16)},
-  potion:function(){playTone(.16,"sine",660,660,.18);playTone(.16,"sine",880,880,.18,.13);playTone(.3,"sine",1174,1174,.2,.26)},
-  flash:function(){playNoise(.4,"highpass",3000,6000,.3);playTone(.5,"sine",2400,3200,.12)},
-  breakPart:function(){playNoise(.35,"bandpass",1800,500,.5);playTone(.4,"triangle",520,180,.35)},
-  wing:function(dist){var v=dist==null?1:clamp(1.2-dist/36,.12,1);playNoise(.55,"lowpass",460,120,.34*v);playNoise(.4,"bandpass",300,140,.12*v)},
-  win:function(){[523,659,784,1046].forEach(function(f,i){playTone(.55,"triangle",f,f,.26,i*.17)})},
-  lose:function(){[392,330,262,196].forEach(function(f,i){playTone(.6,"triangle",f,f*.97,.24,i*.22)})}
+  /* ---- hunter & items ---- */
+  hurt:function(){ /* armour clank + grunt, no square beep */
+    metalHit(.26,0,false);
+    nz({type:"bandpass",f0:1500,f1:500,q:1.2,dur:.18,v:.3});
+    tn({type:"sawtooth",f0:168,f1:74,dur:.24,v:.2,lp:520,am:29,amDepth:.3});
+    thump(.36,0,118,.24);
+  },
+  roll:function(){
+    nz({low:true,type:"lowpass",f0:820,f1:230,dur:.27,v:.22,a:.06,rev:.2});
+    grains(3,.08,.03,600,1600,.12);
+    thump(.16,.17,92,.14);
+  },
+  potion:function(){ /* cork pop, glug, glug, glug — then warmth */
+    crack(.14,0,1500);
+    tn({type:"triangle",f0:320,f1:130,dur:.09,v:.18});
+    [[0,430],[.27,380],[.54,330]].forEach(function(p){
+      tn({type:"sine",f0:p[1],f1:p[1]*.42,dur:.17,v:.2,d:p[0],a:.012,rev:.25,
+          vib:26,vibDepth:p[1]*.09});
+      nz({low:true,type:"bandpass",f0:640,f1:240,q:2,dur:.13,v:.13,d:p[0],rate:.7});
+    });
+    nz({type:"bandpass",f0:480,f1:1150,q:1,dur:.75,v:.09,d:1.0,a:.2,rev:.5});
+    thump(.2,1.04,98,.4);
+  },
+  flash:function(){ /* flash bomb: pop and a wash of white noise */
+    crack(.65,0,3100);thump(.4,0,104,.3);
+    nz({type:"highpass",f0:2400,f1:5200,dur:.55,v:.42,a:.002,rev:.6});
+    nz({type:"highpass",f0:4600,f1:2400,dur:.8,v:.1,d:.04,a:.02,rev:.55});
+  },
+  /* ---- UI / companion / jingles ---- */
+  ping:function(){ /* confirm: a wooden tick, nothing pitched */
+    tn({type:"triangle",f0:620,f1:360,dur:.07,v:.17});
+    crack(.1,0,2100);
+    nz({low:true,type:"lowpass",f0:900,f1:300,dur:.06,v:.12});
+  },
+  chargePing:function(){ /* bow charge MAX: string and grip tightening */
+    crack(.16,0,2600);
+    scrape(.16,0,.24,2100,4600);
+    tn({type:"triangle",f0:300,f1:120,dur:.08,v:.2});
+    thump(.22,.02,118,.22);
+  },
+  chargeStage:function(n,trueCharge){
+    /* 大剣の溜め段階音: each level locks in with the grip tightening
+       -- a low knock, leather and steel creaking under tension as a
+       friction scrape sweeps up, heavier and longer per stage. MAX
+       settles with a second scrape back down and the weight of the
+       blade; the true charge adds a deeper thump. No ring at all. */
+    var dur=[0,.15,.21,.34][n]||.34;
+    var v=[0,.17,.21,.27][n]||.27;
+    tn({type:"triangle",f0:360+n*70,f1:125,dur:.07,v:.24}); /* knock */
+    crack(.18+n*.05,0,2400+n*400);
+    scrape(v,0,dur,2400+n*700,4300+n*900);  /* tightening */
+    grains(3+n,.08,.01,1600,4400,.12);      /* creak grit */
+    if(n>=3){
+      scrape(.22,.17,.3,5400,1850);         /* grip settles at MAX */
+      thump(.34,.02,112,.3);                /* weight settling in */
+      if(trueCharge){
+        thump(.42,.24,84,.42);
+        scrape(.18,.26,.36,3700,1250);
+      }
+    }
+  },
+  meow:function(){
+    tn({type:"sawtooth",f0:690,f1:1040,dur:.17,v:.085,lp:1650,rev:.25,vib:19,vibDepth:26});
+    tn({type:"sawtooth",f0:1040,f1:630,dur:.24,v:.08,d:.16,lp:1500,rev:.25,vib:17,vibDepth:24});
+  },
+  horn:function(){ /* otomo hunting horn, three warm notes */
+    nz({type:"bandpass",f0:900,f1:1500,q:1.4,dur:.95,v:.05,a:.1,rev:.35});
+    brass(659.3,.42,.13,0);brass(784,.42,.13,.24);brass(1046.5,.72,.15,.48);
+  },
+  otoDown:function(){
+    tn({type:"sawtooth",f0:880,f1:290,dur:.32,v:.09,lp:1400,rev:.3,vib:21,vibDepth:30});
+    thump(.3,.2,96,.2);
+    nz({low:true,type:"lowpass",f0:600,f1:170,dur:.22,v:.2,d:.2});
+  },
+  otoBomb:function(){ /* fuse hiss and crackle before the bang */
+    nz({type:"highpass",f0:3800,f1:6200,dur:.4,v:.13,a:.05,rev:.25});
+    grains(6,.1,0,3000,6600,.34);
+    nz({type:"bandpass",f0:2400,f1:5600,q:1.4,dur:.36,v:.07,a:.06,rev:.25});
+  },
+  win:function(){ /* original short brass fanfare over taiko */
+    thump(.65,0,74,.5);thump(.5,.86,74,.45);thump(.8,1.18,66,.7);
+    brass(220,.36,.15,0);brass(293.7,.3,.16,.3);brass(370,.3,.16,.58);
+    brass(440,.52,.17,.86);
+    [293.7,370,440,587.3].forEach(function(f){brass(f,1.5,.13,1.18)});
+    nz({type:"highpass",f0:5800,f1:7600,dur:1.25,v:.11,d:1.18,a:.004,rev:.6});
+  },
+  lose:function(){ /* low brass sinking over a deep thump */
+    thump(.45,0,66,.6);
+    nz({low:true,type:"lowpass",f0:420,f1:90,dur:1.2,v:.2,d:.05,rev:.55});
+    [293.7,261.6,233.1,220].forEach(function(f,i){
+      tn({type:"sawtooth",f0:f,f1:f*.985,dur:.75,v:.14,d:i*.32,a:.05,
+          lp:820,lp1:520,rev:.55,vib:4.6,vibDepth:f*.005});
+      tn({type:"triangle",f0:f/2,dur:.75,v:.09,d:i*.32,a:.05,rev:.4});
+    });
+  }
 };
 
 
@@ -2318,8 +2764,7 @@ function bgmSchedule(){
   var tempo=mode==="paused"?66:enraged?132:fighting?(weak?104:116):72;
   var stepDur=60/tempo/2;
   var root=BGM_ROOTS[(typeof cfg!=="undefined"&&cfg)?cfg.id:"vol"]||146.83;
-  var bell=(typeof cfg!=="undefined"&&cfg&&(cfg.id==="kush"||cfg.id==="origin"));
-  bgmGain.gain.value=mode==="paused"?.35:1;
+  bgmGain.gain.value=mode==="paused"?.17:.5;
   if(BGM.next<AC.currentTime+.04)BGM.next=AC.currentTime+.06;
   while(BGM.next<AC.currentTime+.22){
     var t=BGM.next,st=BGM.step%32,bar=(BGM.step/8|0)%4;
@@ -2332,14 +2777,14 @@ function bgmSchedule(){
       if(st%2===1)bgmShaker(t,enraged?.07:.045);
       var mel=BGM_MELODY[st];
       if(mel>=0&&(enraged||st%2===0))
-        bgmNote(root*2*Math.pow(2,mel/12),t,stepDur*1.8,bell?"sine":"triangle",bell?.07:.085);
+        bgmNote(root*2*Math.pow(2,mel/12),t,stepDur*1.8,"triangle",.085);
       if(st%16===8)bgmNote(root*Math.pow(2,7/12),t,stepDur*6,"sawtooth",.028);
     }else{
       if(st===0)bgmDrum(t,.2,true);
       if(st===16)bgmDrum(t,.13,false);
       if(st%8===4){
         var deg=BGM_SCALE[(bar*2+1)%BGM_SCALE.length];
-        bgmNote(root*2*Math.pow(2,deg/12),t,1.4,bell?"sine":"triangle",.06);
+        bgmNote(root*2*Math.pow(2,deg/12),t,1.4,"triangle",.06);
       }
     }
     BGM.step++;BGM.next+=stepDur;
@@ -2347,7 +2792,7 @@ function bgmSchedule(){
 }
 function startBGM(){
   if(!AC||BGM.timer)return;
-  bgmGain=AC.createGain();bgmGain.gain.value=1;bgmGain.connect(masterGain);
+  bgmGain=AC.createGain();bgmGain.gain.value=.5;bgmGain.connect(masterGain);
   BGM.next=AC.currentTime+.1;
   BGM.timer=setInterval(bgmSchedule,90);
   bgmSchedule();
@@ -8812,7 +9257,7 @@ function damageDragon(dmg,part,pos,crit,opts){
   var isCounterHit=!!(opts&&opts.counter);
   var counterCut=(opts&&opts.counterHit)||0; /* 1-3: empowered triple */
   if(counterCut)SFX.counterCut(counterCut);
-  else if(!isOtomo)SFX.hit(dmg>110,weapon);
+  else if(!isOtomo)SFX.hit(dmg>110,weapon,part,crit||isTrue||isCounterHit);
   /* triple cuts: light hitstop/shake on ダ・ダ, the full counter weight
      on the last ダ！ */
   G.hitstop=isOtomo?.01:counterCut?(counterCut>=3?.12:.045):
@@ -8998,7 +9443,7 @@ function hunterDrink(){
   if(G.mode!=="fight"||H.dead||H.action||H.counterDelay>0)return;
   if(H.potions<=0||H.hp>=H.maxHp)return;
   cancelCharge(); /* sheathing hands go to the potion instead */
-  H.action="drink";H.actionT=0;H.drinkDone=false;
+  H.action="drink";H.actionT=0;H.drinkDone=false;SFX.potion();
   if(weapon==="sword")setTrueChargeReady(false);
 }
 function hunterFlash(){
@@ -9498,7 +9943,7 @@ function startCharge(pressAt){
     return;
   }
   H.chargeBuf=0;
-  H.charging=true;H.chargePing=false;chargeStart=pressAt||performance.now();
+  H.charging=true;H.chargePing=false;H.chargeStage=0;chargeStart=pressAt||performance.now();
   H.sheath=false;
   /* tachi shows the sheath tag instead of the charge bar */
   $("chargeWrap").style.opacity=weapon==="tachi"?0:1;
@@ -10807,7 +11252,7 @@ $("btnRestart2").addEventListener("click",function(){startQuest({retry:true})});
 $("btnQuit").addEventListener("click",toMenu);
 $("btnMute").addEventListener("click",function(){
   muted=!muted;$("btnMute").textContent=muted?"✕":"♪";
-  if(masterGain)masterGain.gain.value=muted?0:.55;
+  if(masterGain)masterGain.gain.value=muted?0:.85;
 });
 
 /* ================= per-frame updates ================= */
@@ -10890,7 +11335,17 @@ function updateHunter(dt){
     var held=(performance.now()-chargeStart)/1000;
     var lvl=chargeLevel(held);
     $("chargeFill").style.width=(lvl*100)+"%";
-    if(lvl>=1&&!H.chargePing){H.chargePing=true;SFX.ping();buzz(14)}
+    if(weapon==="sword"){
+      /* 溜め段階: カキン at each level as it locks in, MAX highest */
+      var cStage=lvl>=1?3:lvl>=.66?2:lvl>=.33?1:0;
+      while((H.chargeStage||0)<cStage){
+        H.chargeStage=(H.chargeStage||0)+1;
+        SFX.chargeStage(H.chargeStage,H.trueChargeReady);
+        buzz(H.chargeStage>=3?16:8);
+      }
+    }else if(weapon==="bow"&&lvl>=1&&!H.chargePing){
+      H.chargePing=true;SFX.chargePing();buzz(14);
+    }
     if(weapon==="tachi"){
       /* past the tap threshold the blade goes home: 納刀構え. Slow
          shuffle, eyes on the dragon, stamina trickling away so the
@@ -11040,7 +11495,7 @@ function updateHunter(dt){
     }else if(H.action==="drink"){
       if(!H.drinkDone&&H.actionT>=1.05){
         H.drinkDone=true;H.potions--;
-        H.hp=clamp(H.hp+55,0,H.maxHp);SFX.potion();
+        H.hp=clamp(H.hp+55,0,H.maxHp);
         spawnParticles(H.pos.clone().add(new THREE.Vector3(0,1.6,0)),0x8ae86a,18,2.2,.8,.09,-2.5,1.5);
         updateHUD();
       }
