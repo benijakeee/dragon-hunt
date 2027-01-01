@@ -1557,6 +1557,165 @@
   .monListLabel[aria-expanded="true"] .monListChev{transform:rotate(180deg)}
   body.forceLand .monListLabel,body.landShort .monListLabel{
     font-size:12.5px;padding:1px 5px 3px}
+
+  /* ================= quest flow: two screens =================
+     ① monster select (model large, name / danger / 01/12 / list /
+     rank tabs / ∞) with 「次へ」 plus a direct departure carrying
+     the previous weapon for farming loops; ② weapon select per
+     the front-hunter mock: 「武器を選ぶ」 heading + hairline, the
+     hunter full-body facing the camera holding the selected
+     weapon (3D, see the menu loop / weapon camera), then an ink
+     panel with the four weapon silhouettes (ember underline on
+     the selected one), one description line + LV, the もふまる
+     settings link, and the big departure button. */
+  #weaponHead{display:none}
+  #startOv.stepWeapon .menuHead,#startOv.stepWeapon #rankRow,
+  #startOv.stepWeapon #monsterHead,#startOv.stepWeapon #monsterStripWrap,
+  #startOv.stepWeapon #boardResumeSlot,#startOv.stepWeapon #monsterBar,
+  #startOv.stepWeapon .monArrow,#startOv.stepWeapon #detailFoot,
+  #startOv.stepWeapon #chainHero{display:none!important}
+  #startOv.stepMonster #bottomBar{display:none}
+  #startOv.stepWeapon{background:linear-gradient(180deg,
+    rgba(10,9,7,.72) 0%,rgba(10,9,7,.14) 26%,rgba(10,9,7,.02) 52%,
+    rgba(10,9,7,.34) 100%)}
+  #startOv.stepWeapon #detailWrap{pointer-events:none}
+  #startOv.stepWeapon #weaponHead{display:flex;align-items:center;gap:18px;
+    padding:20px 26px 0}
+  #btnWeaponBack{flex:none;min-height:44px;padding:0 16px;cursor:pointer;
+    border:1px solid var(--hair);border-radius:3px;
+    background:rgba(18,16,12,.72);color:var(--kinari);
+    font:inherit;font-size:15px;letter-spacing:.12em;touch-action:manipulation}
+  #btnWeaponBack:active{background:rgba(38,34,26,.9)}
+  #weaponHead h2{margin:0;flex:none;font-family:"Shippori Mincho B1",serif;
+    font-size:34px;font-weight:800;letter-spacing:.1em;line-height:1.15;
+    color:var(--kinari);text-shadow:0 2px 16px rgba(0,0,0,.85)}
+  #weaponHead i{flex:1;height:1px;background:var(--hair);min-width:24px}
+  #weaponTarget{flex:none;max-width:32%;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;font-size:13px;letter-spacing:.08em;color:var(--kinariDim);
+    text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  /* weapon panel: mock layout, content capped on wide windows */
+  #startOv.stepWeapon #bottomBar{grid-template-columns:minmax(0,1fr);
+    row-gap:10px;padding:16px max(26px,calc((100% - 820px)/2))
+    calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #startOv.stepWeapon .equipHead{display:none}
+  #startOv.stepWeapon #weaponGrid{grid-column:1;grid-row:1}
+  #startOv.stepWeapon .weapCard{padding:10px 4px 12px;gap:7px;cursor:pointer}
+  #startOv.stepWeapon .wIcon svg{width:34px;height:34px}
+  #startOv.stepWeapon .weapCard .wName{font-size:20px}
+  #startOv.stepWeapon .weapCard.sel .wIcon{color:var(--kinari)}
+  #startOv.stepWeapon #weaponOps{grid-column:1;grid-row:2;position:relative;
+    flex-direction:column;justify-content:center;gap:3px;min-height:64px;
+    padding:10px 40px;border-top:1px solid var(--hairSoft);
+    border-bottom:1px solid var(--hairSoft);text-align:center}
+  #weaponOps .opsDesc{font-family:"Shippori Mincho B1",serif;font-size:17px;
+    font-weight:700;letter-spacing:.06em;color:var(--kinari);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #startOv.stepWeapon #weaponOps .opsStat{font-size:15px;font-weight:700;
+    letter-spacing:.2em;text-indent:.2em;color:var(--kinariDim)}
+  #startOv.stepWeapon #btnWeaponInfo{position:absolute;right:4px;top:50%;
+    transform:translateY(-50%)}
+  #btnOtomoLink{grid-column:1;grid-row:3;display:flex;align-items:center;
+    justify-content:center;gap:10px;min-height:44px;padding:6px 14px;
+    cursor:pointer;border:1px solid var(--hairSoft);border-radius:3px;
+    background:transparent;color:var(--kinariDim);font:inherit;font-size:14px;
+    letter-spacing:.08em;touch-action:manipulation}
+  #btnOtomoLink svg{width:23px;height:23px;flex:none;fill:none;
+    stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
+    stroke-linejoin:round}
+  #btnOtomoLink svg .fillDot{fill:currentColor;stroke:none}
+  #btnOtomoLink .otoChev{opacity:.7}
+  #btnOtomoLink:active{background:rgba(236,228,210,.07)}
+  #startOv.stepWeapon #btnStart{grid-column:1;grid-row:4;min-height:64px;
+    font-size:25px;letter-spacing:.3em;text-indent:.3em}
+  /* monster-screen foot: direct departure (previous weapon) + 次へ */
+  #monsterBar{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;
+    margin-top:0;border-top:1px solid var(--hairSoft);
+    background:rgba(17,15,12,.95);
+    padding:14px max(26px,calc((100% - 980px)/2))
+    calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #btnDirectStart{display:flex;align-items:center;justify-content:center;
+    gap:12px;min-height:64px;padding:8px 16px;cursor:pointer;
+    border:1px solid var(--hair);border-radius:3px;background:transparent;
+    color:var(--kinari);font:inherit;text-align:left;touch-action:manipulation}
+  #btnDirectStart:active{background:rgba(236,228,210,.07)}
+  #btnDirectStart .directIcon{display:grid;place-items:center;color:var(--metal)}
+  #btnDirectStart .directIcon svg{width:27px;height:27px;fill:currentColor}
+  #btnDirectStart .directText{display:flex;flex-direction:column;gap:1px;min-width:0}
+  #btnDirectStart small{font-size:11px;letter-spacing:.16em;color:var(--kinariDim);
+    white-space:nowrap}
+  #btnDirectStart b{font-family:"Shippori Mincho B1",serif;font-size:19px;
+    font-weight:800;letter-spacing:.06em;white-space:nowrap}
+  #btnNext{margin:0;min-height:64px;font-size:24px;cursor:pointer;
+    letter-spacing:.3em;text-indent:.3em}
+  #btnNext .chev{margin-left:.35em;letter-spacing:0;text-indent:0;opacity:.85}
+  #btnDirectStart:disabled,#btnNext:disabled{opacity:.45;cursor:default}
+  #btnWeaponBack:focus-visible,#btnDirectStart:focus-visible,
+  #btnNext:focus-visible,#btnOtomoLink:focus-visible,
+  .weapCard:focus-visible{outline:2px solid var(--kinari);outline-offset:2px}
+  @keyframes boardIn{from{opacity:.25;transform:translateY(8px)}
+    to{opacity:1;transform:none}}
+  #startOv.stepWeapon #weaponHead,#startOv.stepWeapon #bottomBar,
+  #startOv.stepMonster #monsterBar{animation:boardIn .28s ease-out}
+  @media (prefers-reduced-motion:reduce){
+    #startOv.stepWeapon #weaponHead,#startOv.stepWeapon #bottomBar,
+    #startOv.stepMonster #monsterBar{animation:none}}
+  @media (max-width:640px){
+    #startOv.stepWeapon #weaponHead{gap:10px;padding:14px 16px 0}
+    #btnWeaponBack{min-height:40px;padding:0 11px;font-size:14px}
+    #weaponHead h2{font-size:27px}
+    #weaponTarget{display:none}
+    #startOv.stepWeapon #bottomBar{row-gap:8px;padding:12px 16px
+      calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #startOv.stepWeapon .weapCard{padding:7px 2px 9px;gap:5px}
+    #startOv.stepWeapon .wIcon svg{width:28px;height:28px}
+    #startOv.stepWeapon .weapCard .wName{font-size:17px}
+    #startOv.stepWeapon #weaponOps{min-height:56px;padding:8px 34px}
+    #weaponOps .opsDesc{font-size:15.5px}
+    #startOv.stepWeapon #weaponOps .opsStat{font-size:14px}
+    #btnOtomoLink{min-height:40px;font-size:13.5px}
+    #startOv.stepWeapon #btnStart{min-height:58px;font-size:23px}
+    #monsterBar{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;
+      padding:12px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #btnDirectStart{min-height:58px;gap:8px;padding:6px 10px}
+    #btnDirectStart .directIcon svg{width:23px;height:23px}
+    #btnDirectStart small{font-size:10px;letter-spacing:.1em}
+    #btnDirectStart b{font-size:16.5px}
+    #btnNext{min-height:58px;font-size:21px}
+  }
+  /* short landscape: weapon panel splits — weapons + description on
+     the left, もふまる + departure stacked on the right — so the
+     hunter keeps the band above it */
+  body.forceLand #startOv.stepWeapon #weaponHead,
+  body.landShort #startOv.stepWeapon #weaponHead{padding:8px 16px 0;gap:12px}
+  body.forceLand #btnWeaponBack,body.landShort #btnWeaponBack{
+    min-height:36px;padding:0 12px;font-size:13.5px}
+  body.forceLand #weaponHead h2,body.landShort #weaponHead h2{font-size:23px}
+  body.forceLand #startOv.stepWeapon #bottomBar,
+  body.landShort #startOv.stepWeapon #bottomBar{
+    grid-template-columns:minmax(0,1fr) 230px;column-gap:18px;row-gap:6px;
+    padding:8px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.forceLand #startOv.stepWeapon .weapCard,
+  body.landShort #startOv.stepWeapon .weapCard{padding:4px 4px 7px}
+  body.forceLand #startOv.stepWeapon .wIcon svg,
+  body.landShort #startOv.stepWeapon .wIcon svg{width:21px;height:21px}
+  body.forceLand #startOv.stepWeapon #weaponOps,
+  body.landShort #startOv.stepWeapon #weaponOps{flex-direction:row;gap:14px;
+    min-height:40px;padding:4px 36px}
+  body.forceLand #weaponOps .opsDesc,body.landShort #weaponOps .opsDesc{
+    font-size:14.5px}
+  body.forceLand #btnOtomoLink,body.landShort #btnOtomoLink{
+    grid-column:2;grid-row:1;min-height:40px;font-size:13px}
+  body.forceLand #startOv.stepWeapon #btnStart,
+  body.landShort #startOv.stepWeapon #btnStart{grid-column:2;grid-row:2;
+    min-height:48px;font-size:20px}
+  body.forceLand #monsterBar,body.landShort #monsterBar{
+    grid-template-columns:minmax(0,1fr) 220px;gap:12px;
+    padding:8px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.forceLand #btnDirectStart,body.landShort #btnDirectStart,
+  body.forceLand #btnNext,body.landShort #btnNext{min-height:48px}
+  body.forceLand #btnNext,body.landShort #btnNext{font-size:20px}
+  body.forceLand #btnDirectStart b,body.landShort #btnDirectStart b{
+    font-size:16px}
 </style>
 </head>
 <body>
@@ -1620,7 +1779,7 @@
   </div>
 </div>
 
-<div class="overlay hidden" id="startOv">
+<div class="overlay hidden stepMonster" id="startOv">
   <div class="panel">
     <div class="menuHead">
       <div class="titleWrap">
@@ -1634,6 +1793,14 @@
         <button class="headBtn" id="btnRecords" aria-label="狩猟記録" title="記録"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M15 3v5.2L13 6.7l-2 1.5V3M9.2 12.4h5.6M9.2 15.8h5.6"/></svg></button>
         <button class="headBtn" id="btnLandscape" aria-label="横画面・縦画面の切り替え" title="横画面"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="7" width="18.8" height="10" rx="2"/><path d="M7.5 12h7M12.3 9.6 14.7 12l-2.4 2.4"/></svg></button>
       </div>
+    </div>
+    <!-- weapon screen head: back to the monster screen, heading,
+         hairline, and the chosen prey as context -->
+    <div id="weaponHead">
+      <button id="btnWeaponBack" aria-label="モンスター選択へ戻る"><span aria-hidden="true">‹</span> 戻る</button>
+      <h2>武器を選ぶ</h2>
+      <i aria-hidden="true"></i>
+      <div id="weaponTarget"></div>
     </div>
     <!-- rank row: nothing before ヴェル・ボレス falls; then the unlock
          button alone; once pressed it becomes the 下位/上位 tab -->
@@ -1719,7 +1886,18 @@
         </button>
       </div>
       <div id="weaponOps" aria-live="polite" aria-label="選択中の武器の操作概要"></div>
+      <button id="btnOtomoLink" aria-label="もふまる設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10.5 4.6 4.8 9 7.2M18.5 10.5l.9-5.7L15 7.2"/><ellipse cx="12" cy="14.2" rx="7" ry="5.8"/><circle class="fillDot" cx="9.2" cy="13.6" r="1.15"/><circle class="fillDot" cx="14.8" cy="13.6" r="1.15"/><path d="M10.9 16.6h2.2M12 16.6v1M2.8 15.2l3 .5M3.4 18l2.8-.6M21.2 15.2l-3 .5M20.6 18l-2.8-.6"/></svg>
+        <span id="otomoLinkText">もふまる</span>
+        <span class="otoChev" aria-hidden="true">›</span>
+      </button>
       <button class="bigBtn" id="btnStart">出発する</button>
+    </div>
+    <!-- monster-screen foot: skip the weapon screen with the
+         previous weapon (farming loops), or go on to choose -->
+    <div id="monsterBar">
+      <button id="btnDirectStart" aria-label="前回の武器で直接出発する"></button>
+      <button class="bigBtn" id="btnNext">次へ<span class="chev" aria-hidden="true">›</span></button>
     </div>
   </div>
 </div>
@@ -4964,17 +5142,168 @@ var hRefs={};
     return a;
   }
   hRefs.armL=arm(-1);hRefs.armR=arm(1);
+  /* ---- weapons: smooth swept blades ----
+     Every blade is one indexed BufferGeometry lofted through shaped
+     cross-sections along a curved centreline, with smooth (non-flat)
+     shading and no hide texture, so the silhouette reads as a single
+     forged curve instead of stacked boxes. Single-edged blades carry
+     a spine （峰）, a shinogi ridge and a glowing hamon bevel running
+     into the edge; the great sword is double-edged with a fuller
+     groove down the middle. Material groups: 0 = blade face,
+     1 = edge / hamon, 2 = spine or fuller. The sori bends toward
+     the spine, leaving the edge on the convex outside. */
+  function smoothMat(color,rough,extra){
+    var o={color:color,roughness:rough,metalness:.45,flatShading:false};
+    if(extra)for(var k in extra)o[k]=extra[k];
+    return new THREE.MeshStandardMaterial(o);
+  }
+  var steelMat=smoothMat(0xe2eaf2,.3,{metalness:.35});
+  var steelEdgeMat=smoothMat(0xf0f4f8,.2,{metalness:.45});
+  var steelDarkMat=smoothMat(0x9db2c6,.36,{metalness:.42});
+  var goldMat=smoothMat(0xdcb86e,.32,{metalness:.45});
+  var goldDarkMat=smoothMat(0xa87f3e,.4,{metalness:.42});
+  var leatherSmooth=smoothMat(0x76522f,.82,{metalness:.05});
+  var gripDarkMat=smoothMat(0x1d2b29,.78,{metalness:.08});
+  var cordMat=smoothMat(0x2e6b5e,.7,{metalness:.05});
+  var bowWoodMat=smoothMat(0x6b4423,.62,{metalness:.05});
+  var lacquerMat=smoothMat(0x163a34,.34,{metalness:.22});
+  var sphereSmooth=new THREE.SphereGeometry(1,20,14);
+  function bladeMesh(o,mats){
+    var edgeDir=o.edgeDir||1;
+    var sec=o.double?
+      [[-.5,0,1],[-.34,.26,0],[-.13,.46,2],[0,.38,2],[.13,.46,0],[.34,.26,1],
+       [.5,0,1],[.34,-.26,0],[.13,-.46,2],[0,-.38,2],[-.13,-.46,0],[-.34,-.26,1]]:
+      [[-.5,.3,0],[-.18,.5,0],[.02,.34,0],[.24,.16,1],[.5,0,1],
+       [.24,-.16,0],[.02,-.34,0],[-.18,-.5,0],[-.5,-.3,2]];
+    var N=o.segs||30,tipStart=o.tip==null?.85:o.tip;
+    var pos=[],uv=[],idx=[[],[],[]],S=sec.length;
+    for(var i=0;i<=N;i++){
+      /* stations crowd toward the tip, where the profile turns */
+      var s=1-Math.pow(1-i/N,1.2);
+      var w=o.width*(1-(o.taper==null?.15:o.taper)*Math.pow(s,1.3));
+      var t=o.thick*(1-.28*s);
+      var cx=(o.curve||0)*Math.pow(s,1.65);
+      if(s>tipStart){
+        /* kissaki: the edge sweeps up to the point while the spine
+           side stays short, so the centre shifts spine-ward */
+        var tu=(s-tipStart)/(1-tipStart);
+        var shrink=Math.pow(Math.cos(tu*Math.PI/2),.62);
+        cx-=(o.tipShift==null?.34:o.tipShift)*w*(1-shrink);
+        w*=Math.max(shrink,.002);
+        t*=.12+.88*shrink;
+      }
+      for(var j=0;j<S;j++){
+        pos.push(edgeDir*(cx+sec[j][0]*w),o.len*s,sec[j][1]*t);
+        uv.push(j/(S-1),s);
+      }
+    }
+    for(var i2=0;i2<N;i2++)for(var j2=0;j2<S;j2++){
+      var a=i2*S+j2,b=i2*S+(j2+1)%S,c=(i2+1)*S+(j2+1)%S,d=(i2+1)*S+j2;
+      var bucket=idx[sec[j2][2]];
+      if(edgeDir>0)bucket.push(a,b,c,a,c,d);
+      else bucket.push(a,c,b,a,d,c);
+    }
+    /* base cap: hidden inside the guard, but never hollow */
+    var baseC=pos.length/3;pos.push(0,0,0);uv.push(.5,0);
+    for(var j3=0;j3<S;j3++){
+      var a3=j3,b3=(j3+1)%S;
+      if(edgeDir>0)idx[0].push(baseC,b3,a3);else idx[0].push(baseC,a3,b3);
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    var all=[],start=0;
+    idx.forEach(function(bucket,mi){
+      if(!bucket.length)return;
+      geo.addGroup(start,bucket.length,mi);
+      all=all.concat(bucket);start+=bucket.length;
+    });
+    geo.setIndex(all);
+    geo.computeVertexNormals();
+    var mesh=new THREE.Mesh(geo,mats);
+    mesh.castShadow=true;mesh.receiveShadow=true;
+    return mesh;
+  }
+  /* tapered tube along a planar curve (bow limb, scabbard): rings
+     swept with a fixed side axis, so the section never twists */
+  function taperedTube(pts,side,radiusFn,mat,segs,radial){
+    var curve=new THREE.CatmullRomCurve3(pts.map(function(p){
+      return new THREE.Vector3(p[0],p[1],p[2])}));
+    var sideV=new THREE.Vector3(side[0],side[1],side[2]).normalize();
+    var pos=[],uv=[],index=[];
+    for(var i=0;i<=segs;i++){
+      var u=i/segs,c=curve.getPoint(u),tan=curve.getTangent(u).normalize();
+      var nor=new THREE.Vector3().crossVectors(tan,sideV).normalize();
+      var r=radiusFn(u);
+      for(var j=0;j<radial;j++){
+        var a=j/radial*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+        pos.push(c.x+(sideV.x*ca+nor.x*sa)*r,
+                 c.y+(sideV.y*ca+nor.y*sa)*r,
+                 c.z+(sideV.z*ca+nor.z*sa)*r);
+        uv.push(j/radial,u);
+      }
+    }
+    for(var i2=0;i2<segs;i2++)for(var j2=0;j2<radial;j2++){
+      var a2=i2*radial+j2,b2=i2*radial+(j2+1)%radial,
+          c2=(i2+1)*radial+(j2+1)%radial,d2=(i2+1)*radial+j2;
+      index.push(a2,b2,c2,a2,c2,d2);
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    var mesh=new THREE.Mesh(geo,mat);
+    mesh.castShadow=true;mesh.receiveShadow=true;
+    return mesh;
+  }
+  function ovalCyl(parent,rTop,rBot,len,mat,x,y,z,ox,oz){
+    var m=add(parent,new THREE.CylinderGeometry(rTop,rBot,len,20),mat,x,y,z);
+    m.scale.set(ox||1,1,oz||1);return m;
+  }
+  /* crossed cord wrap over an oval grip, two helices */
+  function gripWrap(parent,y0,y1,rx,rz,mat,turns,tubeR){
+    [1,-1].forEach(function(dir){
+      var pts=[];
+      for(var i=0;i<=72;i++){
+        var u=i/72,a=dir*u*turns*Math.PI*2;
+        pts.push(new THREE.Vector3(Math.cos(a)*rx,y0+(y1-y0)*u,Math.sin(a)*rz));
+      }
+      var tube=new THREE.Mesh(new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(pts),96,tubeR||.006,5,false),mat);
+      tube.castShadow=true;parent.add(tube);
+    });
+  }
+  /* oval tsuba: a smooth disc with a rounded rim */
+  function tsuba(parent,y,r){
+    var disc=add(parent,new THREE.CylinderGeometry(r,r,.03,40),goldDarkMat,0,y,0);
+    disc.scale.set(1,1,.8);
+    var rim=add(parent,new THREE.TorusGeometry(r-.006,.013,10,44),goldMat,0,y,0,Math.PI/2,0,0);
+    rim.scale.set(1,.8,1);
+    return disc;
+  }
+  /* great-sword crossguard: rounded bar, hub and knob ends */
+  function crossguard(parent,y,halfW){
+    var bar=add(parent,new THREE.CylinderGeometry(.04,.04,halfW*2,16),
+      goldDarkMat,0,y,0,0,0,Math.PI/2);
+    bar.scale.set(1.15,1,1.35);
+    [-1,1].forEach(function(s){
+      add(parent,sphereSmooth,goldMat,s*halfW,y-.018,0,0,0,0,.055,.07,.06);
+    });
+    add(parent,sphereSmooth,goldMat,0,y,0,0,0,0,.095,.062,.068);
+  }
   /* great sword in right hand */
   var sword=new THREE.Group();sword.position.set(.2,-.76,.12);hRefs.armR.add(sword);
   hRefs.sword=sword;
-  var bladeMat=M(0xd7dee8,.22,{metalness:.5});
-  add(sword,new THREE.CylinderGeometry(.035,.04,.34,8),leather,0,0,0);
-  add(sword,SPH,trim,0,-.22,0,0,0,0,.07);
-  add(sword,new THREE.BoxGeometry(.34,.07,.1),trim,0,.2,0);
-  var blade=add(sword,new THREE.BoxGeometry(.17,1.5,.045),bladeMat,0,.98,0);
-  add(sword,CONE,bladeMat,0,1.86,0,0,0,0,.085,.28,.024);
-  add(sword,new THREE.BoxGeometry(.045,1.34,.06),M(0x9fb2c8,.3,{metalness:.85}),0,.95,0);
-  hRefs.bladeMat=bladeMat;
+  ovalCyl(sword,.038,.043,.36,leatherSmooth,0,-.01,0,1.18,.88);
+  gripWrap(sword,-.15,.13,.043,.034,gripDarkMat,3,.0055);
+  add(sword,sphereSmooth,goldMat,0,-.23,0,0,0,0,.07,.075,.07);
+  crossguard(sword,.2,.19);
+  var gsBlade=bladeMesh({len:1.78,width:.2,thick:.052,taper:.1,tip:.9,
+    tipShift:0,double:true,segs:30},[steelMat,steelEdgeMat,steelDarkMat]);
+  gsBlade.position.y=.2;sword.add(gsBlade);
+  ovalCyl(sword,.055,.06,.09,goldDarkMat,0,.24,0,1.85,.5);   /* ricasso collar */
+  hRefs.bladeMat=steelMat;
   /* slash arc */
   var arc=new THREE.Mesh(new THREE.TorusGeometry(1.85,.13,6,26,2.1),
     new THREE.MeshBasicMaterial({color:0xbfe2ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
@@ -4990,60 +5319,77 @@ var hRefs={};
   }
   hRefs.armorMat=armor;
   /* dual blades, one short curved blade per hand (shown when selected) */
-  var dualEdgeMat=M(0xb8d4d8,.28,{metalness:.6,emissive:0x1a4a52,emissiveIntensity:.45});
+  var dualEdgeMat=smoothMat(0xb8d4d8,.24,
+    {metalness:.5,emissive:0x1a4a52,emissiveIntensity:.45});
   hRefs.dualEdgeMat=dualEdgeMat;
   function dualBlade(side){
     var g=new THREE.Group();g.position.set(side*.2,-.76,.12);
     g.visible=false;(side>0?hRefs.armR:hRefs.armL).add(g);
-    add(g,new THREE.CylinderGeometry(.03,.034,.26,8),leather,0,0,0);
-    add(g,SPH,trim,0,-.16,0,0,0,0,.055);
-    add(g,new THREE.BoxGeometry(.2,.05,.07),trim,0,.14,0);
-    /* blade, slightly swept back, with a glowing cyan edge */
-    add(g,new THREE.BoxGeometry(.085,.62,.03),bladeMat,0,.47,0,0,0,side*.06);
-    add(g,CONE,bladeMat,side*.035,.88,0,0,0,side*-.1,.043,.24,.016);
-    add(g,new THREE.BoxGeometry(.02,.58,.042),dualEdgeMat,side*.045,.47,0,0,0,side*.06);
+    ovalCyl(g,.032,.036,.28,leatherSmooth,0,-.01,0,1.2,.88);
+    gripWrap(g,-.12,.1,.037,.029,gripDarkMat,2.5,.005);
+    add(g,sphereSmooth,goldMat,0,-.17,0,0,0,0,.052,.056,.052);
+    tsuba(g,.14,.085);
+    /* short curved blade, edge outward, glowing cyan hamon */
+    var db=bladeMesh({len:.86,width:.098,thick:.034,curve:-.055,taper:.2,
+      tip:.82,edgeDir:side,segs:26},[steelMat,dualEdgeMat,steelDarkMat]);
+    db.position.y=.14;g.add(db);
+    ovalCyl(g,.04,.045,.06,goldDarkMat,0,.17,0,1.35,.5);     /* habaki */
     return g;
   }
   hRefs.dualR=dualBlade(1);hRefs.dualL=dualBlade(-1);
   /* tachi: long slender curved blade in the right hand + scabbard at the
      left waist. While sheathed the blade hides and the hand rests on the
      scabbard handle; the draw slash brings it back out. */
-  var tachiEdgeMat=M(0x8fc4b2,.28,{metalness:.6,emissive:0x10443a,emissiveIntensity:.5});
+  var tachiEdgeMat=smoothMat(0x8fc4b2,.22,
+    {metalness:.5,emissive:0x10443a,emissiveIntensity:.5});
   hRefs.tachiEdgeMat=tachiEdgeMat;
   var tachi=new THREE.Group();tachi.position.set(.2,-.76,.12);tachi.visible=false;
   hRefs.armR.add(tachi);hRefs.tachi=tachi;
-  add(tachi,new THREE.CylinderGeometry(.032,.036,.3,8),M(0x1c2b2a,.8),0,0,0);
-  add(tachi,SPH,trim,0,-.19,0,0,0,0,.06);
-  add(tachi,new THREE.CylinderGeometry(.11,.11,.035,14),trim,0,.17,0);
-  /* blade in three gently curving segments, teal edge line. The blade
-     lives in its own group rooted at the guard so the resheath can
-     shorten it (scale.y) as it slides into the scabbard. */
+  /* oval tsuka with crossed cord wrap, fuchi collar, kashira cap */
+  ovalCyl(tachi,.034,.038,.36,gripDarkMat,0,-.01,0,1.32,.82);
+  gripWrap(tachi,-.155,.135,.044,.028,cordMat,4,.006);
+  ovalCyl(tachi,.04,.042,.04,goldDarkMat,0,.145,0,1.3,.82);
+  add(tachi,sphereSmooth,goldDarkMat,0,-.195,0,0,0,0,.052,.04,.04);
+  tsuba(tachi,.17,.115);
+  ovalCyl(tachi,.042,.047,.075,goldMat,0,.208,0,1.18,.48);  /* habaki */
+  /* one swept blade: smooth sori toward the spine, teal hamon along
+     the convex edge. It lives in its own group rooted at the guard
+     so the resheath can shorten it (scale.y) as it slides home. */
   var tachiBlade=new THREE.Group();tachiBlade.position.y=.17;
   tachi.add(tachiBlade);hRefs.tachiBlade=tachiBlade;
-  [[0,.35,0,.02],[.035,.75,0,.07],[.1,1.11,0,.13]].forEach(function(seg){
-    add(tachiBlade,new THREE.BoxGeometry(.075,.44,.026),bladeMat,seg[0],seg[1],seg[2],0,0,-seg[3]);
-    add(tachiBlade,new THREE.BoxGeometry(.018,.42,.034),tachiEdgeMat,seg[0]+.04,seg[1],seg[2],0,0,-seg[3]);
-  });
-  add(tachiBlade,CONE,bladeMat,.17,1.41,0,0,0,-.18,.038,.26,.014);
+  tachiBlade.add(bladeMesh({len:1.5,width:.088,thick:.031,curve:-.14,
+    taper:.16,tip:.85,segs:38},[steelMat,tachiEdgeMat,steelDarkMat]));
   var scabbard=new THREE.Group();scabbard.position.set(-.34,.98,.06);
   scabbard.rotation.z=.5;scabbard.rotation.x=.12;scabbard.visible=false;
   hBody.add(scabbard);hRefs.scabbard=scabbard;
-  add(scabbard,new THREE.CylinderGeometry(.055,.045,1.05,9),M(0x14332f,.45,{metalness:.4}),0,-.42,0);
-  add(scabbard,new THREE.CylinderGeometry(.065,.065,.09,9),trim,0,.12,0);
-  add(scabbard,SPH,trim,0,-.97,0,0,0,0,.055);
+  /* lacquered saya following a gentle curve, oval in section */
+  var saya=taperedTube([[0,.16,0],[.012,-.18,0],[.038,-.55,0],[.075,-.94,0]],
+    [0,0,1],function(u){return .058-.016*u},lacquerMat,28,18);
+  saya.scale.set(1.38,1,.74);scabbard.add(saya);
+  var sayaMouth=add(scabbard,new THREE.TorusGeometry(.056,.013,10,36),
+    goldDarkMat,0,.15,0,Math.PI/2,0,0);
+  sayaMouth.scale.set(1.38,.74,1);
+  ovalCyl(scabbard,.06,.06,.035,goldDarkMat,.005,.1,0,1.38,.74);
+  add(scabbard,sphereSmooth,goldDarkMat,.02,-.12,.045,0,0,0,.035,.05,.03); /* kurigata */
+  add(scabbard,sphereSmooth,goldDarkMat,.104,-.94,0,0,0,-.2,.07,.055,.042); /* kojiri */
   /* bow in the left hand (shown when the bow is selected) */
   var bow=new THREE.Group();bow.position.set(-.2,-.76,.12);bow.scale.setScalar(.88);
   bow.rotation.x=.3;bow.visible=false;hRefs.armL.add(bow);hRefs.bow=bow;
-  var bowWood=M(0x6b4423,.7);
-  var limbPts=[[0,-.92,-.26],[0,-.66,-.02],[0,-.34,.12],[0,0,.17],[0,.34,.12],[0,.66,-.02],[0,.92,-.26]]
-    .map(function(p){return new THREE.Vector3(p[0],p[1],p[2])});
-  var limb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(limbPts),24,.038,7),bowWood);
-  limb.castShadow=true;bow.add(limb);
-  add(bow,new THREE.CylinderGeometry(.052,.052,.3,8),leather,0,0,.17);
-  add(bow,SPH,trim,0,.92,-.26,0,0,0,.055);
-  add(bow,SPH,trim,0,-.92,-.26,0,0,0,.055);
-  add(bow,CONE,trim,0,1.0,-.31,-.5,0,0,.04,.17,.04);
-  add(bow,CONE,trim,0,-1.0,-.31,Math.PI+.5,0,0,.04,.17,.04);
+  /* limbs taper from a stout grip to fine tips, one smooth sweep */
+  var limb=taperedTube(
+    [[0,-.92,-.26],[0,-.66,-.02],[0,-.34,.12],[0,0,.17],[0,.34,.12],[0,.66,-.02],[0,.92,-.26]],
+    [1,0,0],function(u){return .026+.02*Math.pow(Math.sin(Math.PI*u),.8)},
+    bowWoodMat,44,12);
+  bow.add(limb);
+  ovalCyl(bow,.05,.05,.3,leatherSmooth,0,0,.17,1.1,.9);
+  [-.1,-.035,.035,.1].forEach(function(y){
+    var ring=add(bow,new THREE.TorusGeometry(.052,.008,8,24),gripDarkMat,0,y,.17,Math.PI/2,0,0);
+    ring.scale.set(1.1,.9,1);
+  });
+  add(bow,sphereSmooth,goldMat,0,.92,-.26,0,0,0,.05);
+  add(bow,sphereSmooth,goldMat,0,-.92,-.26,0,0,0,.05);
+  add(bow,new THREE.ConeGeometry(1,1,16),goldMat,0,1.0,-.31,-.5,0,0,.04,.17,.04);
+  add(bow,new THREE.ConeGeometry(1,1,16),goldMat,0,-1.0,-.31,Math.PI+.5,0,0,.04,.17,.04);
   /* string: two segments meeting at the nock point, pulled back as you draw */
   var stringMat=new THREE.MeshBasicMaterial({color:0xf5ead2});
   function stringSeg(){
@@ -5059,9 +5405,9 @@ var hRefs={};
   }
   /* nocked arrow, visible while drawing */
   var nock=new THREE.Group();nock.visible=false;bow.add(nock);hRefs.nock=nock;
-  var shaftMat=M(0xc9a876,.7);
-  add(nock,new THREE.CylinderGeometry(.016,.016,.95,6),shaftMat,0,0,0,Math.PI/2,0,0);
-  add(nock,CONE,trim,0,0,.56,Math.PI/2,0,0,.045,.17,.045);
+  var shaftMat=smoothMat(0xc9a876,.7,{metalness:.05});
+  add(nock,new THREE.CylinderGeometry(.016,.016,.95,10),shaftMat,0,0,0,Math.PI/2,0,0);
+  add(nock,new THREE.ConeGeometry(1,1,16),goldMat,0,0,.56,Math.PI/2,0,0,.045,.17,.045);
   add(nock,new THREE.BoxGeometry(.012,.13,.2),cloth,0,.05,-.42);
   add(nock,new THREE.BoxGeometry(.13,.012,.2),cloth,0,0,-.42);
   hRefs.setDraw=function(d){
@@ -5075,10 +5421,10 @@ var hRefs={};
   var quiver=new THREE.Group();quiver.position.set(.22,1.45,-.34);
   quiver.rotation.z=.32;quiver.rotation.x=-.12;
   quiver.visible=false;hBody.add(quiver);hRefs.quiver=quiver;
-  add(quiver,new THREE.CylinderGeometry(.13,.11,.72,9),leather,0,0,0);
-  add(quiver,new THREE.TorusGeometry(.13,.028,6,14),trim,0,.36,0,Math.PI/2,0,0);
+  add(quiver,new THREE.CylinderGeometry(.13,.11,.72,20),leatherSmooth,0,0,0);
+  add(quiver,new THREE.TorusGeometry(.13,.028,10,28),goldDarkMat,0,.36,0,Math.PI/2,0,0);
   [-.05,0,.05].forEach(function(off,i){
-    add(quiver,new THREE.CylinderGeometry(.014,.014,.55,5),shaftMat,off,.55,off*.6,(i-1)*.09,0,(i-1)*.12);
+    add(quiver,new THREE.CylinderGeometry(.014,.014,.55,8),shaftMat,off,.55,off*.6,(i-1)*.09,0,(i-1)*.12);
     add(quiver,new THREE.BoxGeometry(.01,.11,.16),cloth,off+(i-1)*.05,.8,off*.6);
   });
   /* great sword strapped diagonally across the back, title screen
@@ -5091,13 +5437,14 @@ var hRefs={};
   backSword.rotation.set(.07,0,Math.PI-.42);backSword.scale.setScalar(.85);
   backSword.visible=false;
   hBody.add(backSword);hRefs.titleSword=backSword;
-  add(backSword,new THREE.CylinderGeometry(.04,.045,.42,8),leather,0,-.62,0);
-  add(backSword,SPH,trim,0,-.88,0,0,0,0,.08);
-  add(backSword,new THREE.BoxGeometry(.4,.08,.11),trim,0,-.38,0);
-  add(backSword,new THREE.BoxGeometry(.21,1.78,.05),bladeMat,0,.55,0);
-  add(backSword,CONE,bladeMat,0,1.6,0,0,0,0,.105,.34,.027);
-  add(backSword,new THREE.BoxGeometry(.05,1.6,.065),
-    M(0x9fb2c8,.3,{metalness:.85}),0,.52,0);
+  ovalCyl(backSword,.042,.047,.44,leatherSmooth,0,-.62,0,1.18,.88);
+  gripWrap(backSword,-.8,-.45,.05,.04,gripDarkMat,3,.007);
+  add(backSword,sphereSmooth,goldMat,0,-.88,0,0,0,0,.08,.085,.08);
+  crossguard(backSword,-.38,.22);
+  var backBlade=bladeMesh({len:2.1,width:.235,thick:.058,taper:.1,tip:.9,
+    tipShift:0,double:true,segs:30},[steelMat,steelEdgeMat,steelDarkMat]);
+  backBlade.position.y=-.34;backSword.add(backBlade);
+  ovalCyl(backSword,.062,.068,.1,goldDarkMat,0,-.3,0,1.8,.5);
   /* strap across the back plate, over the blade */
   add(hBody,new THREE.BoxGeometry(.62,.09,.04),leather,0,1.34,-.415,0,0,.52);
   hRefs.titleStrap=hBody.children[hBody.children.length-1];
@@ -5687,7 +6034,7 @@ var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
   return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false,
     /* 連続狩猟 record: best / most recent kill count and run count */
-    chain:{best:0,last:0,runs:0},
+    chain:{best:0,last:0,runs:0},lastWeapon:"sword",
     otomo:{on:true,fur:"milk",name:"もふまる",type:"bomber",omni:false}};
 }
 function normalizeSave(d){
@@ -5721,6 +6068,7 @@ function normalizeSave(d){
     f.tut=pastHunts>0;
   }else f.tut=!!d.tut;
   f.hr=!!d.hr;
+  if(WEAPON_IDS.indexOf(d.lastWeapon)>=0)f.lastWeapon=d.lastWeapon;
   if(d.chain&&typeof d.chain==="object"){
     f.chain.best=Math.max(0,Math.floor(+d.chain.best||0));
     f.chain.last=Math.max(0,Math.floor(+d.chain.last||0));
@@ -5774,6 +6122,8 @@ function mergeSaves(a,b){
   f.armor=Math.max(a.armor,b.armor);
   f.tut=!!(a.tut||b.tut);
   f.hr=!!(a.hr||b.hr);
+  /* previous weapon is a preference: newest copy wins */
+  f.lastWeapon=(a.t>=b.t?a:b).lastWeapon||"sword";
   /* 連続狩猟: best / runs are progress (better copy wins); the most
      recent count follows the newer copy, like the otomo settings */
   f.chain={
@@ -5865,6 +6215,7 @@ function loadSave(){
   return merged||freshSave();
 }
 var SAVE=loadSave();
+if(WEAPON_IDS.indexOf(SAVE.lastWeapon)>=0)weapon=SAVE.lastWeapon;
 /* ---- IndexedDB: async backup store, checked after boot ---- */
 function idbOpen(cb){
   try{
@@ -6041,6 +6392,12 @@ function tryStorageAccess(){
   }catch(e){}
 }
 function refreshAfterSaveLoad(){
+  /* an async store may carry a newer previous-weapon preference */
+  try{
+    if(typeof G!=="undefined"&&G.mode==="menu"&&
+       WEAPON_IDS.indexOf(SAVE.lastWeapon)>=0&&SAVE.lastWeapon!==weapon)
+      selectWeapon(SAVE.lastWeapon);
+  }catch(e){}
   try{refreshMetaUI()}catch(e){}
   try{
     if(!$("workOv").classList.contains("hidden"))renderWorkshop();
@@ -6176,6 +6533,50 @@ function bossLocked(m){
 }
 /* which quest board is showing: "low" （下位） or "high" （上位） */
 var boardRank="low";
+/* quest flow step: "monster" (choose prey) then "weapon" (choose
+   arms, hunter front and centre); the previous weapon is remembered
+   in the save so the monster screen can depart directly */
+var boardStep="monster";
+function resetMenuPose(){
+  if(!hRefs.armL)return;
+  hBody.rotation.set(0,0,0);hBody.position.y=0;hBody.visible=true;
+  hRefs.head.rotation.set(0,0,0);
+  hRefs.legL.rotation.set(0,0,0);hRefs.legR.rotation.set(0,0,0);
+  hRefs.armL.rotation.set(0,0,0);hRefs.armR.rotation.set(0,0,0);
+  hRefs.sword.rotation.set(.5,0,0);
+  hRefs.dualR.rotation.set(0,0,0);hRefs.dualL.rotation.set(0,0,0);
+  hRefs.bow.rotation.set(.3,0,0);
+  hRefs.tachi.rotation.set(0,0,0);
+  hRefs.nock.visible=false;hRefs.setDraw(0);
+}
+function setBoardStep(step,focus){
+  boardStep=step==="weapon"?"weapon":"monster";
+  var ov=$("startOv");
+  ov.classList.toggle("stepWeapon",boardStep==="weapon");
+  ov.classList.toggle("stepMonster",boardStep==="monster");
+  if(dragon)dragon.visible=boardStep!=="weapon";
+  if(boardStep==="weapon"){
+    /* front light so the hunter's face and armour read against
+       the field; restored from the field table on the way back */
+    if(fill)fill.intensity=Math.max(fill.intensity,.62);
+  }else{
+    resetMenuPose();
+    if(fill&&FIELDS[currentField])fill.intensity=FIELDS[currentField].fillI;
+  }
+  if(focus){
+    var el=$(boardStep==="weapon"?"btnStart":"btnNext");
+    if(el&&el.focus)try{el.focus({preventScroll:true})}catch(e){}
+  }
+}
+function goWeaponStep(){
+  if(!chainMode&&bossLocked(cfg))return;
+  initAudio();SFX.ping();setBoardStep("weapon",true);
+}
+function goMonsterStep(){
+  initAudio();SFX.ping();setBoardStep("monster",true);
+  if($("monsterStripWrap").classList.contains("open"))
+    requestAnimationFrame(function(){centerSelCard();updateStripArrows()});
+}
 function boardMonsters(){
   return MONSTERS.filter(function(m){return (m.rank||"low")===boardRank});
 }
@@ -7572,6 +7973,8 @@ function refreshOtomoUI(){
   if(ob){ob.classList.toggle("on",on);ob.classList.toggle("off",!on);
     ob.setAttribute("aria-label",otomoName()+"設定・"+type.label+
       (on?"（同行中）":"（待機中）"));}
+  var link=$("otomoLinkText");
+  if(link)link.textContent=otomoName()+"・"+type.label+(on?"（同行）":"（待機）");
   applyOtomoFur();
 }
 function setOtomoOn(on){
@@ -7680,8 +8083,7 @@ function refreshMetaUI(){
   $("monCount").textContent=
     ("0"+(MONSTERS.indexOf(cfg)+1)).slice(-2)+" / "+MONSTERS.length;
   var opsStat=document.querySelector("#weaponOps .opsStat");
-  if(opsStat)opsStat.textContent="Lv."+weaponLv(weapon)+
-    "　防御力"+defOf(weapon)+(weapon==="bow"?"（低）":"");
+  if(opsStat)opsStat.textContent="LV."+weaponLv(weapon);
   $("detailWrap").setAttribute("aria-label",chainMode
     ?"連続狩猟。力尽きるまで連続討伐、全12種完全ランダム"
     :"モンスター概要。左右スワイプで切り替え");
@@ -7764,6 +8166,30 @@ function refreshMetaUI(){
   startBtn.classList.toggle("chainStart",chainMode&&!lockedSel);
   startBtn.textContent=lockedSel?"🔒 未解放":
     chainMode?"∞ 連続狩猟へ出発":"出発する";
+  /* monster screen: 次へ and the direct departure with the previous
+     weapon share the locked rule; the weapon screen head names the
+     chosen prey (or the chain) as context */
+  var nextBtn=$("btnNext"),directBtn=$("btnDirectStart");
+  if(nextBtn)nextBtn.disabled=lockedSel;
+  if(directBtn){
+    directBtn.disabled=lockedSel;
+    var dKey=weapon+"|"+weaponLv(weapon)+"|"+chainMode+"|"+lockedSel;
+    if(directBtn.getAttribute("data-key")!==dKey){
+      directBtn.setAttribute("data-key",dKey);
+      directBtn.innerHTML=
+        '<span class="directIcon" aria-hidden="true"><svg viewBox="0 0 24 24">'+
+        WEAPON_ICON_PATHS[weapon]+'</svg></span>'+
+        '<span class="directText"><small>'+
+        (chainMode?"∞ 連続狩猟へ直接出発":"前回の武器で直接出発")+'</small><b>'+
+        (lockedSel?"🔒 未解放":
+          WEAPONS[weapon].name+" LV."+weaponLv(weapon)+"で出発")+'</b></span>';
+      directBtn.setAttribute("aria-label",lockedSel?"未解放":
+        WEAPONS[weapon].name+" LV."+weaponLv(weapon)+"で直接出発する");
+    }
+  }
+  var wTarget=$("weaponTarget");
+  if(wTarget)wTarget.textContent=chainMode?"∞ 連続狩猟":
+    lockedSel?"？？？？？？":cfg.name;
 }
 
 /* ---------- workshop UI ---------- */
@@ -7938,13 +8364,21 @@ var WEAPON_SHORT={
   dual:"連撃でゲージMAX→鬼人化",
   bow:"遠距離・移動やや速い。溜め射ちが強力"
 };
+/* one-line character of each weapon, shown under the silhouettes
+   on the weapon screen (full controls stay behind ⓘ) */
+var WEAPON_DESC={
+  sword:"溜めて放つ一撃が重い大剣",
+  tachi:"納刀カウンターで斬り込む太刀",
+  dual:"連撃を重ねて鬼人化する双剣",
+  bow:"距離を保ち、溜め射ちで貫く弓"
+};
 function renderWeaponOps(id){
   var ops=$("weaponOps");ops.innerHTML="";
+  var s=document.createElement("span");
+  s.className="opsDesc";s.textContent=WEAPON_DESC[id];
   var b=document.createElement("b");
   b.className="opsStat";
-  b.textContent="Lv."+weaponLv(id)+"　防御力"+defOf(id)+(id==="bow"?"（低）":"");
-  var s=document.createElement("span");
-  s.className="opsShort";s.textContent=WEAPON_SHORT[id];
+  b.textContent="LV."+weaponLv(id);
   var info=document.createElement("button");
   info.type="button";info.id="btnWeaponInfo";info.textContent="ⓘ";
   info.setAttribute("aria-label",WEAPONS[id].name+"の操作を詳しく見る");
@@ -7956,11 +8390,20 @@ function renderWeaponOps(id){
     $("weaponDetailText").textContent=WEAPON_OPS[weapon];
     $("weaponOv").classList.remove("hidden");
   });
-  ops.appendChild(b);ops.appendChild(s);ops.appendChild(info);
+  ops.appendChild(s);ops.appendChild(b);ops.appendChild(info);
   ops.classList.remove("opsIn");void ops.offsetWidth;ops.classList.add("opsIn");
 }
 function selectWeapon(id){
   weapon=id;var bow=id==="bow",dual=id==="dual",tachi=id==="tachi";
+  /* remember the choice: the monster screen's direct departure
+     (and the next visit) carries this weapon */
+  if(SAVE&&SAVE.lastWeapon!==id){SAVE.lastWeapon=id;persist()}
+  /* weapon-screen poses rotate the weapon groups; a fight always
+     starts from the neutral grip */
+  hRefs.sword.rotation.set(.5,0,0);
+  hRefs.dualR.rotation.set(0,0,0);hRefs.dualL.rotation.set(0,0,0);
+  hRefs.bow.rotation.set(.3,0,0);
+  hRefs.tachi.rotation.set(0,0,0);
   H.atkHeld=false;H.combo=-1;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;
   H.isTrueCharge=false;setTrueChargeReady(false);
   clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];
@@ -8977,6 +9420,8 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyF")hunterFlash();
   if(e.code==="KeyL")toggleLock();
   if(e.code==="Escape"||e.code==="KeyP")togglePause();
+  if(e.code==="Escape"&&G.mode==="menu"&&!onTitle&&boardStep==="weapon")
+    goMonsterStep();
   if(e.code==="Enter"&&G.mode==="menu"){if(onTitle)enterBoard();else startQuest()}
 });
 addEventListener("keyup",function(e){
@@ -9682,6 +10127,7 @@ function enterBoard(){
   resetTitleFlight();leaveTitleStaging();
   applyField(cfg.field||"forest");   /* drop the title dusk staging */
   selectWeapon(weapon);   /* weapon back in hand, back sword away */
+  setBoardStep("monster");
   initAudio();SFX.ping();
   $("titleOv").classList.add("hidden");
   $("startOv").classList.remove("hidden");
@@ -9700,6 +10146,7 @@ function startQuest(opts){
     applyField(cfg.field||"forest");selectWeapon(weapon)}   /* drop title staging */
   var wantChain=!!((opts.retry&&CHAIN)||(chainMode&&chainUnlocked()));
   if(!wantChain&&bossLocked(cfg)){refreshMetaUI();return}
+  setBoardStep("monster");   /* dragon back, hunter pose neutral */
   initAudio();
   if(!opts.skipLand&&window.matchMedia&&matchMedia("(pointer:coarse)").matches)tryLandscape(false);
   var returnIdx=(CHAIN&&CHAIN.returnIdx!=null)?CHAIN.returnIdx:cfgIdx;
@@ -9751,6 +10198,7 @@ function toMenu(){
      resumed hunt changed it under the board */
   selectMonster(returnIdx!=null&&MONSTERS[returnIdx]?returnIdx:cfgIdx);
   G.mode="menu";
+  setBoardStep("monster");
   document.body.classList.remove("playing");
   $("resultOv").classList.add("hidden");
   $("pauseOv").classList.add("hidden");
@@ -9923,6 +10371,7 @@ function resumeQuest(){
   resetTitleFlight();onTitle=false;$("titleOv").classList.add("hidden");
   applyField(cfg.field||"forest");
   selectWeapon(snap.weapon);
+  setBoardStep("monster");   /* dragon back, hunter pose neutral */
   resetGame();
   warmupBreathFx();
   /* overwrite the fresh state with the snapshot */
@@ -10177,6 +10626,10 @@ $("weapBow").addEventListener("click",function(){initAudio();selectWeapon("bow")
 $("weapDual").addEventListener("click",function(){initAudio();selectWeapon("dual");SFX.slashDual()});
 $("weapTachi").addEventListener("click",function(){initAudio();selectWeapon("tachi");SFX.drawSlash()});
 $("btnStart").addEventListener("click",function(){startQuest()});
+$("btnNext").addEventListener("click",goWeaponStep);
+$("btnDirectStart").addEventListener("click",function(){startQuest()});
+$("btnWeaponBack").addEventListener("click",goMonsterStep);
+$("btnOtomoLink").addEventListener("click",function(){initAudio();SFX.meow();refreshOtomoUI();$("otomoOv").classList.remove("hidden")});
 $("btnChain").addEventListener("click",function(){
   if(!chainUnlocked())return;
   initAudio();chainMode=!chainMode;
@@ -10197,7 +10650,7 @@ $("monsterGrid").addEventListener("scroll",updateStripArrows,{passive:true});
 $("stripPrev").addEventListener("click",function(){scrollStrip(-1)});
 $("stripNext").addEventListener("click",function(){scrollStrip(1)});
 function stepMonster(dir){
-  if(chainMode)return;
+  if(chainMode||boardStep!=="monster")return;
   var bm=boardMonsters(),i=bm.indexOf(cfg);
   i=(i+dir+bm.length)%bm.length;
   initAudio();selectMonster(MONSTERS.indexOf(bm[i]));refreshMetaUI();SFX.roar();
@@ -10251,7 +10704,7 @@ $("monsterGrid").addEventListener("wheel",function(e){
     start={x:e.clientX,y:e.clientY,id:e.pointerId};
   });
   wrap.addEventListener("pointerup",function(e){
-    if(chainMode){start=null;return}   /* no roster swipe in 連続狩猟 */
+    if(chainMode||boardStep!=="monster"){start=null;return}
     if(!start||e.pointerId!==start.id)return;
     var dx=forceLand?e.clientY-start.y:e.clientX-start.x;
     var dy=forceLand?e.clientX-start.x:e.clientY-start.y;
@@ -10292,6 +10745,7 @@ $("btnWipe").addEventListener("click",function(){
   clearResumeSnapshot();
   SAVE=freshSave();SAVE.del=Date.now();persist(false,true);
   boardRank="low";buildMonsterGrid();selectMonster(0);
+  selectWeapon(SAVE.lastWeapon||"sword");
   renderWorkshop();refreshMetaUI();SFX.lose();
   $("saveMsg").textContent="記録を消したぞい。";
 });
@@ -10341,6 +10795,7 @@ $("btnImportSave").addEventListener("click",function(){
   if(boardRank==="high"&&!highUnlocked())boardRank="low";
   buildMonsterGrid();
   selectMonster((cfg.rank||"low")===boardRank?cfgIdx:MONSTERS.indexOf(boardMonsters()[0]));
+  selectWeapon(SAVE.lastWeapon||"sword");
   renderWorkshop();refreshMetaUI();SFX.ping();
   $("saveMsg").textContent="復元したぞい。記録・素材・強化が戻っておるはずじゃ。";
 });
@@ -11849,6 +12304,25 @@ function updateCamera(dt){
     hunter.rotation.set(0,Math.atan2(fwd.x,fwd.z)-.15,0);
     return;
   }
+  if(G.mode==="menu"&&boardStep==="weapon"){
+    /* weapon screen: the hunter full-body, front to the camera, in
+       the band between the heading and the ink panel. Distance and
+       aim derive from the panel's share of the height so head and
+       feet stay clear of both in portrait and landscape. */
+    var wPort=camera.aspect<1;
+    var panelPx=wPort?304:(viewH()<=540?128:312);
+    var panelFrac=clamp(panelPx/viewH(),.24,.46);
+    var feetF=1-panelFrac-.025,headF=wPort?.115:.14;
+    var spanF=Math.max(.34,feetF-headF);
+    var tanV=Math.tan(camera.fov*Math.PI/360);
+    var wDist=clamp(2.78/(2*spanF*tanV),3.4,6.2);
+    var centerF=(feetF+headF)/2;
+    var lookY=1.12-(1-2*centerF)*wDist*tanV;
+    var sway=(titleRM&&titleRM.matches)?0:Math.sin(G.time*.12)*.1;
+    camera.position.set(sway,1.66,wDist);
+    camera.lookAt(0,lookY,0);
+    return;
+  }
   if(G.mode==="menu"){
     /* frame the selected monster large in the band between the strip
        and the overview card. Looking below the monster lifts it into
@@ -11863,14 +12337,14 @@ function updateCamera(dt){
        untouched. */
     var shortLand=!portrait&&viewH()<=540;
     var ang=.42+Math.sin(G.time*.09)*.16;
-    var mr=(portrait?24.5:shortLand?22:17.5)*(cfg.scale||1)*(onTitle?1.18:1);
+    var mr=(portrait?22.5:shortLand?20.5:16.5)*(cfg.scale||1)*(onTitle?1.18:1);
     var cx=Math.sin(ang)*mr,cz=-9+Math.cos(ang)*mr;
     camera.position.set(cx,(portrait?5.2:4.8)+Math.sin(G.time*.3)*.5,cz);
     /* portrait cards are slim now, so the band is tall: aim higher to
        drop the monster into its centre instead of hugging the strip.
        Looking left of / below the monster moves it right and up. */
     camera.lookAt(portrait?0:shortLand?0:-3.4,
-      portrait?.55:shortLand?.2:.75,-9);
+      portrait?3.0:shortLand?1.3:1.5,-9);
     return;
   }
   if(G.lockOn&&G.mode==="fight"){
@@ -11981,7 +12455,7 @@ function loop(now){
             -56+Math.sin(G.time*.23)*.9);
           dragon.rotation.y=-Math.PI/2+.18+Math.sin(G.time*.1)*.05
             +Math.sin(G.time*1.02-1.2)*.02;
-        }else{
+        }else if(boardStep!=="weapon"){
           dragon.position.set(0,0,-9);dragon.rotation.y=-.55;
         }
         if(onTitle){
@@ -12003,8 +12477,68 @@ function loop(now){
           hRefs.titleSword.visible=true;hRefs.titleStrap.visible=true;
           hRefs.scarf.rotation.x=.6+Math.sin(G.time*3.1)*.2;
           hRefs.scarf.rotation.z=.15+Math.sin(G.time*2.3)*.08;
+        }else if(boardStep==="weapon"){
+        /* weapon screen: hunter front and centre, full body, holding
+           the selected weapon in a display stance; the dragon waits
+           hidden behind the panel's decision */
+        dragon.visible=false;
+        hunter.position.set(0,0,0);
+        hunter.rotation.set(0,Math.sin(G.time*.24)*.035,0);
+        hBody.visible=true;
+        hBody.position.y=Math.sin(G.time*1.7)*.018;
+        hRefs.head.rotation.set(.13+Math.sin(G.time*.6)*.02,-.06,0);
+        hRefs.legL.rotation.set(.06,0,-.09);
+        hRefs.legR.rotation.set(-.08,0,.09);
+        hRefs.titleSword.visible=false;hRefs.titleStrap.visible=false;
+        hRefs.sword.visible=weapon==="sword";
+        hRefs.dualR.visible=weapon==="dual";
+        hRefs.dualL.visible=weapon==="dual";
+        hRefs.bow.visible=weapon==="bow";
+        hRefs.quiver.visible=weapon==="bow";
+        hRefs.tachi.visible=weapon==="tachi";
+        hRefs.scabbard.visible=weapon==="tachi";
+        if(fill)fill.intensity=Math.max(fill.intensity,.62);
+        if(weapon==="bow"){
+          /* bow upright at his side, string to the camera, quiver
+             over the shoulder */
+          hBody.rotation.set(.02,.12,0);
+          hRefs.armL.rotation.set(.08,0,-.2);
+          hRefs.armR.rotation.set(.1,0,.24);
+          hRefs.bow.rotation.set(0,1.25,.16);
+          hRefs.setDraw(0);hRefs.nock.visible=false;
+        }else if(weapon==="dual"){
+          /* both blades low and angled out, ready to chain */
+          hBody.rotation.set(.05,0,0);
+          hRefs.armL.rotation.set(-.3+Math.sin(G.time*1.8)*.04,0,.3);
+          hRefs.armR.rotation.set(-.3-Math.sin(G.time*1.8)*.04,0,-.3);
+          hRefs.dualL.rotation.set(-.2,0,.48);
+          hRefs.dualR.rotation.set(-.2,0,-.48);
+        }else if(weapon==="tachi"){
+          /* three-quarter to the camera, free hand at the scabbard,
+             blade raised on a steep diagonal with its flat to the
+             camera so the whole sori and kissaki stay in frame
+             (the old low-across-the-waist pose ran the tip off the
+             right edge of a portrait screen) */
+          hBody.rotation.set(.03,.25,0);
+          hRefs.armL.rotation.set(-.7,0,.55);
+          hRefs.armR.rotation.set(.08+Math.sin(G.time*1.8)*.04,.14,-.32);
+          hRefs.tachi.rotation.set(.6,0,.14);
+        }else{
+          /* greatsword carried on the right shoulder: grip held in
+             front of the shoulder, blade resting on the pauldron and
+             rising back over it, tip beside the plume so the whole
+             diagonal stays inside the portrait frame */
+          hBody.rotation.set(.02,-.18,.03);
+          hRefs.head.rotation.set(-.03,.12,0);
+          hRefs.armL.rotation.set(.06+Math.sin(G.time*1.7)*.02,0,-.24);
+          hRefs.armR.rotation.set(-1.02+Math.sin(G.time*1.7)*.018,0,-.22);
+          hRefs.sword.rotation.set(.09,.23,-.12+Math.sin(G.time*1.7)*.012);
+        }
+        hRefs.scarf.rotation.x=.3+Math.sin(G.time*3.1)*.14;
+        hRefs.scarf.rotation.z=.15;
         }else{
         /* hunter waits off-frame: the graphic is the monster alone */
+        dragon.visible=true;
         hunter.position.set(40,0,40);hunter.rotation.y=0;
         hBody.position.y=Math.sin(G.time*1.8)*.03;
         if(weapon==="bow"){
@@ -12106,7 +12640,7 @@ document.addEventListener("fullscreenchange",handleViewportChange);
 if(window.visualViewport)visualViewport.addEventListener("resize",handleViewportChange);
 applySize();
 buildMonsterGrid();
-renderWeaponOps(weapon);
+selectWeapon(weapon);
 selectMonster(0);
 applyTitleField();
 G.mode="menu";
