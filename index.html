@@ -2271,6 +2271,7 @@
             <li>2人協力プレイ（β版）追加。部屋コードで参加でき、ロビーで切れても自動でつなぎ直す</li>
             <li>節目ボスも怯み・ダウンするようになった</li>
             <li>大剣・弓の溜め攻撃の怯み蓄積アップ</li>
+            <li>大剣MAX溜め斬り・真・溜め斬りの怯み蓄積をさらにアップ</li>
             <li>連続狩猟25頭制・節目ボス・マスタータブ</li>
             <li>ホーム画面追加（PWA）対応</li>
             <li>設定メニュー追加（バージョン情報・トップ画面へ戻る）</li>
@@ -7195,7 +7196,9 @@ var weapon="sword";
 function chargePoiseMul(weaponId,lvl){
   if(!(lvl>.12))return 1;
   if(weaponId==="sword")
-    return lvl>=.99?2.25:lvl>=.66?1.85:lvl>=.33?1.5:1.25;
+    /* MAX charge poise x1.5 over the old value (2.25 -> 3.375);
+       partial / stage 1 / stage 2 unchanged */
+    return lvl>=.99?3.375:lvl>=.66?1.85:lvl>=.33?1.5:1.25;
   if(weaponId==="bow")
     return lvl>=.85?2.15:lvl>=.5?1.75:1.4;
   return 1;
@@ -9898,7 +9901,7 @@ function updateArrows(dt){
   }
 }
 /* Greatsword chain: a MAX charge slash (lvl>=.99) primes the next charged
-   slash as 真・溜め斬り (damage & poise x1.2) for 6s. Starting to charge
+   slash as 真・溜め斬り (damage x1.2, poise x1.6) for 6s. Starting to charge
    pauses the timer; a tap attack / dodge / drink / getting hit breaks
    the chain, and the true slash itself does not re-prime. */
 function setTrueChargeReady(on){
@@ -10117,18 +10120,20 @@ function resolveHunterHit(rollHit,counterHit){
   var dmg=base*best.mult*rand(.92,1.08)*(crit?1.5:1);
   if(D.state==="stagger"||D.state==="crash")dmg*=1.5;
   if(best.name==="tail"&&D.parts.tail.broken)dmg*=.75;
-  /* 真・溜め斬り: damage x1.2 and poise x1.2, each against the plain
-     charged slash (poise is fed the pre-multiplier dmg x1.2 so the two
-     do not compound into 1.44x) */
+  /* 真・溜め斬り: damage x1.2 and poise x1.6 (poise raised from x1.2,
+     so a MAX true charge stacks 3.375 x 1.6 = 5.4 against the plain
+     MAX charge's 3.375), each against the plain charged slash (poise
+     is fed the pre-multiplier dmg so damage and poise do not compound) */
   var trueMul=(!rollHit&&H.isTrueCharge)?1.2:1;
+  var truePoiseMul=(!rollHit&&H.isTrueCharge)?1.6:1;
   /* charged greatsword slash: staged extra poise (see chargePoiseMul);
-     stacks with the true-charge x1.2, normal combo stays x1 */
+     stacks with the true-charge poise x1.6, normal combo stays x1 */
   var chargePoise=(!rollHit&&weapon==="sword")?
     chargePoiseMul("sword",H.charge):1;
   var poiseBase=dmg;
   dmg=Math.round(dmg*trueMul);
   damageDragon(dmg,best.name,best.pos,crit,
-    trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:trueMul,
+    trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:truePoiseMul,
       chargePoiseMul:chargePoise}:
     counterPower?{counter:counterPower,counterHit:counterHit||0,poiseBase:poiseBase,poiseMul:counterPower>1?1.35:1.1}:
     H.isDraw?{draw:true}:
@@ -15404,8 +15409,8 @@ function mpOnMessage(m){
       damageDragon(clamp(m.dmg||1,1,2500),part,
         new THREE.Vector3(m.x||D.pos.x,m.y||2,m.z||D.pos.z),
         !!m.crit,{remote:{weapon:WEAPONS[m.weapon]?m.weapon:"sword"},
-          poiseBase:m.poiseBase,poiseMul:m.poiseMul||1,
-          chargePoiseMul:clamp(+m.chargePoiseMul||1,1,2.25),
+          poiseBase:m.poiseBase,poiseMul:clamp(+m.poiseMul||1,1,1.6),
+          chargePoiseMul:clamp(+m.chargePoiseMul||1,1,3.375),
           trueCharge:!!m.trueCharge,counter:m.counter||0,
           counterHit:m.counterHit||0,draw:!!m.draw});
       MP.remoteHit=false;
