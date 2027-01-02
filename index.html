@@ -1811,6 +1811,9 @@
   #mpPartnerLine{margin-top:12px;font-size:14px;font-weight:700;color:#e6d7b8;line-height:1.7}
   #mpPartnerLine b{color:#ffd76a}
   .mpNote{margin-top:12px;font-size:12px;line-height:1.75;color:#b8a888}
+  .mpWarn{margin-top:10px;padding:8px 11px;border-radius:6px;font-size:12.5px;line-height:1.65;font-weight:700;
+    color:#ffe2b0;background:rgba(120,52,10,.42);border:1px solid rgba(255,183,92,.55)}
+  .mpWarn b{color:#ffd76a}
   #btnMpTitle{margin-top:10px}
   #mpBoardBar{display:none;align-items:center;gap:10px;margin-top:8px;padding:7px 12px;border-radius:6px;
     background:rgba(18,16,12,.85);border:1px solid rgba(232,197,132,.55);font-size:13px;font-weight:700;color:#f5ead2}
@@ -2172,6 +2175,7 @@
     <div class="questCard" style="margin-top:0">
       <h2>2人協力狩猟（β版）</h2>
       <div id="mpStatus" role="status">部屋を作るか、相方のコードで参加するのじゃ。</div>
+      <div class="mpWarn">⚠ 狩りの間は<b>アプリを開いたまま</b>に。ホスト・ゲストどちらも、アプリを切り替えたり画面を閉じたりすると通信が切れてしまう。</div>
       <div id="mpCreateSec">
         <div class="mpSecLabel">部屋を作る（ホスト）</div>
         <button class="bigBtn" id="btnMpCreate" style="font-size:20px;min-height:52px">部屋を作る</button>
