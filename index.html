@@ -2175,7 +2175,7 @@
     <div class="questCard" style="margin-top:0">
       <h2>2人協力狩猟（β版）</h2>
       <div id="mpStatus" role="status">部屋を作るか、相方のコードで参加するのじゃ。</div>
-      <div class="mpWarn">⚠ 狩りの間は<b>アプリを開いたまま</b>に。ホスト・ゲストどちらも、アプリを切り替えたり画面を閉じたりすると通信が切れてしまう。</div>
+      <div class="mpWarn">⚠ 狩りの間は<b>アプリを開いたまま</b>に。切り替えたり画面を閉じたりすると通信が切れてしまう。ロビーで切れた場合は、戻ってくれば同じコードで自動的につなぎ直す。</div>
       <div id="mpCreateSec">
         <div class="mpSecLabel">部屋を作る（ホスト）</div>
         <button class="bigBtn" id="btnMpCreate" style="font-size:20px;min-height:52px">部屋を作る</button>
@@ -11627,6 +11627,10 @@ function startQuest(opts){
      arrives (opts.mpStart); a guest pressing 出発 on its own board
      is told to wait, and the host cannot take a partner into
      連続狩猟/マスター (those stay solo for now). */
+  if(MP.reconnecting&&!opts.mpStart){
+    mpBoardNote("相方とつなぎ直しておる。少し待つか、ロビーで退出してくれ。");
+    return;
+  }
   if(MP.connected&&!opts.mpStart){
     if(MP.role==="guest"){mpBoardNote("出発はホストが決める。ロビーで待っておれ。");return}
     if(chainMode||boardRank==="master"){
@@ -14128,7 +14132,14 @@ function updateCamera(dt){
    Scope: normal 下位/上位 quests. 連続狩猟/マスター stay solo.
    If the PeerJS CDN cannot load, co-op reports itself unavailable
    and solo play is untouched (the library is only fetched when a
-   room is created or joined). */
+   room is created or joined).
+   Lobby reconnect: while waiting in the lobby (not in a quest), a
+   drop -- app switch, screen lock, network blip -- is retried
+   automatically under the same room code for up to two minutes:
+   the host re-registers the same code and waits, the guest keeps
+   re-joining it, and the hello/welcome exchange restores the
+   partner weapon line. Mid-quest drops keep the old dialog;
+   intentional leaves are announced so neither side reconnects. */
 var MP={
   peer:null,conn:null,role:null,code:null,connected:false,
   inQuest:false,partner:null,remote:null,cat:null,
@@ -14136,8 +14147,12 @@ var MP={
   stateSeq:0,lastSeq:-1,applying:false,swap:false,remoteHit:false,
   aggroGuest:false,aggroT:6,dTarget:null,
   lastMsgAt:0,pingT:0,sendT:0,dropReason:null,joinTimer:null,
-  createTries:0
+  createTries:0,
+  everConnected:false,peerOpen:false,peerSince:0,
+  reconnecting:false,reconUntil:0,reconTimer:null,
+  suppressRecon:false,resumeGraceUntil:0
 };
+var MP_RECON_MS=120000;
 var MP_ICE={iceServers:[
   {urls:"stun:stun.l.google.com:19302"},
   {urls:"stun:global.stun.twilio.com:3478"},
@@ -14178,15 +14193,24 @@ function mpRefreshLobby(){
     pl.innerHTML="相方：<b>"+mpWeaponLabel(MP.partner.weapon,MP.partner.lv)+
       "</b>　／　自分：<b>"+mpWeaponLabel(weapon,weaponLv())+"</b>"+
       (MP.role==="host"?"（ホスト）":"（ゲスト）");
+  }else if(MP.reconnecting&&MP.partner){
+    pl.innerHTML="相方：<b>"+mpWeaponLabel(MP.partner.weapon,MP.partner.lv)+
+      "</b>（再接続中）　／　自分：<b>"+
+      mpWeaponLabel(weapon,weaponLv())+"</b>"+
+      (MP.role==="host"?"（ホスト）":"（ゲスト）");
+  }else if(MP.reconnecting){
+    pl.textContent="相方とつなぎ直しておる…";
   }else if(MP.connected){
     pl.textContent="相方と接続中…";
   }else pl.textContent="";
   $("btnMpToBoard").style.display=
     (MP.connected&&MP.role==="host")?"block":"none";
   $("btnMpLeave").style.display=
-    (MP.connected||MP.peer)?"block":"none";
-  $("mpCreateSec").style.display=MP.connected?"none":"block";
-  $("mpJoinSec").style.display=MP.connected?"none":"block";
+    (MP.connected||MP.peer||MP.reconnecting)?"block":"none";
+  $("mpCreateSec").style.display=
+    (MP.connected||MP.reconnecting)?"none":"block";
+  $("mpJoinSec").style.display=
+    (MP.connected||MP.reconnecting)?"none":"block";
   if(MP.code){
     $("mpCodeRow").style.display="flex";
     $("mpCode").textContent=MP.code;
@@ -14194,6 +14218,11 @@ function mpRefreshLobby(){
 }
 function mpRefreshBoardBar(){
   var bar=$("mpBoardBar");
+  if(MP.reconnecting&&G.mode==="menu"){
+    $("mpBoardText").innerHTML=
+      "相方とつなぎ直しておる…（あと約<b>"+mpReconLeft()+"秒</b>）";
+    bar.classList.add("show");return;
+  }
   if(!MP.connected||G.mode!=="menu"){bar.classList.remove("show");return}
   var partner=MP.partner?mpWeaponLabel(MP.partner.weapon,MP.partner.lv):"接続中";
   $("mpBoardText").innerHTML=MP.role==="host"
@@ -14213,7 +14242,9 @@ function mpBoardNote(text){
 function mpOpenLobby(){
   initAudio();
   $("mpOv").classList.remove("hidden");
-  if(MP.connected){
+  if(MP.reconnecting){
+    mpReconStatus();
+  }else if(MP.connected){
     mpStatus(MP.role==="host"
       ?"相方とつながっておる。<b>クエストを選ぶ</b>から下位・上位を選んで出発じゃ。"
       :"ホストとつながっておる。武器を選んで、出発を待つのじゃ。");
@@ -14264,6 +14295,8 @@ function mpMakeCode(){
 function mpCreateRoom(){
   if(MP.connected)return;
   initAudio();SFX.ping();
+  mpDisconnect(); /* manual override cancels any reconnect */
+  MP.suppressRecon=false;
   mpStatus("部屋を作っておる…");
   mpLoadPeer(function(ok){
     if(!ok){mpPeerUnavailable();return}
@@ -14272,30 +14305,77 @@ function mpCreateRoom(){
   });
 }
 function mpCreateRoomTry(){
-  if(MP.peer){try{MP.peer.destroy()}catch(e){}MP.peer=null}
   MP.role="host";MP.code=mpMakeCode();
+  mpHostPeer();
+  mpRefreshLobby();
+}
+/* register (or re-register, after a lobby drop) this host's room
+   under MP.code -- reconnects must keep the same code, so unlike
+   a fresh room an unavailable-id here retries the same code */
+function mpHostPeer(){
+  if(MP.peer){try{MP.peer.destroy()}catch(e){}MP.peer=null}
+  MP.peerOpen=false;MP.peerSince=performance.now();
   var peer;
   try{peer=new Peer("doragonhanto-"+MP.code,{config:MP_ICE,debug:0})}
-  catch(e){mpPeerUnavailable();return}
+  catch(e){if(!MP.reconnecting)mpPeerUnavailable();return}
   MP.peer=peer;
   peer.on("open",function(){
-    mpStatus("部屋ができた。コード <b>"+MP.code+"</b> を相方に伝えてくれ。"+
-      "相方が参加したら、クエストを選んで出発じゃ。");
-    mpRefreshLobby();
+    if(MP.peer!==peer)return;
+    MP.peerOpen=true;
+    if(MP.reconnecting&&MP.partner){
+      mpReconStatus(); /* room is back; now wait for the partner */
+    }else{
+      if(MP.reconnecting)mpReconDone();
+      mpStatus("部屋ができた。コード <b>"+MP.code+"</b> を相方に伝えてくれ。"+
+        "相方が参加したら、クエストを選んで出発じゃ。");
+    }
+    mpRefreshLobby();mpRefreshBoardBar();
   });
   peer.on("connection",function(conn){
-    if(MP.conn&&MP.conn.open){try{conn.close()}catch(e){}return}
+    if(MP.peer!==peer)return;
+    /* no joining mid-quest, and a live partner is not displaced;
+       a stale half-open connection (partner backgrounded, then
+       re-joining) is replaced by the fresh one */
+    if(MP.inQuest||
+       (MP.connected&&MP.conn&&MP.conn.open&&
+        performance.now()-MP.lastMsgAt<=5000)){
+      try{conn.close()}catch(e){}return;
+    }
+    if(MP.conn&&MP.conn!==conn){
+      var old=MP.conn;MP.conn=null;
+      try{old.close()}catch(e){}
+    }
+    MP.connected=false;
     mpSetupConn(conn);
   });
+  peer.on("disconnected",function(){
+    if(MP.peer!==peer)return;
+    MP.peerOpen=false;
+    if(MP.inQuest||MP.suppressRecon)return;
+    if(MP.connected&&MP.conn&&MP.conn.open){
+      /* signalling only: the data channel is alive, quietly
+         re-register so a later re-join can still reach us */
+      try{peer.reconnect()}catch(e){}
+      return;
+    }
+    mpStartReconnect();
+  });
   peer.on("error",function(err){
+    if(MP.peer!==peer)return;
+    if(MP.connected)return; /* data channel alive; signalling noise */
+    if(MP.reconnecting){
+      /* our old registration may linger a while: retry same code */
+      if(MP.peer===peer){try{peer.destroy()}catch(e){}MP.peer=null}
+      MP.peerOpen=false;
+      mpReconSchedule(3000);
+      return;
+    }
     if(err&&err.type==="unavailable-id"&&MP.createTries<5){
       MP.createTries++;mpCreateRoomTry();return;
     }
-    if(!MP.connected)
-      mpStatus("部屋を作れんかった（"+(err&&err.type||"通信エラー")+
-        "）。もう一度試してくれ。");
+    mpStatus("部屋を作れんかった（"+(err&&err.type||"通信エラー")+
+      "）。もう一度試してくれ。");
   });
-  mpRefreshLobby();
 }
 function mpParseCode(raw){
   var s=String(raw||"").toUpperCase();
@@ -14313,60 +14393,218 @@ function mpJoinRoom(){
     return;
   }
   initAudio();SFX.ping();
+  mpDisconnect(); /* manual override cancels any reconnect */
+  MP.suppressRecon=false;
   mpStatus("部屋 <b>"+code+"</b> へつないでおる…");
   mpLoadPeer(function(ok){
     if(!ok){mpPeerUnavailable();return}
-    if(MP.peer){try{MP.peer.destroy()}catch(e){}MP.peer=null}
     MP.role="guest";MP.code=code;
-    var peer;
-    try{peer=new Peer(undefined,{config:MP_ICE,debug:0})}
-    catch(e){mpPeerUnavailable();return}
-    MP.peer=peer;
-    peer.on("open",function(){
-      var conn=peer.connect("doragonhanto-"+code,{reliable:true});
-      mpSetupConn(conn);
+    mpGuestPeer();
+    mpRefreshLobby();
+  });
+}
+/* one guest attempt at MP.code; the lobby reconnect loop simply
+   calls this again until the host answers or time runs out */
+function mpGuestPeer(){
+  if(MP.peer){try{MP.peer.destroy()}catch(e){}MP.peer=null}
+  MP.peerOpen=false;MP.peerSince=performance.now();
+  var code=MP.code,peer;
+  try{peer=new Peer(undefined,{config:MP_ICE,debug:0})}
+  catch(e){if(!MP.reconnecting)mpPeerUnavailable();return}
+  MP.peer=peer;
+  peer.on("open",function(){
+    if(MP.peer!==peer)return;
+    MP.peerOpen=true;
+    var conn=peer.connect("doragonhanto-"+code,{reliable:true});
+    mpSetupConn(conn);
+    if(!MP.reconnecting){
       clearTimeout(MP.joinTimer);
       MP.joinTimer=setTimeout(function(){
         if(!MP.connected)
           mpStatus("つながらんかった。コードが合っておるか、"+
             "ホストが部屋を開いたままか確かめてくれ。");
       },14000);
-    });
-    peer.on("error",function(err){
-      if(!MP.connected)
-        mpStatus(err&&err.type==="peer-unavailable"
-          ?"そのコードの部屋が見つからん。コードを確かめてくれ。"
-          :"つながらんかった（"+(err&&err.type||"通信エラー")+
-           "）。もう一度試してくれ。");
-    });
-    mpRefreshLobby();
+    }
+  });
+  peer.on("disconnected",function(){
+    if(MP.peer!==peer)return;
+    MP.peerOpen=false;
+    if(MP.inQuest||MP.suppressRecon)return;
+    if(MP.connected&&MP.conn&&MP.conn.open){
+      try{peer.reconnect()}catch(e){}
+      return;
+    }
+    if(MP.everConnected)mpStartReconnect();
+  });
+  peer.on("error",function(err){
+    if(MP.peer!==peer||MP.connected)return;
+    if(MP.reconnecting){
+      /* host not back yet (peer-unavailable) or signalling noise:
+         keep retrying quietly until the deadline */
+      mpReconSchedule(3000);
+      return;
+    }
+    mpStatus(err&&err.type==="peer-unavailable"
+      ?"そのコードの部屋が見つからん。コードを確かめてくれ。"
+      :"つながらんかった（"+(err&&err.type||"通信エラー")+
+       "）。もう一度試してくれ。");
   });
 }
 function mpSetupConn(conn){
   MP.conn=conn;
   conn.on("open",function(){
-    MP.connected=true;MP.lastMsgAt=performance.now();MP.pingT=0;
+    if(MP.conn!==conn)return;
+    var rejoined=MP.reconnecting||!!MP.partner;
+    MP.connected=true;MP.everConnected=true;MP.suppressRecon=false;
+    MP.lastMsgAt=performance.now();MP.pingT=0;
     clearTimeout(MP.joinTimer);
     SFX.ping();buzz([30,30,60]);
     if(MP.role==="guest")
       mpSend({t:"hello",weapon:weapon,lv:weaponLv()});
-    mpStatus(MP.role==="host"
-      ?"相方が来た！<b>クエストを選ぶ</b>から下位・上位を選んで出発じゃ。"
-      :"ホストとつながった。武器を選んで、出発を待つのじゃ。");
+    if(rejoined){
+      mpReconDone();
+      mpSend({t:"weapon",weapon:weapon,lv:weaponLv()});
+      mpStatus(MP.role==="host"
+        ?"相方と再びつながった！<b>クエストを選ぶ</b>から下位・上位を選んで出発じゃ。"
+        :"相方と再びつながった！武器を選んで、出発を待つのじゃ。");
+    }else{
+      mpStatus(MP.role==="host"
+        ?"相方が来た！<b>クエストを選ぶ</b>から下位・上位を選んで出発じゃ。"
+        :"ホストとつながった。武器を選んで、出発を待つのじゃ。");
+    }
     mpRefreshLobby();mpRefreshBoardBar();
   });
-  conn.on("data",mpOnMessage);
-  conn.on("close",function(){mpOnDrop("close")});
-  conn.on("error",function(){mpOnDrop("close")});
+  conn.on("data",function(m){
+    if(MP.conn===conn)mpOnMessage(m);
+  });
+  conn.on("close",function(){if(MP.conn===conn)mpOnDrop("close")});
+  conn.on("error",function(){if(MP.conn===conn)mpOnDrop("close")});
 }
 function mpDisconnect(){
-  if(MP.conn){try{MP.conn.close()}catch(e){}MP.conn=null}
-  if(MP.peer){try{MP.peer.destroy()}catch(e){}MP.peer=null}
+  clearTimeout(MP.reconTimer);MP.reconTimer=null;
+  MP.reconnecting=false;MP.everConnected=false;MP.peerOpen=false;
+  if(MP.conn){var c=MP.conn;MP.conn=null;try{c.close()}catch(e){}}
+  if(MP.peer){var p=MP.peer;MP.peer=null;try{p.destroy()}catch(e){}}
   MP.connected=false;MP.role=null;MP.code=null;MP.partner=null;
   MP.remote=null;MP.cat=null;MP.dropReason=null;MP.inQuest=false;
   mpRemoteHide();mpShowPartner(false);
   $("mpWaitChip").classList.remove("show");
   mpRefreshLobby();mpRefreshBoardBar();
+}
+
+/* ---- lobby reconnect (same room code, up to MP_RECON_MS) ---- */
+function mpReconLeft(){
+  return Math.max(0,Math.ceil((MP.reconUntil-performance.now())/1000));
+}
+function mpReconStatus(){
+  if(!MP.reconnecting)return;
+  var left="（あと約"+mpReconLeft()+"秒）";
+  if(MP.role==="guest")
+    mpStatus("相方との通信が切れた。部屋 <b>"+MP.code+
+      "</b> へ自動でつなぎ直しておる…このまま待っておれ。"+left);
+  else if(MP.partner)
+    mpStatus("相方との通信が切れた。同じコード <b>"+MP.code+
+      "</b> で待っておる。相方が戻ってくれば自動でつなぐぞい。"+left);
+  else
+    mpStatus("通信が切れた。同じコード <b>"+MP.code+
+      "</b> で部屋を開き直しておる…"+left);
+  mpRefreshBoardBar();
+}
+function mpStartReconnect(){
+  if(MP.reconnecting||MP.inQuest||MP.suppressRecon)return;
+  if(!MP.role||!MP.code)return;
+  if(MP.role==="guest"&&!MP.everConnected)return;
+  if(MP.role==="host"&&!MP.everConnected&&MP.peerOpen&&
+     !(MP.peer&&MP.peer.disconnected))return; /* room is fine */
+  MP.reconnecting=true;MP.connected=false;
+  MP.reconUntil=performance.now()+MP_RECON_MS;
+  $("mpWaitChip").classList.remove("show");
+  mpReconStatus();mpRefreshLobby();
+  mpReconAttempt();
+}
+function mpReconSchedule(ms){
+  if(!MP.reconnecting)return;
+  clearTimeout(MP.reconTimer);
+  MP.reconTimer=setTimeout(mpReconAttempt,ms);
+}
+function mpReconAttempt(){
+  if(!MP.reconnecting)return;
+  if(performance.now()>MP.reconUntil){mpReconGiveUp();return}
+  mpReconStatus();
+  if(MP.role==="host"){
+    var peer=MP.peer;
+    if(peer&&!peer.destroyed&&MP.peerOpen&&!peer.disconnected){
+      /* registered under the same code: just wait for the partner,
+         nudging the old connection in case it revives */
+      mpSend({t:"ping"});
+    }else if(peer&&!peer.destroyed&&peer.disconnected){
+      MP.peerSince=performance.now();
+      try{peer.reconnect()}catch(e){
+        MP.peer=null;try{peer.destroy()}catch(e2){}
+        mpHostPeer();
+      }
+    }else if(peer&&!peer.destroyed&&
+             performance.now()-MP.peerSince<10000){
+      /* registration still in flight */
+    }else{
+      mpHostPeer(); /* same code, fresh registration */
+    }
+    mpReconSchedule(4000);
+  }else{
+    if(MP.conn){var c=MP.conn;MP.conn=null;try{c.close()}catch(e){}}
+    mpGuestPeer(); /* fresh attempt at the same code */
+    mpReconSchedule(7000);
+  }
+  mpRefreshLobby();
+}
+function mpReconDone(){
+  clearTimeout(MP.reconTimer);MP.reconTimer=null;
+  MP.reconnecting=false;
+}
+function mpReconGiveUp(){
+  var role=MP.role,code=MP.code;
+  mpReconDone();
+  if(role==="host"&&MP.peerOpen&&MP.peer&&!MP.peer.disconnected){
+    /* the room itself is back; only the partner never returned.
+       Keep it open under the same code for a manual re-join. */
+    MP.partner=null;MP.everConnected=false;MP.connected=false;
+    if(MP.conn){var c=MP.conn;MP.conn=null;try{c.close()}catch(e){}}
+    mpStatus("相方が戻ってこんかった。部屋 <b>"+code+
+      "</b> は開いたままじゃ。コードを伝え直すか、退出してくれ。");
+    mpRefreshLobby();mpRefreshBoardBar();
+    return;
+  }
+  mpDisconnect();
+  if(role==="guest"&&code)$("mpJoinCode").value=code;
+  mpStatus(role==="host"
+    ?"つなぎ直せんかった。部屋を作り直してくれ。"
+    :"つなぎ直せんかった。ホストが部屋を開いておるか確かめて、"+
+     "もう一度参加してくれ。");
+  mpRefreshLobby();mpRefreshBoardBar();
+}
+/* returning to the app: revive what can be revived, reconnect
+   what cannot. A surviving connection gets a short grace period
+   to answer a ping before silence is treated as a drop. */
+function mpOnResume(){
+  if(!MP.role||!MP.code||MP.inQuest||MP.suppressRecon)return;
+  if(MP.reconnecting){
+    /* timers froze while away: returning earns a fresh window */
+    if(performance.now()>MP.reconUntil)
+      MP.reconUntil=performance.now()+MP_RECON_MS;
+    mpReconAttempt();return;
+  }
+  if(MP.connected){
+    MP.resumeGraceUntil=performance.now()+3000;
+    mpSend({t:"ping"});
+    if(MP.peer&&MP.peer.disconnected){
+      try{MP.peer.reconnect()}catch(e){}
+    }
+    return;
+  }
+  if(MP.role==="guest"&&!MP.everConnected)return;
+  if(MP.role==="host"&&!MP.everConnected&&MP.peerOpen&&
+     !(MP.peer&&MP.peer.disconnected))return;
+  mpStartReconnect();
 }
 function mpOnWeaponChanged(id){
   if(!$("mpOv").classList.contains("hidden"))mpRefreshLobby();
@@ -14780,21 +15018,35 @@ function mpShowDrop(reason){
   buzz(80);
 }
 function mpOnDrop(reason){
-  if(!MP.connected&&!MP.inQuest)return;
-  var wasInQuest=MP.inQuest;
-  MP.connected=false;
-  if(wasInQuest&&G.mode==="fight"){
-    mpShowDrop(reason||"close");
-  }else{
-    mpDisconnect();
-    if(!$("mpOv").classList.contains("hidden"))
-      mpStatus("相方との通信が切れた。部屋を作り直すか、参加し直してくれ。");
-    mpRefreshLobby();mpRefreshBoardBar();
+  if(MP.reconnecting){
+    /* a reconnect attempt failed; hurry the next one along */
+    if(MP.role==="guest")mpReconSchedule(3500);
+    return;
   }
+  if(MP.inQuest){
+    MP.connected=false;
+    if(G.mode==="fight"){
+      mpShowDrop(reason||"close");
+    }else{
+      mpDisconnect();
+      if(!$("mpOv").classList.contains("hidden"))
+        mpStatus("相方との通信が切れた。部屋を作り直すか、参加し直してくれ。");
+      mpRefreshLobby();mpRefreshBoardBar();
+    }
+    return;
+  }
+  /* lobby: reconnect under the same code instead of giving up,
+     unless this side never got in or the partner left on purpose */
+  if(MP.suppressRecon||!MP.role||!MP.code||
+     (MP.role==="guest"&&!MP.everConnected))return;
+  if(!MP.connected&&!MP.everConnected)return;
+  MP.connected=false;
+  mpStartReconnect();
 }
 function mpSoloContinue(){
   $("mpDropOv").classList.add("hidden");
   var wasGuest=MP.role==="guest";
+  mpReconDone();MP.everConnected=false;MP.peerOpen=false;
   MP.dropReason=null;MP.inQuest=false;MP.aggroGuest=false;
   if(MP.conn){try{MP.conn.close()}catch(e){}MP.conn=null}
   if(MP.peer){try{MP.peer.destroy()}catch(e){}MP.peer=null}
@@ -14831,6 +15083,22 @@ function mpOnMessage(m){
     MP.dropReason=null;
     $("mpDropOv").classList.add("hidden");
     banner("相方と再びつながった","狩りを続けるぞい",1600);
+  }
+  if(MP.reconnecting&&!MP.inQuest&&m.t!=="leave"&&
+     MP.conn&&MP.conn.open){
+    /* the old connection revived (brief app switch): no need
+       for a fresh one -- we are simply back in the lobby */
+    MP.connected=true;MP.everConnected=true;MP.suppressRecon=false;
+    mpReconDone();
+    if(MP.peer&&MP.peer.disconnected){
+      try{MP.peer.reconnect()}catch(e){}
+    }
+    mpSend({t:"weapon",weapon:weapon,lv:weaponLv()});
+    mpStatus(MP.role==="host"
+      ?"相方と再びつながった！<b>クエストを選ぶ</b>から下位・上位を選んで出発じゃ。"
+      :"相方と再びつながった！武器を選んで、出発を待つのじゃ。");
+    SFX.ping();buzz([30,30,60]);
+    mpRefreshLobby();mpRefreshBoardBar();
   }
   switch(m.t){
     case "ping":mpSend({t:"pong"});break;
@@ -14960,6 +15228,26 @@ function mpOnMessage(m){
       else if(!$("mpOv").classList.contains("hidden"))
         mpStatus("相方がクエストを離れてロビーへ戻った。");
       break;
+    case "leave":
+      /* partner left the lobby on purpose: do not reconnect.
+         (No suppress flag needed: the connection is closed from
+         this side below, and its close event is already stale.) */
+      if(MP.inQuest)break;
+      mpReconDone();
+      if(MP.role==="host"){
+        MP.connected=false;MP.partner=null;MP.everConnected=false;
+        if(MP.conn){var lc=MP.conn;MP.conn=null;try{lc.close()}catch(e){}}
+        mpStatus("相方が退出した。部屋 <b>"+MP.code+
+          "</b> は開いたままじゃ。コードを伝えればまた参加できる。");
+        mpRefreshLobby();mpRefreshBoardBar();
+      }else{
+        var lcode=MP.code;
+        mpDisconnect();
+        if(lcode)$("mpJoinCode").value=lcode;
+        mpStatus("ホストが部屋を閉じた。");
+        mpRefreshLobby();mpRefreshBoardBar();
+      }
+      break;
   }
 }
 
@@ -14971,11 +15259,20 @@ function mpTick(dt,rawDt){
     if(MP.reviveT<=0&&H.dead&&!MP.forceFail&&!D.dead)mpRevive();
     else if(D.dead)MP.reviveT=0;
   }
+  if(MP.reconnecting){
+    /* host waiting for the partner: keep nudging the old
+       connection in case it revives on its own */
+    if(MP.role==="host"&&MP.conn&&MP.conn.open){
+      MP.pingT-=rawDt;
+      if(MP.pingT<=0){MP.pingT=3;mpSend({t:"ping"})}
+    }
+    return;
+  }
   if(!MP.connected)return;
   var now=performance.now();
   MP.pingT-=rawDt;
   if(MP.pingT<=0){MP.pingT=3;mpSend({t:"ping"})}
-  if(now-MP.lastMsgAt>14000&&!MP.dropReason){
+  if(now-MP.lastMsgAt>14000&&now>=MP.resumeGraceUntil&&!MP.dropReason){
     MP.lastMsgAt=now; /* one notice per silence, not per frame */
     if(MP.inQuest&&G.mode==="fight")mpShowDrop("timeout");
     else mpOnDrop("timeout");
@@ -15032,10 +15329,17 @@ $("btnMpClose").addEventListener("click",function(){
   else $("mpOv").classList.add("hidden");
 });
 $("btnMpLeave").addEventListener("click",function(){
+  if(MP.connected)mpSend({t:"leave"});
   mpDisconnect();
   mpStatus("部屋を退出した。単独プレイに戻るぞい。");
   mpRefreshLobby();
 });
+/* app switch / screen lock recovery for the lobby */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")mpOnResume();
+});
+addEventListener("pageshow",mpOnResume);
+addEventListener("online",mpOnResume);
 $("mpWeapRow").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest(".mpWeap"):null;
   if(!b)return;
