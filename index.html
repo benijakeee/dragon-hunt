@@ -2273,6 +2273,7 @@
         <section class="chgSec">
           <h3 class="chgDate">2027年1月2日<span class="chgLatest">最新</span></h3>
           <ul class="chgList">
+            <li>弓全体（竜穿ち含む）の怯み蓄積と威力を少し下げた</li>
             <li>弓「竜穿ち」の操作変更：MAX斉射の直後はワンタップで竜穿ち、長押しで次の溜め射ちに移行</li>
             <li>太刀：抜刀ゲージMAX時のカウンターが全消費で五連斬に（演出を軽量化）</li>
             <li>弓に「竜穿ち」追加（MAX溜め斉射の直後にワンタップ）。弓の溜め中のスタミナ消費を軽減</li>
@@ -7305,11 +7306,19 @@ var WEAPONS={
      up stagger (poise) slower than the sword, so rapid fire alone does not
      keep it down, but aimed/charged shots still earn downs regularly.
      Stagger value nerfed to 0.8x (.65 -> .52), then a further 5% down
-     (.52 x .95 = .494); damage unchanged by the stagger nerfs.
+     (.52 x .95 = .494), then the whole bow's stagger accumulation a
+     further 0.8x (.494 x .8 = .3952) -- this single rate covers every
+     bow hit (tap, charge stages, MAX volley, 竜穿ち) and, through
+     WEAPONS[remote.weapon] in damageDragon, a multiplayer guest's
+     bow hits on the host as well. Bow damage was separately cut to
+     0.95x at the same time (fireArrows / DRAGON_ARROW.base); since
+     poise is fed by final damage, the effective poise per hit is
+     0.8 x 0.95 = 0.76x of before.
      Separately, the stagger (ダウン) threshold itself is 0.8x while
-     the bow is equipped (see damageDragon); damage unchanged.
+     the bow is equipped (see damageDragon); that threshold is
+     unchanged by these nerfs.
      Feet sit midway between sword (1.0) and dual blades (1.32): 1.16 */
-  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.494,moveMul:1.16},
+  bow:{name:"弓",def:60,dmgTaken:1.5,poiseMul:.3952,moveMul:1.16},
   /* tachi: same defence as dual blades (def 90, 1.2x damage taken) /
      feet between sword and dual. Tap combo builds the 抜刀ゲージ
      (faster the longer the chain runs); holding sheathes the blade,
@@ -7336,12 +7345,16 @@ var weapon="sword";
    from the original press so the draw feels continuous. No cooldown -- the gate is stamina (32 a shot; a brief
    x1.5 raise to 48 was reverted) plus the draw/recovery lock: once it
    starts, dodge cannot cancel it until the shot is fully finished
-   (.45s draw + .55s recovery). Base 224 (x0.8 from 280) against the
-   MAX volley's 119 + 59.5 + 59.5 = 238 if all three land; poise x2.5
-   (x3.0 -> x2.0 -> x2.5) against the volley's x2.15. It pierces: a
-   second distinct part takes half. The multiplayer host clamp reads
-   this same poise value, so guest hits keep the full x2.5. */
-var DRAGON_ARROW={win:.55,tap:.25,draw:.45,recover:.55,cost:32,base:224,poise:2.5};
+   (.45s draw + .55s recovery). Base 212.8 (280 -> x0.8 = 224 ->
+   x0.95 bow-wide damage cut) against the MAX volley's
+   113.05 + 56.525 + 56.525 = 226.1 if all three land; poise x2.5
+   (x3.0 -> x2.0 -> x2.5) against the volley's x2.15 -- the charge
+   multipliers themselves are unchanged, the bow-wide 0.8x stagger
+   cut lives in WEAPONS.bow.poiseMul. It pierces: a second distinct
+   part takes half. The multiplayer host clamp reads this same
+   poise value, so guest hits keep the full x2.5 charge multiplier
+   on top of the host's 0.8x bow poiseMul. */
+var DRAGON_ARROW={win:.55,tap:.25,draw:.45,recover:.55,cost:32,base:212.8,poise:2.5};
 function chargePoiseMul(weaponId,lvl){
   if(!(lvl>.12))return 1;
   if(weaponId==="sword")
@@ -10000,8 +10013,11 @@ function fireArrows(lvl){
   }
   var shots=lvl>=.85?[-1,0,1]:[0];
   shots.forEach(function(off){
-    /* charged shots deal 0.85x damage; a tap shot (lvl 0) stays 34 */
-    var base=(lvl>=.85?(off===0?140:70):34+lvl*90)*(lvl>0?.85:1);
+    /* charged shots deal 0.85x damage; every bow shot then takes the
+       bow-wide 0.95x damage cut (tap 34 -> 32.3, MAX volley centre
+       119 -> 113.05, sides 59.5 -> 56.525; 竜穿ち is cut the same
+       way in DRAGON_ARROW.base) */
+    var base=(lvl>=.85?(off===0?140:70):34+lvl*90)*(lvl>0?.85:1)*.95;
     spawnArrow(origin,target,off*.05,base,lvl);
   });
   /* 2人協力: the partner sees ghost arrows (visual only -- the
@@ -10532,7 +10548,8 @@ function damageDragon(dmg,part,pos,crit,opts){
          including a guest's charged hit relayed by the host */
       ((opts&&opts.chargePoiseMul)||1);
     /* bow: the stagger threshold itself is a further 0.8x, on top of
-       the 0.494 poiseMul accumulation rate; damage is untouched */
+       the .3952 poiseMul accumulation rate (.494 x .8; remote bow
+       hits read the same table, so the host applies it to guests) */
     var poiseNeed=D.poiseMax*((remote?remote.weapon:weapon)==="bow"?.8:1);
     if(D.poise>=poiseNeed&&D.hp>0){
       D.poise=0;D.poiseMax*=1.35;
@@ -15766,7 +15783,11 @@ function mpOnMessage(m){
         !!m.crit,{remote:{weapon:WEAPONS[m.weapon]?m.weapon:"sword"},
           poiseBase:m.poiseBase,poiseMul:clamp(+m.poiseMul||1,1,1.6),
           /* per-weapon ceiling: 竜穿ち x2.5 (DRAGON_ARROW.poise),
-             bow volley x2.15, greatsword MAX x3.375, else x1 */
+             bow volley x2.15, greatsword MAX x3.375, else x1. The
+             bow-wide 0.8x stagger cut is not in these charge
+             multipliers: it sits in WEAPONS.bow.poiseMul, which
+             damageDragon reads for remote hits too, so a guest's
+             bow poise is cut on the host with no clamp change. */
           chargePoiseMul:clamp(+m.chargePoiseMul||1,1,
             m.dragonArrow?DRAGON_ARROW.poise:
             m.weapon==="bow"?2.15:m.weapon==="sword"?3.375:1),
