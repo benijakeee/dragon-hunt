@@ -776,10 +776,7 @@
   #btnRecords{color:#ffe9c9}
   /* 連続狩猟 toggle: symbol only, lit gold while on, hidden entirely
      until ヴェル・オリジン falls; the one-line overview under the
-     monster carries the endless rules / best count while it is on */
-  #btnChain{color:#cdbb96}
-  #btnChain.on{color:#ffd76a;border-color:#ffd76a;
-    background:rgba(96,52,20,.92);box-shadow:0 0 0 2px rgba(255,215,106,.45)}
+     monster carries the chain rules / best count while it is on */
   #chainChip{color:#ffd76a;border-color:rgba(255,215,106,.75);display:none}
   /* 10s breather between heads: countdown + next monster, centred
      under the timer, clear of the stick / action buttons */
@@ -805,7 +802,7 @@
   @media (max-width:640px){#startOv .questCard .target.chainLine{font-size:10.5px}}
   /* 連続狩猟 ON: the centre of the board stops showing the selected
      monster (the next head is random, so it only misleads) and shows
-     the mode itself — a big ∞ ringed with ？ (the draw is random),
+     the mode itself — a big 25 ringed with ？ (ordinary heads are random),
      its name, one line, and the best run. The block sits at the exact
      centre of the screen (absolute in #startOv, which fills the
      stage, so forced landscape centres on the rotated stage too);
@@ -822,15 +819,31 @@
       rgba(28,15,4,.92),rgba(12,7,3,.66) 60%,rgba(12,7,3,0) 100%)}
   #startOv.chainMode #chainHero{display:flex}
   #startOv.chainMode #detailWrap .questCard{visibility:hidden}
-  #startOv.chainMode #monsterStripWrap,#startOv.chainMode #rankRow{
+  #startOv.chainMode #monsterStripWrap{
     opacity:.34;filter:grayscale(.85);pointer-events:none}
+  /* 連続狩猟 is a rank tab now, beside 下位/上位; four kana need
+     tighter tracking than the two-kana tabs to fit phone width */
+  #tabChain{letter-spacing:.12em;color:var(--gold)}
+  #tabChain.on{color:var(--kinari)}
+  /* 連続狩猟 tab is on the board from the start; until 下位
+     ヴェル・ボレス falls it carries a lock and opens only the
+     locked preview (unlock condition, no departure) */
+  #tabChain.locked{color:var(--kinariDim);opacity:.78}
+  #tabChain.locked.on{color:var(--kinari);opacity:1}
+  #startOv.chainLocked .chainSym{color:#8f8471;
+    text-shadow:0 0 22px rgba(143,132,113,.35),0 6px 24px rgba(0,0,0,.7)}
+  #startOv.chainLocked .chainQ{color:#8f8471;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+  /* マスター: segment bosses freed for single hunts, violet like
+     the black lightning of the last of them */
+  #tabMaster{letter-spacing:.12em;color:#c4a8ff}
+  #tabMaster.on{color:var(--kinari)}
   #startOv.chainMode .questTag{background:#6e4408;border-color:#ffd76a;color:#ffe9c9}
   .chainSymWrap{position:relative;display:grid;place-items:center}
   .chainSym{font-family:"Shippori Mincho B1",serif;font-weight:800;
     font-size:clamp(64px,15vh,140px);line-height:.92;color:#ffd76a;
     text-shadow:0 0 34px rgba(255,176,58,.55),0 6px 24px rgba(0,0,0,.7);
     animation:chainPulse 2.6s ease-in-out infinite}
-  /* ？ scattered around the ∞: the next head is a pure random draw,
+  /* ？ scattered around the 25: ordinary heads are a random draw,
      said with symbols only, no extra words */
   .chainQ{position:absolute;font-family:"Shippori Mincho B1",serif;
     font-weight:800;line-height:1;color:#ffe9c9;
@@ -862,7 +875,7 @@
     background:rgba(96,52,20,.72);font-size:clamp(13px,2.1vh,17px);
     font-weight:800;letter-spacing:.12em;color:#ffe9c9}
   .chainHeroBest b{color:#ffd76a;font-size:1.28em;font-variant-numeric:tabular-nums}
-  /* short landscape band: ∞ beside the text so nothing is squeezed out */
+  /* short landscape band: 25 beside the text so nothing is squeezed out */
   body.forceLand #chainHero,body.landShort #chainHero{
     flex-direction:row;gap:26px}
   body.forceLand .chainSym,body.landShort .chainSym{font-size:clamp(56px,20vh,92px)}
@@ -1030,8 +1043,6 @@
   #btnOtomo{color:#d8b7bc;border-color:rgba(190,150,155,.45)}
   #btnOtomo.on::after{background:#c98a94;box-shadow:none}
   #btnRecords{color:var(--kinari)}
-  #btnChain{color:var(--kinariDim)}
-  #btnChain.on{color:var(--gold);border-color:var(--gold);background:#2a2314;box-shadow:none}
   #rankTabs{border:1px solid var(--hair);background:var(--inkSoft);border-radius:3px}
   .rankTab{color:var(--kinariDim);border-radius:2px;letter-spacing:.22em;text-indent:.22em}
   .rankTab.on{background:var(--ember);color:#f6ead8;box-shadow:none}
@@ -1073,7 +1084,7 @@
   .dangerBtn{border:1px solid rgba(193,68,30,.55);border-radius:3px;
     background:rgba(40,18,10,.6);color:#d99a7e;letter-spacing:.08em}
 
-  /* ---- chain hero: centred ∞ + ？, flat gold, no glow ---- */
+  /* ---- chain hero: centred 25 + ？, flat gold, no glow ---- */
   #chainHero{background:radial-gradient(ellipse 74% 96% at 50% 48%,
     rgba(16,14,10,.92),rgba(12,10,8,.64) 60%,rgba(12,10,8,0) 100%)}
   .chainSym{color:var(--gold);text-shadow:0 4px 20px rgba(0,0,0,.75)}
@@ -1281,8 +1292,8 @@
   #startOv .questTag{display:none}
   .headBtn{border-color:transparent;background:transparent}
   #btnOtomo{color:var(--kinari)}
-  #btnChain.on{background:transparent}
-  #rankRow{margin-top:14px;min-height:34px}
+  #rankRow{margin-top:14px;min-height:34px;flex-wrap:wrap;
+    column-gap:16px;row-gap:2px}
   #rankTabs{border:0;background:transparent;padding:0;gap:30px;border-radius:0}
   .rankTab{padding:6px 4px;font-size:17px;letter-spacing:.3em;text-indent:0;
     box-shadow:inset 0 -1px 0 var(--hairSoft)}
@@ -1358,7 +1369,11 @@
     .headBtn svg{width:24px;height:24px}
     #rankRow{margin-top:10px;min-height:30px}
     .rankTab{font-size:15px;padding:5px 3px}
-    #btnHighRank{font-size:14px;padding:5px 3px}
+    /* four visible tabs （下位/上位/連続狩猟/マスター) need tighter
+       spacing to stay on one line at phone width */
+    #rankTabs.many{gap:11px}
+    #rankTabs.many .rankTab{font-size:13.5px}
+    #btnHighRank{font-size:13px;letter-spacing:.1em;padding:5px 3px}
     #monsterHead{margin-top:12px}
     #qName{font-size:clamp(26px,7.4vw,34px)}
     .dangerLine{margin-top:5px;font-size:13.5px}
@@ -1522,7 +1537,7 @@
   .chipIcon svg{width:16px;height:16px;fill:currentColor;display:block}
   #weaponChip.lowDef .chipIcon{color:#d98a6a}
 
-  /* ---- header: with the ∞ toggle present there are five icon
+  /* ---- header: with the icon buttons present there are five icon
      buttons; at phone width they used to run into the title text.
      Shrink title + buttons so the row always fits on one line. ---- */
   @media (max-width:640px){
@@ -1560,7 +1575,7 @@
 
   /* ================= quest flow: two screens =================
      ① monster select (model large, name / danger / 01/12 / list /
-     rank tabs / ∞) with 「次へ」 plus a direct departure carrying
+     rank tabs) with 「次へ」 plus a direct departure carrying
      the previous weapon for farming loops; ② weapon select per
      the front-hunter mock: 「武器を選ぶ」 heading + hairline, the
      hunter full-body facing the camera holding the selected
@@ -1645,9 +1660,9 @@
     white-space:nowrap}
   #btnDirectStart b{font-family:"Shippori Mincho B1",serif;font-size:19px;
     font-weight:800;letter-spacing:.06em;white-space:nowrap}
-  #btnNext{margin:0;min-height:64px;font-size:24px;cursor:pointer;
-    letter-spacing:.3em;text-indent:.3em}
-  #btnNext .chev{margin-left:.35em;letter-spacing:0;text-indent:0;opacity:.85}
+  #btnNext{margin:0;min-height:64px;font-size:22px;cursor:pointer;
+    letter-spacing:.12em;text-indent:.12em;white-space:nowrap}
+  #btnNext .chev{margin-left:.2em;letter-spacing:0;text-indent:0;opacity:.85}
   #btnDirectStart:disabled,#btnNext:disabled{opacity:.45;cursor:default}
   #btnWeaponBack:focus-visible,#btnDirectStart:focus-visible,
   #btnNext:focus-visible,#btnOtomoLink:focus-visible,
@@ -1680,7 +1695,7 @@
     #btnDirectStart .directIcon svg{width:23px;height:23px}
     #btnDirectStart small{font-size:10px;letter-spacing:.1em}
     #btnDirectStart b{font-size:16.5px}
-    #btnNext{min-height:58px;font-size:21px}
+    #btnNext{min-height:58px;font-size:17px}
   }
   /* short landscape: weapon panel splits — weapons + description on
      the left, もふまる + departure stacked on the right — so the
@@ -1732,7 +1747,7 @@
     <div class="barWrap" id="dualGaugeWrap"><div class="bar st"><i id="dualGaugeFill"></i><span id="dualGaugeLabel">連撃ゲージ</span></div></div>
     <div id="vitalRow">
       <span class="itemChip" id="weaponChip" aria-label="大剣 LV.1 防御力120"><span class="chipIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.2 15.6 15.4 3.2l4.6-1.2-1.2 4.6L8.4 18.8z"/><path d="M3.4 14.2l6.4 6.4-1.9 1.9-6.4-6.4z"/><path d="M4.6 18.6l1.6 1.6-2.9 2.9-1.6-1.6z"/></svg></span><span>LV.1</span><span class="chipIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2 20 5v6.2c0 5.2-3.4 8.9-8 10.6C7.4 20.1 4 16.4 4 11.2V5z"/><path d="M12 5.2 17.2 7v4.2c0 3.8-2.3 6.6-5.2 8-2.9-1.4-5.2-4.2-5.2-8V7z" fill="none" stroke="rgba(10,9,7,.55)" stroke-width="1.3"/></svg></span><span>120</span></span>
-      <span class="itemChip" id="chainChip">∞ 1頭目</span>
+      <span class="itemChip" id="chainChip">連続 1/25頭目</span>
     </div>
   </div>
   <div id="timerBox"><small id="timerLabel">QUEST TIME</small><div id="timer">5:00</div></div>
@@ -1787,7 +1802,6 @@
         <span class="questTag" id="questTag">討伐クエスト</span>
       </div>
       <div class="headBtns">
-        <button class="headBtn" id="btnChain" style="display:none" aria-label="連続狩猟（力尽きるまで連続討伐）" aria-pressed="false" title="連続狩猟"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 15.6c-2.1 0-3.6-1.6-3.6-3.6S5.5 8.4 7.6 8.4c3.1 0 5.7 7.2 8.8 7.2 2.1 0 3.6-1.6 3.6-3.6S18.5 8.4 16.4 8.4c-3.1 0-5.7 7.2-8.8 7.2z"/></svg></button>
         <button class="headBtn on" id="btnOtomo" aria-label="もふまる設定" title="もふまる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10.5 4.6 4.8 9 7.2M18.5 10.5l.9-5.7L15 7.2"/><ellipse cx="12" cy="14.2" rx="7" ry="5.8"/><circle class="fillDot" cx="9.2" cy="13.6" r="1.15"/><circle class="fillDot" cx="14.8" cy="13.6" r="1.15"/><path d="M10.9 16.6h2.2M12 16.6v1M2.8 15.2l3 .5M3.4 18l2.8-.6M21.2 15.2l-3 .5M20.6 18l-2.8-.6"/></svg></button>
         <button class="headBtn" id="btnWorkshop" aria-label="工房" title="工房"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 3.6 20.4 10.2 16.9 13.7 10.3 7.1z"/><path d="M10.3 7.1 8.2 5l2.1-2.1 3.5 3.5M11.6 12.4 4 20"/></svg></button>
         <button class="headBtn" id="btnRecords" aria-label="狩猟記録" title="記録"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M15 3v5.2L13 6.7l-2 1.5V3M9.2 12.4h5.6M9.2 15.8h5.6"/></svg></button>
@@ -1802,12 +1816,16 @@
       <i aria-hidden="true"></i>
       <div id="weaponTarget"></div>
     </div>
-    <!-- rank row: nothing before ヴェル・ボレス falls; then the unlock
-         button alone; once pressed it becomes the 下位/上位 tab -->
-    <div id="rankRow" style="display:none">
-      <div id="rankTabs" role="tablist" aria-label="クエストランク" hidden>
+    <!-- rank row: 下位 and 連続狩猟 (locked until 下位 ヴェル・ボレス
+         falls) are there from the start; once it falls the
+         上位クエスト解放 button joins the row, and pressing it
+         replaces it with the 上位 tab for good -->
+    <div id="rankRow">
+      <div id="rankTabs" role="tablist" aria-label="クエストランク">
         <button class="rankTab on" id="tabLow" role="tab" aria-selected="true">下位</button>
-        <button class="rankTab" id="tabHigh" role="tab" aria-selected="false">上位</button>
+        <button class="rankTab" id="tabHigh" role="tab" aria-selected="false" style="display:none">上位</button>
+        <button class="rankTab locked" id="tabChain" role="tab" aria-selected="false" aria-label="連続狩猟（未解放：下位のヴェル・ボレス討伐で解放）">🔒連続狩猟</button>
+        <button class="rankTab" id="tabMaster" role="tab" aria-selected="false" style="display:none">マスター</button>
       </div>
       <button id="btnHighRank" aria-label="上位クエスト解放">★★★ 上位クエスト解放</button>
     </div>
@@ -1830,17 +1848,17 @@
        (see .chainMode CSS / refreshMetaUI). Child of
        #detailWrap so it centres in the model band, clear of the
        monster strip below, and
-       the ？ ring around ∞ says the next head is random. -->
+       the ？ ring around 25 says ordinary heads are random. -->
   <div id="chainHero">
     <div class="chainSymWrap" aria-hidden="true">
       <span class="chainQ cq1">？</span><span class="chainQ cq2">？</span>
       <span class="chainQ cq3">？</span><span class="chainQ cq4">？</span>
       <span class="chainQ cq5">？</span>
-      <div class="chainSym">∞</div>
+      <div class="chainSym">25</div>
     </div>
     <div class="chainHeroText">
       <div class="chainHeroTitle">連続狩猟</div>
-      <div class="chainHeroLine">力尽きるまで連続討伐・全12種完全ランダム</div>
+      <div class="chainHeroLine" id="chainHeroLine">5頭ごとに強敵出現・25頭目の討伐でクリア</div>
       <div><span class="chainHeroBest" id="chainHeroBest"></span></div>
     </div>
   </div>
@@ -1897,7 +1915,7 @@
          previous weapon (farming loops), or go on to choose -->
     <div id="monsterBar">
       <button id="btnDirectStart" aria-label="前回の武器で直接出発する"></button>
-      <button class="bigBtn" id="btnNext">次へ<span class="chev" aria-hidden="true">›</span></button>
+      <button class="bigBtn" id="btnNext">武器を選択する<span class="chev" aria-hidden="true">›</span></button>
     </div>
   </div>
 </div>
@@ -2862,7 +2880,7 @@ var fill=new THREE.DirectionalLight(0x8fb4ff,.32);fill.position.set(30,18,34);sc
    Intensity is per-field (rimI); colour follows the field fill. */
 var rim=new THREE.DirectionalLight(0x9db8dd,.4);rim.position.set(-26,34,-48);scene.add(rim);
 
-/* ================= fields: 古代林 / 雪山 / 砂漠 =================
+/* ================= fields: 古代林 / 雪山 / 砂漠 / 城跡 / 廃墟 / 荒野 =================
    Each hunting ground has its own sky, light, ground texture, props and
    drifting particles — not just a colour tint. applyField() swaps them
    when a monster is selected. */
@@ -2909,7 +2927,36 @@ var FIELDS={
     ember:0xe09458,emberSize:.28,emberOpacity:.72,
     leaf:[0x322b30,0x3a3238,0x2a2428,0x443a3e],grass:0x40332a,grassVisible:false,
     rock:0x685c62,rock2:0x4e464e,stone:0x7a6a6e,trunk:0x3a2c24,
-    mountain:0x3a3242,capVisible:false,dirtOpacity:.96}
+    mountain:0x3a3242,capVisible:false,dirtOpacity:.96},
+  /* 黒焔の廃墟 （黒き飛竜）: a decadent ruined chapel under a spent
+     indigo sky -- no grass, no green. The darkness lives in the sky,
+     fog and silhouetted props; readability is bought back with a
+     mid-value ash-stone ground (lighter than the black wyvern, so it
+     silhouettes), pale moonlight as the key light, a warm mauve fill
+     on the hunter's side and the strongest rim of any field, so
+     monster / hunter / ground stay three separate values. */
+  ruin:{label:"黒焔の廃墟",
+    sky:["#0e0c18","#1e1830","#372a48","#5c3e52","#1e1622"],
+    fog:0x332a42,fogNear:44,fogFar:195,hemiSky:0xb8a8cc,hemiGround:0x4a3f4a,hemiI:1.12,
+    sun:0xd8ccf0,sunI:1.95,sunPos:[-46,52,-58],fill:0xc48aa0,fillI:.52,rimI:.98,
+    sprite:0xcbb8e8,spritePos:[-118,86,-168],spriteScale:76,exposure:1.28,
+    ember:0xb49ae0,emberSize:.26,emberOpacity:.66,
+    leaf:[0x2c2636,0x362e42,0x241f2e,0x403850],grass:0x3a3244,grassVisible:false,
+    rock:0x6a5f78,rock2:0x4e445e,stone:0x8a7d98,trunk:0x241e2c,
+    mountain:0x2e2840,capVisible:false,dirtOpacity:.97},
+  /* 荒野 （雷神・ゴウライガン）: a storm-lit wasteland, not the desert --
+     cracked dry earth instead of sand, dead trees and bleached bones
+     instead of cacti and dunes, grey-ochre storm sky overhead. The
+     ground stays mid-brown so the golden god and the hunter read. */
+  wasteland:{label:"荒野",
+    sky:["#2e3440","#4c4a42","#7a6a4e","#a8875a","#4a3c2c"],
+    fog:0x8a7554,fogNear:50,fogFar:210,hemiSky:0xd8c8a8,hemiGround:0x5c4a34,hemiI:1.05,
+    sun:0xf0d8a0,sunI:1.9,sunPos:[-54,58,-40],fill:0x9ab0c8,fillI:.34,rimI:.52,
+    sprite:0xe8d0a0,spritePos:[-140,96,-140],spriteScale:80,exposure:1.16,
+    ember:0xd8bc84,emberSize:.18,emberOpacity:.45,
+    leaf:[0x6a5c3a,0x7a6a42,0x5c4e32,0x8a7648],grass:0x8a7448,grassVisible:false,
+    rock:0x8a7458,rock2:0x66543e,stone:0xa08a68,trunk:0x4a3826,
+    mountain:0x6a563e,capVisible:false,dirtOpacity:.9}
 };
 var currentField="forest";
 var ENV={groups:{},leafMats:[],leafMeshes:[],grassMeshes:[],caps:[],
@@ -2984,7 +3031,7 @@ function applyField(name){
   }
   Object.keys(ENV.groups).forEach(function(k){ENV.groups[k].visible=(k===name)});
   ENV.leafMats.forEach(function(m,i){m.color.setHex(f.leaf[i%f.leaf.length])});
-  ENV.leafMeshes.forEach(function(m){m.visible=name!=="desert"&&name!=="castle"});
+  ENV.leafMeshes.forEach(function(m){m.visible=name!=="desert"&&name!=="castle"&&name!=="ruin"&&name!=="wasteland"});
   if(ENV.grassMat)ENV.grassMat.color.setHex(f.grass);
   ENV.grassMeshes.forEach(function(m){m.visible=f.grassVisible});
   if(ENV.rockMat)ENV.rockMat.color.setHex(f.rock);
@@ -3008,12 +3055,21 @@ function fieldTexture(kind,clearing){
   if(kind==="castle"){
     base=clearing?"#756354":"#5c4e44";
     cols=["#84705e","#68584c","#8c7864","#54463c","#927a62","#625248"];
+  }else if(kind==="ruin"){
+    /* ash-dusted chapel flagstones: deliberately mid-value, pale
+       enough that the black wyvern and the hunter read against it */
+    base=clearing?"#7d7080":"#655a6e";
+    cols=["#8a7d92","#6e6178","#978aa2","#5c5068","#a294ac","#71647e"];
   }else if(kind==="snow"){
     base=clearing?"#bccddb":"#cfdce6";
     cols=["#eef3f7","#dde7ee","#b4c8d8","#a2bacc","#e6edf2","#94aec2"];
   }else if(kind==="desert"){
     base=clearing?"#b08c56":"#c4a66c";
     cols=["#d8bc84","#bda066","#a8824c","#e2cc9c","#9c7642","#cbb078"];
+  }else if(kind==="wasteland"){
+    /* cracked dry earth: duller and darker than desert sand */
+    base=clearing?"#9a7c52":"#86683f";
+    cols=["#a8895c","#8a6c44","#b29668","#7a5e3a","#c0a878","#93754c"];
   }else{
     base=clearing?"#565c38":"#4e5c30";
     cols=clearing?["#524e30","#6e6a44","#48442a","#7a7450"]
@@ -3052,6 +3108,56 @@ function fieldTexture(kind,clearing){
       g.stroke();
     }
   }
+  if(kind==="ruin"){ /* cracked flagstones, ash drifts, violet seams
+                          where the black breath has soaked in */
+    g.strokeStyle="rgba(22,18,32,.55)";g.lineWidth=3;
+    for(var rs=0;rs<=W;rs+=64){
+      g.beginPath();g.moveTo(rs,0);g.lineTo(rs,W);g.stroke();
+      g.beginPath();g.moveTo(0,rs+((rs/64)%2)*32);g.lineTo(W,rs+((rs/64)%2)*32);g.stroke();
+    }
+    g.strokeStyle="rgba(16,13,26,.5)";g.lineWidth=3;
+    for(var rc=0;rc<22;rc++){
+      var rx2=rand(0,W),ry2=rand(0,W);g.beginPath();g.moveTo(rx2,ry2);
+      for(var rsg=0;rsg<5;rsg++){rx2+=rand(-46,46);ry2+=rand(-46,46);g.lineTo(rx2,ry2)}
+      g.stroke();
+    }
+    g.strokeStyle="rgba(138,90,255,.3)";g.lineWidth=2;
+    for(var rv=0;rv<9;rv++){
+      var vx=rand(0,W),vy=rand(0,W);g.beginPath();g.moveTo(vx,vy);
+      for(var vsg=0;vsg<4;vsg++){vx+=rand(-38,38);vy+=rand(-38,38);g.lineTo(vx,vy)}
+      g.stroke();
+    }
+    g.fillStyle="#c9bdd4"; /* settled ash */
+    for(var ra2=0;ra2<520;ra2++){
+      g.globalAlpha=rand(.12,.4);
+      g.beginPath();g.ellipse(rand(0,W),rand(0,W),rand(2,9),rand(1,4),rand(0,3),0,7);g.fill();
+    }
+    g.globalAlpha=1;
+  }
+  if(kind==="wasteland"){ /* polygonal mud cracks and pale dust */
+    g.strokeStyle="rgba(52,38,22,.62)";g.lineWidth=3;
+    for(var wc=0;wc<30;wc++){
+      var wx=rand(0,W),wy=rand(0,W),wa=rand(0,6.28);
+      g.beginPath();g.moveTo(wx,wy);
+      for(var wsg=0;wsg<6;wsg++){
+        wa+=rand(-.9,.9);wx+=Math.cos(wa)*rand(18,42);wy+=Math.sin(wa)*rand(18,42);
+        g.lineTo(wx,wy);
+      }
+      g.stroke();
+    }
+    g.strokeStyle="rgba(52,38,22,.4)";g.lineWidth=2;
+    for(var wc2=0;wc2<44;wc2++){
+      var wx2=rand(0,W),wy2=rand(0,W);
+      g.beginPath();g.moveTo(wx2,wy2);
+      g.lineTo(wx2+rand(-34,34),wy2+rand(-34,34));g.stroke();
+    }
+    g.fillStyle="#d8c49c";
+    for(var wd=0;wd<380;wd++){
+      g.globalAlpha=rand(.1,.34);
+      g.beginPath();g.ellipse(rand(0,W),rand(0,W),rand(2,10),rand(1,4),rand(0,3),0,7);g.fill();
+    }
+    g.globalAlpha=1;
+  }
   if(kind==="desert"){ /* wind ripples */
     g.strokeStyle="rgba(146,104,52,.4)";g.lineWidth=2;
     for(var d2=0;d2<46;d2++){
@@ -3068,7 +3174,7 @@ function fieldTexture(kind,clearing){
   return t;
 }
 (function buildEnv(){
-  ["forest","snow","desert","castle"].forEach(function(k){
+  ["forest","snow","desert","castle","ruin","wasteland"].forEach(function(k){
     ENV.groups[k]=new THREE.Group();scene.add(ENV.groups[k]);
   });
   ensureFieldTex("forest");
@@ -3485,6 +3591,250 @@ function fieldTexture(kind,clearing){
       mesh(g,new THREE.CylinderGeometry(.05,.13,2.4,6),wallDark,p[0]+.8,4.3,p[1],0,0,-.85);
       mesh(g,new THREE.CylinderGeometry(.04,.11,2.0,6),wallDark,p[0]-.7,4.6,p[1]+.3,.5,0,.8);
       colliders.push({x:p[0],z:p[1],r:.7,h:5,field:"castle"});
+    });
+  })();
+
+  /* ---------- 黒焔の廃墟 props: a ruined chapel （黒き飛竜） ----------
+     Broken colonnades and a shattered rose window ring the ash
+     flagstones; dead trees, toppled statues and violet braziers
+     stand inside. Props stay dark silhouettes, but capitals, ash
+     drifts and crystal shards catch the moonlight so the arena
+     floor never merges with the monster or the hunter. */
+  (function ruinProps(){
+    var g=ENV.groups.ruin;
+    var stoneM=new THREE.MeshStandardMaterial({color:0x5c526e,roughness:.95,flatShading:true});
+    var stoneDark=new THREE.MeshStandardMaterial({color:0x3e364e,roughness:.97,flatShading:true});
+    var paleM=new THREE.MeshStandardMaterial({color:0x9a8cae,roughness:.9,flatShading:true});
+    var silM=new THREE.MeshStandardMaterial({color:0x2c263e,roughness:1,flatShading:true});
+    var ashM=new THREE.MeshStandardMaterial({color:0xa89ab4,roughness:1,flatShading:true});
+    var glassM=new THREE.MeshBasicMaterial({color:0x8a5aff,transparent:true,opacity:.3,
+      side:THREE.DoubleSide});
+    var bannerM=new THREE.MeshStandardMaterial({color:0x3a1f52,roughness:.95,flatShading:true,
+      emissive:0x1c0c30,emissiveIntensity:.8,side:THREE.DoubleSide});
+    var crystalM=new THREE.MeshStandardMaterial({color:0x6a3aff,roughness:.25,metalness:.1,
+      flatShading:true,transparent:true,opacity:.92,emissive:0x4a1eaa,emissiveIntensity:.85});
+    ENV.ruinFlames=[];ENV.ruinBanners=[];
+    /* shattered rose window looming behind the wyvern's ground */
+    var rose=new THREE.Group();rose.position.set(0,13.5,-54);g.add(rose);
+    var ring=mesh(rose,new THREE.TorusGeometry(6.2,.5,8,28),stoneM,0,0,0);
+    ring.castShadow=false;
+    var glass=mesh(rose,new THREE.CircleGeometry(5.9,28),glassM,0,0,-.15);
+    glass.castShadow=false;glass.receiveShadow=false;
+    for(var sp=0;sp<6;sp++){
+      if(sp===2)continue; /* a spoke long fallen */
+      var spoke=mesh(rose,new THREE.BoxGeometry(.42,11.6,.3),stoneDark,0,0,0,0,0,sp*Math.PI/6);
+      spoke.castShadow=false;
+    }
+    var hub=mesh(rose,new THREE.CylinderGeometry(1.05,1.05,.5,10),paleM,0,0,.1,Math.PI/2,0,0);
+    hub.castShadow=false;
+    /* the broken chapel wall carrying it, and two snapped spires */
+    [[-9.5,10.5],[9.5,13]].forEach(function(p){
+      var wall=mesh(g,new THREE.BoxGeometry(4.6,p[1],2.2),stoneDark,p[0],p[1]/2,-54);
+      wall.castShadow=false;
+      var cap=mesh(g,new THREE.BoxGeometry(5.2,.8,2.8),paleM,p[0],p[1]+.4,-54,0,0,p[0]<0?.09:-.06);
+      cap.castShadow=false;
+    });
+    [[-19,21],[20,16]].forEach(function(p,si){
+      var tower=mesh(g,new THREE.CylinderGeometry(2.5,3.3,p[1],9),silM,p[0],p[1]/2,-58);
+      tower.castShadow=false;tower.receiveShadow=false;
+      var spire=mesh(g,CONE_G,stoneDark,p[0]+(si?1.1:-.8),p[1]+2.6,-58,0,0,si?.5:-.38,2.6,6.4,2.6);
+      spire.castShadow=false;
+      var win=mesh(g,new THREE.BoxGeometry(.7,2.2,.2),
+        new THREE.MeshBasicMaterial({color:0xb46aff}),p[0],p[1]*.62,-54.9);
+      win.castShadow=false;win.receiveShadow=false;
+    });
+    /* broken colonnade ringing the arena: paired columns, some
+       lintels fallen or hanging by one end, tattered banners */
+    for(var ci2=0;ci2<9;ci2++){
+      var ca2=ci2/9*Math.PI*2+.32,cr2=45.5;
+      var cx2=Math.cos(ca2)*cr2,cz2=Math.sin(ca2)*cr2;
+      var tx=-Math.sin(ca2),tz=Math.cos(ca2);
+      var h1=ci2%3===1?4.6:8.6,h2=ci2%4===2?5.4:8.6;
+      [-3.1,3.1].forEach(function(off,side){
+        var hh=side?h2:h1;
+        var col=mesh(g,new THREE.CylinderGeometry(.72,.92,hh,9),
+          side?stoneDark:stoneM,cx2+tx*off,hh/2,cz2+tz*off);
+        col.castShadow=false;
+        var cap2=mesh(g,new THREE.BoxGeometry(1.9,.6,1.9),paleM,
+          cx2+tx*off,hh+.3,cz2+tz*off,0,-ca2,0);
+        cap2.castShadow=false;
+        var base2=mesh(g,new THREE.BoxGeometry(2.1,.7,2.1),stoneDark,
+          cx2+tx*off,.35,cz2+tz*off,0,-ca2,0);
+        base2.castShadow=false;
+      });
+      if(h1>8&&h2>8){
+        var lintel=mesh(g,new THREE.BoxGeometry(8.4,.85,1.25),stoneM,
+          cx2,9.55,cz2,0,-ca2+Math.PI/2,ci2%2?.045:-.03);
+        lintel.castShadow=false;
+        if(ci2%2===0){
+          var banner=mesh(g,new THREE.BoxGeometry(1.25,3.1,.06),bannerM,
+            cx2-Math.cos(ca2)*.85,7.5,cz2-Math.sin(ca2)*.85);
+          banner.lookAt(0,7.5,0);banner.castShadow=false;
+          ENV.ruinBanners.push({m:banner,ry:banner.rotation.y,phase:ci2*1.9});
+        }
+      }else if(ci2%2===1){ /* lintel crashed to the flagstones */
+        var fallen=mesh(g,new THREE.BoxGeometry(7.6,.85,1.25),stoneDark,
+          cx2-Math.cos(ca2)*3.4,.45,cz2-Math.sin(ca2)*3.4,.06,-ca2+Math.PI/2+.35,.05);
+        fallen.castShadow=false;
+      }
+    }
+    /* distant ruined chapels: silhouettes with a violet window or two */
+    [[-78,-44,26],[72,-58,21],[-88,30,18],[84,42,24],[-30,86,17],[44,80,20]].forEach(function(p,ki){
+      var nave=mesh(g,new THREE.BoxGeometry(13,p[2]*.62,10),silM,p[0],p[2]*.31-1,p[1],0,ki*.7,0);
+      nave.castShadow=false;nave.receiveShadow=false;
+      var roof2=mesh(g,CONE_G,silM,p[0],p[2]*.62+3.4,p[1],0,ki*.7+.78,0,9.5,7.5,9.5);
+      roof2.castShadow=false;roof2.receiveShadow=false;
+      var len=Math.hypot(p[0],p[1])||1;
+      var win2=mesh(g,new THREE.BoxGeometry(1.1,3.2,.2),
+        new THREE.MeshBasicMaterial({color:ki%2?0x8a5aff:0xd8b4ff}),
+        p[0]-p[0]/len*6.4,p[2]*.36,p[1]-p[1]/len*6.4);
+      win2.lookAt(0,p[2]*.36,0);win2.castShadow=false;win2.receiveShadow=false;
+    });
+    /* violet braziers pooling light on the stones */
+    var ironM=new THREE.MeshStandardMaterial({color:0x2a2434,roughness:.6,metalness:.55,flatShading:true});
+    var flameM=new THREE.MeshBasicMaterial({color:0x8a5aff});
+    var flameCoreM=new THREE.MeshBasicMaterial({color:0xe4ccff});
+    [[-21,-18],[21,-18],[-21,18],[21,18]].forEach(function(p,bi){
+      mesh(g,new THREE.CylinderGeometry(.14,.3,1.5,7),ironM,p[0],.75,p[1]);
+      mesh(g,new THREE.CylinderGeometry(.95,.42,.55,9),ironM,p[0],1.72,p[1]);
+      var flame=mesh(g,CONE_G,flameM,p[0],2.55,p[1],0,0,0,.62,1.35,.62);
+      flame.castShadow=false;flame.receiveShadow=false;
+      var fcore=mesh(g,CONE_G,flameCoreM,p[0],2.42,p[1],0,0,0,.34,.9,.34);
+      fcore.castShadow=false;fcore.receiveShadow=false;
+      var blight=new THREE.PointLight(0x9a6aff,15,19,1.6);
+      blight.position.set(p[0],2.8,p[1]);g.add(blight);
+      ENV.ruinFlames.push({flame:flame,core:fcore,light:blight,phase:bi*2.3});
+      colliders.push({x:p[0],z:p[1],r:.85,h:2.1,field:"ruin"});
+    });
+    /* toppled statue and fallen column drums inside the arena */
+    mesh(g,new THREE.BoxGeometry(2.6,1.5,2.6),stoneDark,-19,.75,17,0,.5,0);
+    mesh(g,CONE_G,paleM,-16.8,.85,15.2,0,.5,Math.PI/2-.14,1.05,4.6,1.05);
+    mesh(g,SPHERE,paleM,-14.2,.72,13.6,0,0,0,.72,.82,.72);
+    colliders.push({x:-17.5,z:15.8,r:2.0,h:1.7,field:"ruin"});
+    [[23,7,.7],[-9,-29,1.2],[16,-26,.2]].forEach(function(p){
+      mesh(g,new THREE.CylinderGeometry(.85,.85,3.4,10),stoneM,p[0],.85,p[1],0,p[2],Math.PI/2);
+      mesh(g,new THREE.CylinderGeometry(.8,.8,1.6,10),paleM,
+        p[0]+Math.cos(p[2])*2.6,.8,p[1]-Math.sin(p[2])*2.6,0,p[2]+.4,Math.PI/2);
+      colliders.push({x:p[0],z:p[1],r:1.7,h:1.8,field:"ruin"});
+    });
+    /* black-breath crystal clusters glowing at the edges */
+    [[-27,-9],[28,-15],[-14,30],[30,24]].forEach(function(p){
+      for(var k=0;k<5;k++){
+        var cs=rand(.7,2.1);
+        var cry=mesh(g,CONE_G,crystalM,p[0]+rand(-.9,.9),cs*.42,p[1]+rand(-.9,.9),
+          rand(-.32,.32),rand(0,3),rand(-.32,.32),cs*.3,cs,cs*.3);
+        cry.castShadow=false;
+      }
+      colliders.push({x:p[0],z:p[1],r:1.15,h:2.0,field:"ruin"});
+    });
+    /* charred dead trees, more twisted than the castle's */
+    [[-31,4],[32,-4],[-22,28],[25,30],[-6,-34]].forEach(function(p,ti){
+      mesh(g,new THREE.CylinderGeometry(.15,.44,5.2,7),stoneDark,p[0],2.6,p[1],.07,0,.11);
+      mesh(g,new THREE.CylinderGeometry(.04,.13,2.7,6),stoneDark,p[0]+.95,4.8,p[1],0,0,-.9);
+      mesh(g,new THREE.CylinderGeometry(.03,.11,2.3,6),stoneDark,p[0]-.8,5.2,p[1]+.3,.5,0,.85);
+      mesh(g,new THREE.CylinderGeometry(.03,.09,1.9,6),stoneDark,p[0]+.3,5.5,p[1]-.6,-.7,0,-.4);
+      if(ti<4)colliders.push({x:p[0],z:p[1],r:.7,h:5,field:"ruin"});
+    });
+    /* pale ash drifts and rubble: light patches that keep the
+       floor's value up where the fighting happens */
+    for(var ad=0;ad<22;ad++){
+      var aa=rand(0,Math.PI*2),ar=rand(9,37),as=rand(1.6,4.4);
+      var drift=mesh(g,SPHERE,ashM,Math.cos(aa)*ar,-as*.34,Math.sin(aa)*ar,
+        0,rand(0,3),0,as,as*.4,as*.72);
+      drift.castShadow=false;
+    }
+    for(var rb2=0;rb2<26;rb2++){
+      var ra3=rand(0,Math.PI*2),rr3=rand(16,40),rs3=rand(.5,1.6);
+      var rub2=mesh(g,new THREE.DodecahedronGeometry(rs3,0),rb2%2?stoneM:stoneDark,
+        Math.cos(ra3)*rr3,rs3*.35,Math.sin(ra3)*rr3,rand(0,3),rand(0,3),0);
+      rub2.scale.y=rand(.55,.95);
+    }
+  })();
+
+  /* ---------- 荒野 props: a storm wasteland （雷神・ゴウライガン） ----------
+     Dead trees, bleached bones, standing stones and dry scrub on
+     cracked earth; flat mesas close the horizon. No cacti, no
+     dunes -- this is not the desert the ordinary ゴウライガン haunts. */
+  (function wastelandProps(){
+    var g=ENV.groups.wasteland;
+    var deadM=new THREE.MeshStandardMaterial({color:0x4a3826,roughness:1,flatShading:true});
+    var boneM=new THREE.MeshStandardMaterial({color:0xe4d8bc,roughness:.92,flatShading:true});
+    var stoneM=new THREE.MeshStandardMaterial({color:0x8a7458,roughness:.97,flatShading:true});
+    var stoneDark=new THREE.MeshStandardMaterial({color:0x66543e,roughness:.97,flatShading:true});
+    var dryM=new THREE.MeshStandardMaterial({color:0x9a7c46,roughness:1,flatShading:true});
+    var mesaM=new THREE.MeshStandardMaterial({color:0x75603f,roughness:1,flatShading:true});
+    function deadTree(x,z,s,collide){
+      mesh(g,new THREE.CylinderGeometry(.14*s,.44*s,4.8*s,7),deadM,x,2.4*s,z,.06,0,.1);
+      mesh(g,new THREE.CylinderGeometry(.04*s,.13*s,2.6*s,6),deadM,x+.9*s,4.4*s,z,0,0,-.88);
+      mesh(g,new THREE.CylinderGeometry(.03*s,.11*s,2.2*s,6),deadM,x-.75*s,4.8*s,z+.3*s,.5,0,.82);
+      mesh(g,new THREE.CylinderGeometry(.03*s,.09*s,1.8*s,6),deadM,x+.25*s,5.1*s,z-.55*s,-.7,0,-.38);
+      mesh(g,new THREE.CylinderGeometry(.05*s,.16*s,1.5*s,6),deadM,x-.5*s,.5*s,z+.4*s,.9,0,.7);
+      if(collide)colliders.push({x:x,z:z,r:.7*s,h:5*s,field:"wasteland"});
+    }
+    deadTree(-27,-8,1.15,true);deadTree(29,-16,1.0,true);
+    deadTree(-20,28,1.05,true);deadTree(26,29,.9,true);
+    /* a lightning-split tree, the crack still faintly glowing */
+    deadTree(-33,12,1.35,false);
+    var scar=mesh(g,new THREE.BoxGeometry(.14,3.6,.14),
+      new THREE.MeshBasicMaterial({color:0xffd76a}),-32.7,2.9,12.25,0,0,.1);
+    scar.castShadow=false;scar.receiveShadow=false;
+    for(var dt2=0;dt2<14;dt2++){
+      var da2=rand(0,Math.PI*2),dr2=rand(48,96);
+      deadTree(Math.cos(da2)*dr2,Math.sin(da2)*dr2,rand(1.1,2.1),false);
+    }
+    /* bleached ribcage of some older beast, half sunk in the dust */
+    mesh(g,new THREE.CylinderGeometry(.16,.16,6.4,7),boneM,-18,.55,-22,0,-.5,Math.PI/2);
+    for(var rb3=0;rb3<6;rb3++){
+      var off3=-2.5+rb3;
+      mesh(g,new THREE.TorusGeometry(1.9-Math.abs(rb3-2.5)*.26,.1,6,16,Math.PI),boneM,
+        -18+Math.cos(-.5)*off3,.08,-22+Math.sin(-.5)*off3,0,-.5+Math.PI/2,0);
+    }
+    colliders.push({x:-18,z:-22,r:2.1,h:1.9,field:"wasteland"});
+    /* skull with one horn snapped */
+    mesh(g,SPHERE,boneM,22,.7,20,0,-.7,0,.95,.75,1.25);
+    mesh(g,new THREE.BoxGeometry(.78,.46,1.3),boneM,21.3,.42,20.8,0,-.7,0);
+    mesh(g,CONE_G,boneM,22.8,1.4,19.4,-.7,0,-.5,.15,1.3,.15);
+    mesh(g,CONE_G,boneM,21.4,1.15,19.1,-.7,0,.5,.14,.6,.14);
+    colliders.push({x:22,z:20,r:1.3,h:1.5,field:"wasteland"});
+    /* standing stones and tilted slabs */
+    [[-30,20,4.6,.16],[32,6,3.8,-.2],[14,-31,5.2,.1],[-12,-32,3.4,-.14]].forEach(function(p){
+      mesh(g,new THREE.BoxGeometry(1.7,p[2],.85),stoneM,p[0],p[2]/2-.3,p[1],p[3],rand(0,3),.06);
+      colliders.push({x:p[0],z:p[1],r:1.25,h:p[2],field:"wasteland"});
+    });
+    /* dry scrub and tumbleweed */
+    for(var b3=0;b3<34;b3++){
+      var ba3=rand(0,Math.PI*2),br3=rand(14,40);
+      mesh(g,CONE_G,dryM,Math.cos(ba3)*br3,.3,Math.sin(ba3)*br3,
+        rand(-.35,.35),rand(0,3),rand(-.35,.35),rand(.55,1.05),rand(.5,.85),rand(.55,1.05));
+    }
+    var weedM=new THREE.MeshStandardMaterial({color:0xb2965e,roughness:1,
+      flatShading:true,wireframe:true});
+    [[-14,12],[18,-12],[8,27],[-25,-26]].forEach(function(p){
+      var weed=mesh(g,new THREE.SphereGeometry(rand(.55,.85),7,6),weedM,p[0],.6,p[1]);
+      weed.castShadow=false;
+    });
+    /* cracked-earth plates and rubble */
+    for(var pl=0;pl<20;pl++){
+      var pa3=rand(0,Math.PI*2),pr3=rand(8,38),ps3=rand(1.4,3.4);
+      var plate=mesh(g,new THREE.CylinderGeometry(ps3,ps3*1.06,.16,7),
+        pl%2?stoneM:stoneDark,Math.cos(pa3)*pr3,.05,Math.sin(pa3)*pr3,
+        rand(-.05,.05),rand(0,3),rand(-.05,.05));
+      plate.castShadow=false;
+    }
+    for(var rb4=0;rb4<24;rb4++){
+      var ra4=rand(0,Math.PI*2),rr4=rand(16,41),rs4=rand(.5,1.6);
+      var rub3=mesh(g,new THREE.DodecahedronGeometry(rs4,0),rb4%2?stoneM:stoneDark,
+        Math.cos(ra4)*rr4,rs4*.35,Math.sin(ra4)*rr4,rand(0,3),rand(0,3),0);
+      rub3.scale.y=rand(.55,.95);
+    }
+    /* flat-topped mesas on the horizon */
+    [[-86,-52,26,17],[78,-64,32,21],[-96,34,24,14],[92,48,28,18],[4,-104,38,23],[-44,92,26,15]].forEach(function(p){
+      var mesa=mesh(g,new THREE.CylinderGeometry(p[2]*.72,p[2],p[3],8),mesaM,
+        p[0],p[3]/2-1.5,p[1],0,rand(0,3),0);
+      mesa.castShadow=false;mesa.receiveShadow=false;
+      var cap3=mesh(g,new THREE.CylinderGeometry(p[2]*.78,p[2]*.78,1.4,8),stoneDark,
+        p[0],p[3]-1.2,p[1],0,rand(0,3),0);
+      cap3.castShadow=false;cap3.receiveShadow=false;
     });
   })();
 })();
@@ -4063,15 +4413,18 @@ function forearmFin(leg,side,opts){
 /* ---------- ヴォルレウス: classic wyvern, digitigrade biped,
    broad bat wings, poison-spike tail club. The azure subspecies
    is longer-horned and narrower-winged, not just recoloured. --- */
-function buildVolreus(sub){
-  var P=sub?{main:0x376da3,dark:0x284f7a,light:0x4a8ac0,belly:0xe3d3a4,
+function buildVolreus(variant){
+  var sub=variant===true||variant==="sub",black=variant==="black";
+  var P=black?{main:0x322c40,dark:0x1f1b2c,light:0x453d5c,belly:0x6a6078,
+             horn:0xcfc4e8,mem:0x3a2a58,memEm:0x2c1450,memBroken:0x2a2138,headBroken:0x241e33}
+        :sub?{main:0x376da3,dark:0x284f7a,light:0x4a8ac0,belly:0xe3d3a4,
              horn:0xf0e2b8,mem:0xe8cf8a,memEm:0x5a4a14,memBroken:0xa8945e,headBroken:0x305a82}
            :{main:0xb03a22,dark:0x7c2a18,light:0xc8552e,belly:0xd9bd8a,
              horn:0xe6dcc2,mem:0xd88a52,memEm:0x662a0c,memBroken:0x9a5a38,headBroken:0x8c2b1c};
   var matRed=M(P.main,.72),matRedDark=M(P.dark,.78),matRedLight=M(P.light,.68),
       matBelly=M(P.belly,.9),matHorn=M(P.horn,.55),matClaw=M(0x2b2118,.5),
       matTeeth=M(0xf5eedd,.4);
-  var group=new THREE.Group();group.scale.setScalar(sub?1.15:1.12);
+  var group=new THREE.Group();group.scale.setScalar(sub||black?1.15:1.12);
   var body=new THREE.Group();group.add(body);
   var refs={};
   /* torso: chest swell, tucked waist, hip swell, one loft */
@@ -4094,7 +4447,7 @@ function buildVolreus(sub){
   });
   bellyScutes(body,matBelly,
     [[1.86,1.72],[1.72,1.08],[1.66,.44],[1.64,-.2],[1.66,-.84],[1.74,-1.48]],1.62);
-  var spikeLen=sub?1.12:1;
+  var spikeLen=black?1.34:sub?1.12:1;
   dorsalRow(body,matRedDark,"spike",
     [[3.62,1.55,.78],[3.72,.95,.92],[3.7,.32,1.0],[3.6,-.32,.94],
      [3.52,-.96,.86],[3.46,-1.58,.76],[3.36,-2.16,.62]].map(function(p){
@@ -4126,17 +4479,17 @@ function buildVolreus(sub){
     {p:[0,-.06,1.55],rx:.22,ry:.22,ridge:.2}
   ],11,headMat,{capStart:.26,capEnd:.16});
   for(var cf=0;cf<3;cf++) /* crest blades sweeping off the skull */
-    plate(head,matRedDark,0,.52-cf*.09,-.38-cf*.3,.17,(sub?1.05:.85)-cf*.16,.8-cf*.1,-.78,0,0);
+    plate(head,matRedDark,0,.52-cf*.09,-.38-cf*.3,.17,(black?1.28:sub?1.05:.85)-cf*.16,.8-cf*.1,-.78,0,0);
   plate(head,matRedDark,0,.3,1.02,.5,.34,.85,-.3,0,0);                 /* nose ridge */
   tube(head,[[0,.3,1.2],[0,.52,1.4],[0,.64,1.54]],matRedDark,
     {r0:.09,r1:.01,seg:5,sides:7,sx:.75});                            /* nose horn */
   blob(head,matClaw,.15,.1,1.58,.075,.06,.09,0,0,0,3);
   blob(head,matClaw,-.15,.1,1.58,.075,.06,.09,0,0,0,4);
   browPlates(head,matRedDark,.4,.38,.42,.46,.8);
-  eyePair(head,refs,0xffc21f,0xcc7a00,.45,.2,.55,.105);
+  eyePair(head,refs,black?0xff3a5a:0xffc21f,black?0xaa0e2e:0xcc7a00,.45,.2,.55,.105);
   [1,-1].forEach(function(sd){
     var horn=tube(head,[[sd*.34,.46,-.42],[sd*.52,.72,-1.05],
-                        [sd*.58,.8,-1.78*(sub?1.16:1)]],matHorn,
+                        [sd*.58,.8,-1.78*(black?1.3:sub?1.16:1)]],matHorn,
       {r0:.145,r1:.01,seg:8,sides:8,rings:5,ringAmp:.09,sx:.85,sy:1.1});
     if(sd>0)refs.hornR=horn;
     tube(head,[[sd*.5,.18,-.4],[sd*.72,.32,-.95],[sd*.8,.36,-1.34]],matHorn,
@@ -4148,13 +4501,13 @@ function buildVolreus(sub){
   });
   teethRow(head,matTeeth,{x:.3,y:-.34,z0:.35,z1:1.3,n:6,len:.27,r:.05,fang:.44});
   jawSculpt(head,refs,{y:-.34,z:-.25,w:.56,len:1.8,mat:matRedDark,teethMat:matTeeth});
-  var glow=add(head,SPH,new THREE.MeshBasicMaterial({color:0xffa028,transparent:true,opacity:.95}),
+  var glow=add(head,SPH,new THREE.MeshBasicMaterial({color:black?0x9a5aff:0xffa028,transparent:true,opacity:.95}),
     0,-.18,.95,0,0,0,.001);
   glow.castShadow=false;refs.mouthGlow=glow;
-  var mouthLight=new THREE.PointLight(0xff7a20,0,13,1.4);mouthLight.position.set(0,-.1,1.3);
+  var mouthLight=new THREE.PointLight(black?0x8a4aff:0xff7a20,0,13,1.4);mouthLight.position.set(0,-.1,1.3);
   head.add(mouthLight);refs.mouthLight=mouthLight;
   /* wings */
-  var wingOpts={x:1.05,y:3.25,z:.55,scale:1,span:sub?1.06:1,chord:sub?.9:1.06,
+  var wingOpts={x:1.05,y:3.25,z:.55,scale:1,span:black?1.14:sub?1.06:1,chord:black?.92:sub?.9:1.06,
     scallop:.82,armThick:1.05,mem:P.mem,memEm:P.memEm,bone:matRed,
     boneDark:matRedDark,claw:matClaw};
   refs.wingR=sculptWing(body,1,wingOpts);
@@ -4177,7 +4530,7 @@ function buildVolreus(sub){
       {p:[0,.58,-3.92],rx:.2,ry:.19,ridge:.2}
     ],
     tipFn:function(tip){
-      var cs=sub?1.18:1;
+      var cs=black?1.34:sub?1.18:1;
       loft(tip,[
         {p:[0,-.02,.28],rx:.24*cs,ry:.22*cs},
         {p:[0,0,-.25],rx:.4*cs,ry:.36*cs,ridge:.2},
@@ -4208,15 +4561,18 @@ function buildVolreus(sub){
 /* ---------- ライガン: knuckle-walking ape. Barrel torso, huge
    forearms, layered mane tufts. 激昂個体 is black-furred with a
    bigger mane and longer horns. ---------- */
-function buildRaigan(furious){
-  var P=furious?{fur:0x4e3f34,furDark:0x362a22,face:0x2c221c,belly:0x63503f,
+function buildRaigan(variant){
+  var god=variant==="god",furious=variant===true||variant==="furious"||god;
+  var P=god?{fur:0xd8a028,furDark:0xa87818,face:0x8a5c14,belly:0xf2d488,
+                 mane:0xffd76a,maneEm:0xa86a00,furEnraged:0xe8b038,head:0xa87818}
+        :furious?{fur:0x4e3f34,furDark:0x362a22,face:0x2c221c,belly:0x63503f,
                  mane:0xffc21f,maneEm:0x8a5200,furEnraged:0x5c4430,head:0x362a22}
                :{fur:0x8a6a3a,furDark:0x5d4526,face:0x3a2c1e,belly:0xc9a876,
                  mane:0xd8b36a,maneEm:0x000000,furEnraged:0xa87f42,head:0x5d4526};
   var fur=M(P.fur,.95),furDark=M(P.furDark,.95),face=M(P.face,.85),
       maneMat=M(P.mane,.9),horn=M(0xe6dcc2,.5),claw=M(0x3c2e20,.5),teeth=M(0xf5eedd,.4);
   maneMat.emissive=new THREE.Color(P.maneEm);
-  var group=new THREE.Group();group.scale.setScalar(furious?1.12:1.08);
+  var group=new THREE.Group();group.scale.setScalar(god?1.344:furious?1.12:1.08);
   var body=new THREE.Group();group.add(body);
   body.scale.set(1.09,.93,1); /* posture: proportions carry the species */
   var refs={};
@@ -4234,7 +4590,7 @@ function buildRaigan(furious){
     blob(body,fur,sd*.98,1.95,-1.5,.5,.78,.8,.1,0,sd*.2,sd*4+3);         /* hip */
   });
   /* mane: two layers of swept tufts around the shoulders */
-  var maneLen=furious?1.38:1.15;
+  var maneLen=god?1.6:furious?1.38:1.15;
   for(var layer=0;layer<2;layer++){
     var cnt=layer?13:16,rad=layer?1.02:1.18,zz=layer?.58:.98;
     for(var i=0;i<cnt;i++){
@@ -4270,7 +4626,7 @@ function buildRaigan(furious){
   eyePair(head,refs,0xff5a2a,0xcc2200,.31,.2,.5,.09);
   [1,-1].forEach(function(sd){
     var h=tube(head,[[sd*.5,.55,-.1],[sd*.95,.86,-.36],
-                     [sd*1.26,1.06,-.88*(furious?1.2:1)]],horn,
+                     [sd*1.26,1.06,-.88*(god?1.42:furious?1.2:1)]],horn,
       {r0:.16,r1:.01,seg:8,sides:8,rings:4,ringAmp:.09,sx:.85,sy:1.1});
     if(sd>0)refs.hornR=h;
     tube(head,[[sd*.62,.74,-.3],[sd*1.0,1.14,-.72]],horn,
@@ -4724,8 +5080,14 @@ function buildTigaros(){
    plate armour, hellfire core framed in the chest, vast tattered
    wings, crown of horns. オリジン is taller-crested and cleaner-
    winged, not just white. ---------- */
-function buildVelBores(origin){
-  var P=origin?{hide:0xffffff,hideDark:0xd9d2ca,plate:0xffffff,belly:0xffffff,
+function buildVelBores(variant){
+  var origin=variant===true||variant==="origin",exitus=variant==="exitus";
+  var P=exitus?{hide:0x2a2438,hideDark:0x1a1626,plate:0x4a3e66,belly:0x6a5f7a,
+                horn:0xcfc4e8,claw:0x8a7aa8,core:0x8a3aff,coreEm:0x5a14cc,
+                coreLight:0x9a5aff,mem:0x2c1e4a,memEm:0x3a1470,
+                memEnraged:0x3d2870,memEmEnraged:0x6a24c8,memBroken:0x241c36,
+                headBroken:0x201a30,eye:0xb46aff,eyeEm:0x7a24e8,mouth:0x9a5aff}
+        :origin?{hide:0xffffff,hideDark:0xd9d2ca,plate:0xffffff,belly:0xffffff,
                 horn:0xe2d2ae,claw:0x9a8a80,core:0xff2a3a,coreEm:0xcc0e22,
                 coreLight:0xff4a5a,mem:0xffffff,memEm:0x5c1c26,
                 memEnraged:0xfff2ee,memEmEnraged:0xa81e2e,memBroken:0xd8c4be,
@@ -4735,11 +5097,11 @@ function buildVelBores(origin){
                 coreLight:0xff7a36,mem:0xc24428,memEm:0x7c2410,
                 memEnraged:0xe85a30,memEmEnraged:0xa83a14,memBroken:0xa85642,
                 headBroken:0x7c5858,eye:0xffb03a,eyeEm:0xdd5500,mouth:0xff6a26};
-  var hide=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.07}),
+  var hide=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:exitus?{metalness:.1,emissive:0x14101f}:{metalness:.07}),
       hideDark=M(P.hideDark,.7,origin?{metalness:.08,emissive:0x4c4742}:{metalness:.05}),
-      plateMat=M(P.plate,.5,{metalness:origin?.35:.2}),belly=M(P.belly,.9),
+      plateMat=M(P.plate,.5,{metalness:origin||exitus?.35:.2}),belly=M(P.belly,.9),
       horn=M(P.horn,.5),claw=M(P.claw,.45),teeth=M(0xf5eedd,.4);
-  var group=new THREE.Group();group.scale.setScalar(origin?1.38:1.3);
+  var group=new THREE.Group();group.scale.setScalar(origin||exitus?1.38:1.3);
   var body=new THREE.Group();group.add(body);
   body.scale.set(1.05,1.06,1.02); /* posture: proportions carry the species */
   var refs={};
@@ -4794,7 +5156,7 @@ function buildVelBores(origin){
   bellyScutes(neck,belly,[[-.58,-.08],[-.24,.62],[.16,1.32],[.58,1.92]],.98);
   dorsalRow(neck,plateMat,"blade",[[.5,-.35,.62],[.88,.38,.7],[1.24,1.08,.64],[1.52,1.7,.54]]);
   var head=new THREE.Group();head.position.set(0,1.22,2.3);neck.add(head);refs.head=head;
-  var headMat=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:{metalness:.07});
+  var headMat=M(P.hide,.62,origin?{metalness:.08,emissive:0x605a54}:exitus?{metalness:.1,emissive:0x14101f}:{metalness:.07});
   refs.headMat=headMat;
   loft(head,[
     {p:[0,.22,-.85],rx:.42,ry:.42},
@@ -4814,24 +5176,24 @@ function buildVelBores(origin){
   eyePair(head,refs,P.eye,P.eyeEm,.51,.24,.62,.12);
   [1,-1].forEach(function(sd){
     var hornM=tube(head,[[sd*.4,.56,-.55],[sd*.62,.92,-1.38],
-                         [sd*.7,1.04,-2.28*(origin?1.14:1)]],horn,
+                         [sd*.7,1.04,-2.28*(origin||exitus?1.14:1)]],horn,
       {r0:.165,r1:.01,seg:9,sides:8,rings:6,ringAmp:.09,sx:.85,sy:1.1});
     if(sd>0)refs.hornR=hornM;
     tube(head,[[sd*.56,.24,-.5],[sd*.88,.44,-1.28],[sd*1.0,.52,-1.88]],horn,
       {r0:.11,r1:.01,seg:8,sides:7,rings:5,ringAmp:.08,sx:.85});
-    if(origin)
+    if(origin||exitus)
       tube(head,[[sd*.3,.72,-.62],[sd*.44,1.12,-1.3],[sd*.5,1.3,-1.95]],horn,
         {r0:.09,r1:.01,seg:8,sides:7,rings:5,ringAmp:.08,sx:.85});
     plate(head,plateMat,sd*.62,-.14,-.28,.2,.85,.95,-.5,sd*.5,sd*-1.15); /* cheek blade */
     tube(head,[[sd*.56,-.4,0],[sd*.82,-.54,-.42]],plateMat,
       {r0:.085,r1:.01,seg:5,sides:7,sx:.75,sy:1.1});
   });
-  plate(head,plateMat,0,.62,-.62,.2,origin?1.5:1.15,1.0,-.8,0,0);    /* crown blade */
+  plate(head,plateMat,0,.62,-.62,.2,origin||exitus?1.5:1.15,1.0,-.8,0,0);    /* crown blade */
   teethRow(head,teeth,{x:.34,y:-.38,z0:.4,z1:1.68,n:7,len:.32,r:.056,fang:.5});
   jawSculpt(head,refs,{y:-.4,z:-.28,w:.64,len:2.05,mat:hideDark,teethMat:teeth,chin:true});
   mouthKit(head,refs,P.mouth,0,-.2,1.15);
   var wingOpts={x:1.2,y:3.6,z:.5,scale:1.38,span:1.02,chord:1.08,sweep:-.15,
-    scallop:origin?.68:1.08,armThick:1.1,mem:P.mem,memEm:P.memEm,bone:hide,
+    scallop:origin||exitus?.68:1.08,armThick:1.1,mem:P.mem,memEm:P.memEm,bone:hide,
     boneDark:hideDark,claw:horn};
   refs.wingR=sculptWing(body,1,wingOpts);
   refs.wingL=sculptWing(body,-1,wingOpts);
@@ -5370,7 +5732,56 @@ var MONSTERS=[
   headF:6.8,headY:5.9,anchor:{headF:6.2,headY:5.5,tailF:-8.0,tailY:3.9,wingX:4.9,wingY:4.7},
   fog:0xa89aa8,ground:0xffffff,dirt:0xffffff,
   loot:["白焔の鱗片 ×5","始原の翼膜 ×3"],partLoot:{head:"始原の白角 ×1",wing:"紅雷の翼骨 ×1",tail:"白焔の尾節 ×1"},rare:"始原の心核 ×1",
-  build:function(){return buildVelBores(true)}}
+  build:function(){return buildVelBores(true)}},
+ /* ================= 連続狩猟の区切り =================
+    rank:"chain" はクエストボードに出ない。5頭ごとに固定の強敵が
+    現れ、25頭目のヴェル・エクシトゥス討伐でクリアになる。
+    スペックは各基準モンスターへの倍率で決めてある:
+    5頭目 ヴェル・ボレス = ヴェル・オリジン相当（体力・攻撃・怯み耐性）
+    15頭目 黒き飛竜 = ヴォルレウス亜種の体力1.5倍・攻撃1.2倍
+    20頭目 雷神・ゴウライガン = ゴウライガンの体力1.5倍・攻撃1.3倍・大きさ1.2倍
+    25頭目 ヴェル・エクシトゥス = ヴェル・オリジンの体力1.5倍・攻撃1.3倍 */
+ {id:"vel10",rank:"chain",field:"castle",par:255,epi:"終焉を告げる者",name:"黒焔龍ヴェル・ボレス",kind:"古龍種・劫火",color:"#ff3a1a",diff:5,finalBoss:true,scale:1.38,rareChance:.85,
+  target:"◆ 連続狩猟5頭目 ― オリジン相当の黒龍",place:"終焉の城跡・中庭（連続狩猟）",reward:"60,000 z",
+  desc:"連続狩猟の最初の区切り。姿はヴェル・ボレスだが、体力も攻撃も怯み耐性もヴェル・オリジン相当じゃ。節目の強敵はダウンせん。怯ませても、すぐに立ち直るぞ。",
+  hp:10600,dmg:1.58,spd:1.18,poise:900,parts:{head:880,wing:820,tail:840},
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"hellfire",projSpeed:27,roarShock:true,steerCharge:true,
+  breathColors:[0xff3a1a,0xffa028],
+  headF:6.8,headY:5.9,anchor:{headF:6.2,headY:5.5,tailF:-8.0,tailY:3.9,wingX:4.9,wingY:4.7},
+  fog:0x46363a,ground:0xffffff,dirt:0xffffff,
+  loot:["黒焔の鱗片 ×4","終焉の翼膜 ×2"],partLoot:{head:"終焉の黒角 ×1",wing:"劫火の翼骨 ×1",tail:"黒焔の尾節 ×1"},rare:"終焉の心核 ×1",
+  build:buildVelBores},
+ {id:"kuro",rank:"chain",field:"ruin",par:210,epi:"黒き飛竜",name:"黒き飛竜",kind:"飛竜種・黒焔",color:"#8a5cff",diff:5,scale:1.15,rareChance:.8,
+  target:"◆ 連続狩猟15頭目 ― 球自体も当たる黒いブレス",place:"黒焔の廃墟・朽ちた礼拝堂跡（連続狩猟）",reward:"66,000 z",
+  desc:"ヴォルレウスを遥かに超える黒き飛竜。黒いブレスは球自体に当たっても痛く、着弾した場所でも少し遅れて爆発する。薙ぎ払いブレス自体も当たり、その跡には地雷が残る。踏めば爆発し、20秒後にも爆発するぞ。怒れば空へ舞い上がり、王の雫を集めて広い一帯を吹き飛ばす。円から離れるか、フラッシュで止めるのじゃ。",
+  hp:8775 /* 亜種5850 x1.5 */,dmg:1.608 /* 亜種1.34 x1.2 */,spd:1.26,poise:780,parts:{head:1080,wing:960,tail:1020},
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"black",projSpeed:26,
+  breath:true,breathDelayed:true,supernova:true,novaKind:"judgment",
+  breathColors:[0x6a3aff,0x241a3a],
+  headF:4.9,headY:4.1,anchor:{headF:4.5,headY:3.9,tailF:-5.9,tailY:3.1,wingX:3.8,wingY:3.5},
+  fog:0x3a3048,ground:0x8a7d92,dirt:0x6a5f72,
+  loot:["黒翼の鱗片 ×4","黒焔の甲板 ×3"],partLoot:{head:"黒冠の頭骨 ×1",wing:"黒翼の翼片 ×2",tail:"黒棘の尾節 ×1"},rare:"黒焔髄の結晶 ×1",
+  build:function(){return buildVolreus("black")}},
+ {id:"raijin",rank:"chain",field:"wasteland",par:215,epi:"雷神",name:"雷神・ゴウライガン",kind:"牙獣種・雷（雷神）",color:"#ffc21f",diff:5,scale:1.344 /* ゴウライガン1.12 x1.2 */,rareChance:.8,alwaysEnraged:true,rageLabel:"― 雷 神 ―",
+  target:"◆ 連続狩猟20頭目 ― 蓄えた電力を一斉に放電する",place:"荒野・雷鳴の枯れ野（連続狩猟）",reward:"72,000 z",
+  desc:"金色に輝く雷神。ゴウライガンより一回り大きく、雷撃も跳躍も重い。全身に電力を蓄え始めたら大放電の前兆じゃ。円の外へ逃げるか、フラッシュで止めるのじゃ。",
+  hp:8625 /* ゴウライガン5750 x1.5 */,dmg:1.898 /* 1.46 x1.3 */,spd:1.3,poise:840,parts:{head:1020,wing:1080,tail:810},
+  partLabels:{head:"頭部",wing:"腕",tail:"尻尾"},fly:false,proj:"thunder",projSpeed:34,leap:true,asuka:true,discharge:true,
+  headF:4.92,headY:4.92,anchor:{headF:4.44,headY:4.68,tailF:-5.28,tailY:3.48,wingX:2.64,wingY:2.04},
+  fog:0x8a7554,ground:0xb29668,dirt:0x9a7c52,
+  loot:["雷神の金毛束 ×4","轟雷牙片 ×3"],partLoot:{head:"逆立つ雷神角 ×1",wing:"雷神の拳爪 ×1",tail:"金毛の尾束 ×1"},rare:"雷神の心石 ×1",
+  build:function(){return buildRaigan("god")}},
+ {id:"exitus",rank:"chain",field:"castle",par:300,epi:"終焉の先",name:"漆黒龍ヴェル・エクシトゥス",kind:"古龍種・黒雷",color:"#9a6aff",diff:5,finalBoss:true,scale:1.38,rareChance:.9,blackBolt:true,
+  phase2Label:"― 黒雷解放 ―",phase2Banner:"黒雷解放",phase2Sub:"漆黒龍の胸核が紫黒く燃え上がる",
+  target:"◆ 連続狩猟25頭目 ― 討てばクリア",place:"終焉の城跡・中庭（連続狩猟）",reward:"120,000 z",
+  desc:"黒い稲妻を纏う漆黒のヴェル・ボレス。攻撃はヴェル・オリジンと同じだが、黒いブレスは球自体に当たっても痛く、着弾後にも爆発する。薙ぎ払いブレス自体も当たり、その跡には地雷が残る。踏めば爆発し、20秒後にも爆発するぞ。連続狩猟の最後の壁じゃ。",
+  hp:15900 /* オリジン10600 x1.5 */,dmg:2.054 /* 1.58 x1.3 */,spd:1.18,poise:900,parts:{head:1320,wing:1230,tail:1260},
+  partLabels:{head:"頭部",wing:"翼",tail:"尻尾"},fly:true,proj:"blackbolt",projSpeed:27,roarShock:true,steerCharge:true,apoc:true,apocFan:.56,breathLinger:true,
+  breathColors:[0x7a3aff,0x1c1030],
+  headF:6.8,headY:5.9,anchor:{headF:6.2,headY:5.5,tailF:-8.0,tailY:3.9,wingX:4.9,wingY:4.7},
+  fog:0x2e2a3a,ground:0xffffff,dirt:0xffffff,
+  loot:["漆黒の鱗片 ×5","黒雷の翼膜 ×3"],partLoot:{head:"終焉の黒雷角 ×1",wing:"黒雷の翼骨 ×1",tail:"漆黒の尾節 ×1"},rare:"黒雷の心核 ×1",
+  build:function(){return buildVelBores("exitus")}}
 ];
 /* two-line overview shown under the monster graphic on the quest board */
 var MON_SHORT={
@@ -5385,10 +5796,24 @@ var MON_SHORT={
   gou:"常に激昂する獣王。三連の雷撃と連続跳躍を凌ぎ、腕を壊して拳を弱めよ。",
   teo:"爆炎の粉塵を纏う炎の皇帝。爆発範囲から離れ、大爆発はフラッシュで止めよ。",
   joe:"全てを喰らう歩く顎。噛みつきと龍ブレス、怒ると赤黒く染まり重くなる。",
-  origin:"白き始原の龍。エリア外からの扇ブレスは一撃必殺、発動までの間に逃げよ。"
+  origin:"白き始原の龍。エリア外からの扇ブレスは一撃必殺、発動までの間に逃げよ。",
+  vel10:"連続狩猟5頭目。オリジン相当の黒龍。",
+  kuro:"連続狩猟15頭目。黒いブレスは球自体も当たり、薙ぎ払いの跡は地雷になる。",
+  raijin:"連続狩猟20頭目。蓄えた電力を一斉に放電する。",
+  exitus:"連続狩猟25頭目。討てばクリアじゃ。"
 };
 var cfg=MONSTERS[0];
 var cfgIdx=0;
+/* Segment bosses never go down: 5 ヴェル・ボレス (vel10), 10 ヴェル・
+   オリジン, 15 黒き飛竜, 20 雷神・ゴウライガン, 25 ヴェル・エクシトゥス
+   -- in the chain, in the マスター single hunts, and (for origin,
+   which shares one cfg) in its ordinary 上位 quest too. The ordinary
+   ヴェル・ボレス (vel) still downs as before. Identity-based, not
+   mode-based. setDragonState converts their stagger/crash into a
+   brief standing flinch / landing, so no call site can down them;
+   ordinary flinch reactions and flash cancelling a big move stay. */
+var NO_DOWN_IDS={vel10:1,origin:1,kuro:1,raijin:1,exitus:1};
+function noDownMonster(){return !!(cfg&&NO_DOWN_IDS[cfg.id])}
 /* Monsters are built on demand and at most two models (the current
    one and the previous, for menu back-and-forth / the chain corpse)
    are kept alive; the rest are disposed. Building all twelve up
@@ -5509,23 +5934,26 @@ function computeQ(){
      most of the defence back. */
   /* 連続狩猟: every monster fights at high-rank spec, low-rank ones
      and ヴェル・ボレス included (CHAIN is declared below; the typeof
-     guard covers the boot-time call). Every 12 heads the loop rises:
-     heads 13-24 fight at HP and attack x1.2, heads 25-36 at x1.2^2,
-     and so on (CHAIN.idx is the 0-based head count, already advanced
-     by spawnNextChainHead before this runs). Part HP rides hpMul, so
-     breaks land at the same point in the hunt. The multipliers stay
-     internal: the UI shows only the loop count （2周目 etc.). */
+     guard covers the boot-time call). The old 12-head loop scaling
+     (HP/attack x1.2 every 12) is gone. Instead the random heads
+     strengthen gently per 5-head segment: x1.08 HP and attack for
+     each segment crossed (heads 6-9 x1.08, 11-14 x1.08^2,
+     16-19 x1.08^3, 21-24 x1.08^4). The segment bosses themselves
+     carry their stated specs exactly, with no segment multiplier.
+     Part HP rides hpMul, so breaks land at the same point. */
   var inChain=typeof CHAIN!=="undefined"&&!!CHAIN;
-  var high=cfg.rank==="high"||inChain;
-  var loop=inChain?Math.floor(CHAIN.idx/12):0;
-  var loopMul=Math.pow(1.2,loop);
-  var hpMul=(high?1.5*1.2:1.3)*loopMul;
+  var high=cfg.rank==="high"||cfg.rank==="chain"||inChain;
+  var segMul=1;
+  if(inChain&&typeof CHAIN_BOSSES!=="undefined"&&!CHAIN_BOSSES[CHAIN.idx+1])
+    segMul=Math.pow(1.08,Math.min(4,Math.floor(CHAIN.idx/5)));
+  var loop=0,loopMul=segMul;
+  var hpMul=(high?1.5*1.2:1.3)*segMul;
   /* bringing the otomo along: monster HP (part HP too, so breaks land
      at the same point in the hunt) x1.2. SAVE is not loaded yet on the
      first computeQ() at boot; selectMonster recomputes before play. */
   var oto=(typeof SAVE!=="undefined"&&SAVE&&SAVE.otomo&&SAVE.otomo.on)?1.2:1;
   Q={
-    hp:Math.round(cfg.hp*hpMul*oto),dmg:cfg.dmg*(high?1.3:1)*loopMul,
+    hp:Math.round(cfg.hp*hpMul*oto),dmg:cfg.dmg*(high?1.3:1)*segMul,
     loop:loop,loopMul:loopMul,
     def:high?1.3:1,spd:cfg.spd,poise:cfg.poise,
     parts:{head:Math.round(cfg.parts.head*hpMul*oto),
@@ -6023,6 +6451,11 @@ function hideNovaGlow(){
   if(novaGlow.spr)novaGlow.spr.material.opacity=0;
   novaGlow.core.material.opacity=0;
 }
+/* Blast radius of the nova, shared by the telegraph circle, the hit
+   test and the burst FX so they can never disagree. 黒き飛竜's 王の雫
+   (novaKind "judgment") is deliberately far wider than テオリア's
+   supernova: 16 against 11.5, most of the courtyard's width. */
+function novaRadius(){return cfg.novaKind==="judgment"?16:11.5}
 /* ================= final-boss event breath （エリア外ブレス） =================
    The dragon leaves the arena, hovers beyond the boundary rocks and
    rakes a huge fan of breath across the whole courtyard, there and
@@ -6117,12 +6550,16 @@ function updateTelegraphs(dt){
     setTele(teleMain,D.pos.x,D.pos.z,4.8,clamp((prog-.14)/.72,0,1));
   }else if(st==="dive"){
     setTele(teleMain,D.pos.x,D.pos.z,4.6,prog<.34?.35:clamp(prog,0,1));
-  }else if(st==="crash"&&D.pos.y>.4){
+  }else if((st==="crash"||st==="land")&&D.pos.y>.4){
     setTele(teleMain,D.pos.x,D.pos.z,4.2,.8);
   }else if(st==="nova"&&prog<.72){
     /* the whole blast radius, filling as the powder gathers */
-    setTele(teleMain,D.pos.x,D.pos.z,11.5,
+    setTele(teleMain,D.pos.x,D.pos.z,novaRadius(),
       prog<.19?.22:clamp((prog-.19)/.53,0,1));
+    teleMain.disc.material.opacity+=.14;
+  }else if(st==="discharge"&&prog<.63){
+    /* the discharge radius, filling as the charge gathers */
+    setTele(teleMain,D.pos.x,D.pos.z,10.5,clamp(prog/.63,0,1));
     teleMain.disc.material.opacity+=.14;
   }
   if(st==="apoc"){
@@ -6238,13 +6675,15 @@ function warmupBreathFx(){
 }
 
 /* ================= game state ================= */
-/* 連続狩猟: chainMode is the quest-board toggle (unlocked once
-   ヴェル・オリジン falls); CHAIN is the live endless run (null on a
-   normal single hunt). Monsters come up fully random from all twelve
-   at high-rank spec, with no time limit: the run ends only when the
-   hunter falls. HP, potions, flashes and the otomo carry across
-   heads, a 10-second breather sits between heads, and each head's
-   loot/reward/record is banked as it falls. */
+/* 連続狩猟: chainMode is the quest-board tab (shown from the start,
+   unlocked once 下位 ヴェル・ボレス falls; before that it opens a
+   locked preview only); CHAIN is the live 25-head run (null on a
+   normal single hunt). Ordinary heads are random from the twelve
+   board monsters at high-rank spec, every 5th head is a fixed
+   segment boss, and felling the 25th clears the run. HP, potions,
+   flashes and the otomo carry across heads, a 10-second breather
+   sits between heads, and each head's loot/reward/record is banked
+   as it falls. */
 var chainMode=false,CHAIN=null;
 var G={
   mode:"menu",            /* menu | fight | paused | won | lost */
@@ -6262,11 +6701,12 @@ var H={pos:new THREE.Vector3(0,0,16),heading:Math.PI,hp:150,maxHp:150,st:100,
   counterDashDir:new THREE.Vector3(),counterDashSide:new THREE.Vector3(),
   counterDashOff:0,counterDashSideOff:0};
 var D={pos:new THREE.Vector3(0,0,-12),heading:0,hp:3975,maxHp:3975,
-  state:"idle",t:0,dur:1,decideT:1,poise:0,poiseMax:420,enraged:false,weak:false,
+  state:"idle",t:0,dur:1,decideT:1,poise:0,poiseMax:420,poiseCycle:0,enraged:false,weak:false,
   parts:{head:{hp:520,broken:false},wing:{hp:460,broken:false},tail:{hp:480,broken:false}},
   vel:new THREE.Vector3(),attackDir:new THREE.Vector3(),didHit:false,shots:0,shotT:0,
   flyT:0,hoverAngle:0,dead:false,walkPhase:0,strafeDir:1,flashCrash:false,leapFrom:new THREE.Vector3(),leapTo:new THREE.Vector3(),roarHitDone:false,phase2:false,breathBase:0,breathAngle:0,breathSfx:false,
   powderCd:5,novaCd:20,powderQueue:[],powderSfx:false,novaSfx:false,
+  dischargeCd:16,breathSpotT:0,
   asukaCd:8,asukaIdx:-1,asukaLock:false,asukaSlam:false,
   apocStage:0,apocPending:false,apocCd:0,apocSfx:0,apocHitT:0,apocSlam:false,
   apocBase:0,apocFan:.47,apocSign:1,
@@ -6325,28 +6765,24 @@ function updateHUD(){
   }
   var cc=$("chainChip");
   if(CHAIN){cc.style.display="inline-block";
-    var loopLbl=chainLoopLabel(CHAIN.idx);
     cc.textContent=CHAIN.cool>0
-      ?"∞ 討伐"+CHAIN.kills.length+"頭"
-      :"∞ "+(loopLbl?loopLbl+"・":"")+(CHAIN.idx+1)+"頭目・討伐"+CHAIN.kills.length}
+      ?"連続 討伐"+CHAIN.kills.length+"/"+CHAIN_GOAL+"頭"
+      :"連続 "+(CHAIN.idx+1)+"/"+CHAIN_GOAL+"頭目・討伐"+CHAIN.kills.length}
   else cc.style.display="none";
   var coolBox=$("coolBox");
   if(CHAIN&&CHAIN.cool>0&&!H.dead){
     coolBox.classList.add("show");
     $("coolNum").textContent=Math.max(1,Math.ceil(CHAIN.cool));
-    /* the next head is idx+1 (0-based): name its loop from 2周目 on,
-       so crossing a 12-head boundary is visible during the breather */
-    var nextLoop=chainLoopLabel(CHAIN.idx+1);
-    $("coolNext").textContent="次は "+(CHAIN.next?CHAIN.next.name:"？？？")+
-      (nextLoop?"（"+nextLoop+"）":"");
+    $("coolNext").textContent="次は "+(CHAIN.idx+2)+"頭目 "+
+      (CHAIN.next?CHAIN.next.name:"？？？");
   }else coolBox.classList.remove("show");
   $("potionCount").textContent=H.potions;
   $("potionCount").classList.toggle("empty",H.potions<=0);
   $("flashCount").textContent=H.flashes;
   $("flashCount").classList.toggle("empty",H.flashes<=0);
   if(CHAIN){
-    /* endless: no clock to beat, the timer counts survival time up */
-    $("timerLabel").textContent="∞ 連続狩猟";
+    /* no quest clock: the timer counts elapsed time up */
+    $("timerLabel").textContent="連続狩猟";
     $("timer").textContent=fmtClock(G.elapsed);
     $("timer").className="";
   }else{
@@ -6358,6 +6794,7 @@ function updateHUD(){
   var st=$("bossStatus");
   if(D.dead){st.textContent="";st.className=""}
   else if(D.state==="powder"){st.textContent="― 粉塵散布 ―";st.className="rage"}
+  else if(D.state==="discharge"){st.textContent="― 蓄電中 ―";st.className="rage"}
   else if(D.state==="apoc"){st.textContent="― エリア外 ―";st.className="rage"}
   else if(D.state==="fly"||D.state==="dive"||D.state==="takeoff"){st.textContent="― 飛行中 ―";st.className=""}
   else if(D.phase2){st.textContent=cfg.phase2Label||"― 劫火解放 ―";st.className="rage"}
@@ -6464,7 +6901,7 @@ var UP_COST={
    (legacy stock) count as 下位 so they stay spendable. */
 var MAT_RANK={},MAT_RARE={};
 MONSTERS.forEach(function(m){
-  var rank=m.id==="vel"?"vel":(m.rank==="high"?"high":"low");
+  var rank=(m.id==="vel"||m.id==="vel10")?"vel":(m.rank==="high"||m.rank==="chain"?"high":"low");
   m.loot.concat([m.partLoot.head,m.partLoot.wing,m.partLoot.tail,m.rare])
     .forEach(function(s){
       var mm=/^(.*) ×(\d+)$/.exec(s);
@@ -6479,7 +6916,7 @@ var saveStores=[];       /* names of stores that verified, for the UI note */
 function freshSave(){
   return {v:1,t:0,del:0,zenny:0,mats:{},weapons:{sword:1,dual:1,bow:1,tachi:1},armor:1,records:{},tut:false,hr:false,
     /* 連続狩猟 record: best / most recent kill count and run count */
-    chain:{best:0,last:0,runs:0},lastWeapon:"sword",
+    chain:{best:0,last:0,runs:0,clears:0,g:25},lastWeapon:"sword",
     otomo:{on:true,fur:"milk",name:"もふまる",type:"bomber",omni:false}};
 }
 function normalizeSave(d){
@@ -6515,9 +6952,15 @@ function normalizeSave(d){
   f.hr=!!d.hr;
   if(WEAPON_IDS.indexOf(d.lastWeapon)>=0)f.lastWeapon=d.lastWeapon;
   if(d.chain&&typeof d.chain==="object"){
-    f.chain.best=Math.max(0,Math.floor(+d.chain.best||0));
-    f.chain.last=Math.max(0,Math.floor(+d.chain.last||0));
+    /* the chain shortened from 50 heads (milestones every 10) to 25
+       (every 5): a save without g:25 predates that, so halve its
+       counts -- an old best of 10/20/30/40/50 lands exactly on the
+       new 5/10/15/20/25 milestones it had already felled */
+    var chainScale=d.chain.g===25?1:.5;
+    f.chain.best=Math.floor(Math.max(0,Math.floor(+d.chain.best||0))*chainScale);
+    f.chain.last=Math.floor(Math.max(0,Math.floor(+d.chain.last||0))*chainScale);
     f.chain.runs=Math.max(0,Math.floor(+d.chain.runs||0));
+    f.chain.clears=Math.max(0,Math.floor(+d.chain.clears||0));
   }
   if(d.otomo&&typeof d.otomo==="object"){
     f.otomo.on=d.otomo.on!==false;
@@ -6574,7 +7017,8 @@ function mergeSaves(a,b){
   f.chain={
     best:Math.max((a.chain&&a.chain.best)||0,(b.chain&&b.chain.best)||0),
     runs:Math.max((a.chain&&a.chain.runs)||0,(b.chain&&b.chain.runs)||0),
-    last:((a.t>=b.t?a:b).chain||{}).last||0};
+    clears:Math.max((a.chain&&a.chain.clears)||0,(b.chain&&b.chain.clears)||0),
+    last:((a.t>=b.t?a:b).chain||{}).last||0,g:25};
   /* otomo settings are a preference, not progress: newest copy wins */
   var otoSrc=(a.t>=b.t?a:b).otomo;
   if(otoSrc)f.otomo={on:otoSrc.on!==false,fur:otoSrc.fur||"milk",
@@ -6928,7 +7372,7 @@ function clearedMon(monId){
     return (k.indexOf(monId+"|")===0||k.indexOf(monId+"@")===0)&&SAVE.records[k].wins>0;
   });
 }
-function baseMonsters(){return MONSTERS.filter(function(m){return !m.finalBoss&&m.rank!=="high"})}
+function baseMonsters(){return MONSTERS.filter(function(m){return !m.finalBoss&&(!m.rank||m.rank==="low")})}
 function highBaseMonsters(){return MONSTERS.filter(function(m){return !m.finalBoss&&m.rank==="high"})}
 function clearedCount(){
   return baseMonsters().filter(function(m){return clearedMon(m.id)}).length;
@@ -6969,14 +7413,21 @@ function syncOtomoOmniUnlock(){
   if(SAVE.otomo.type==="omni"&&!SAVE.otomo.omni)SAVE.otomo.type="bomber";
   return false;
 }
-function bossLocked(m){
+function bossLocked(m,anyBoard){
   if(!m)return false;
+  /* on the マスター board a segment boss stays locked until it has
+     been felled at its chain milestone -- even ヴェル・オリジン,
+     which is otherwise open on the 上位 board. anyBoard (the
+     records table) asks about the ordinary boards instead. */
+  if(!anyBoard&&boardRank==="master"&&MASTER_HEAD[m.id])
+    return !masterUnlocked(m);
   if(m.id==="vel")return !bossUnlocked();
   if(m.id==="origin")return !originUnlocked();
   if(m.rank==="high")return !highUnlocked();
   return false;
 }
-/* which quest board is showing: "low" （下位） or "high" （上位） */
+/* which quest board is showing: "low" （下位）, "high" （上位）
+   or "master" （マスター) */
 var boardRank="low";
 /* quest flow step: "monster" (choose prey) then "weapon" (choose
    arms, hunter front and centre); the previous weapon is remembered
@@ -7014,6 +7465,7 @@ function setBoardStep(step,focus){
   }
 }
 function goWeaponStep(){
+  if(chainMode&&!chainUnlocked())return;
   if(!chainMode&&bossLocked(cfg))return;
   initAudio();SFX.ping();setBoardStep("weapon",true);
 }
@@ -7023,43 +7475,103 @@ function goMonsterStep(){
     requestAnimationFrame(function(){centerSelCard();updateStripArrows()});
 }
 function boardMonsters(){
+  if(boardRank==="master")return masterMonsters();
   return MONSTERS.filter(function(m){return (m.rank||"low")===boardRank});
 }
-/* ================= 連続狩猟 (endless chain) =================
-   Unlocked once 白焔龍ヴェル・オリジン has fallen; the ∞ toggle stays
-   hidden until then, like the 上位 tab before ヴェル・ボレス falls.
-   No time limit and no fixed line-up: each head is drawn fully at
-   random from all twelve monsters (the same one twice in a row is
-   fine) and every one of them fights at high-rank spec (computeQ).
-   Hunter HP / potions / flashes and the otomo's HP carry over,
-   stamina refills between heads, and a 10-second breather after each
-   kill is the window to drink. The run ends only when the hunter
-   falls; the kill count is the record (SAVE.chain). */
+/* ================= 連続狩猟 (25-head chain) =================
+   The 連続狩猟 tab is on the board from the start, locked, and
+   unlocks once 下位 ヴェル・ボレス has fallen (the same record that
+   opens 上位, so a save that already felled it starts unlocked);
+   before that the tab opens a locked preview naming the condition
+   and departure stays disabled. The run is 25 heads in 5-head
+   segments: ordinary heads are drawn fully at random from the
+   twelve board monsters (repeats
+   allowed) and every one fights at high-rank spec (computeQ), while
+   each segment closes on a fixed boss -- 5 ヴェル・ボレス (origin
+   spec), 10 ヴェル・オリジン, 15 黒き飛竜, 20 雷神・ゴウライガン,
+   25 ヴェル・エクシトゥス. Felling the 25th clears the run
+   (ending); falling before that ends it. Hunter HP / potions /
+   flashes and the otomo's HP carry over, stamina refills between
+   heads, and a 10-second breather after each kill is the window to
+   drink. The kill count and clear count are the record
+   (SAVE.chain). */
 var MON_ABBR={vol:"ヴォル",rai:"ライガン",kush:"クシャ",dia:"ディア",
   tig:"ティガ",vel:"ヴェル・ボレス",vol2:"ヴォル亜種",narga:"ナルガ",
-  gou:"ゴウライガン",teo:"テオリア",joe:"ジョーガル",origin:"オリジン"};
+  gou:"ゴウライガン",teo:"テオリア",joe:"ジョーガル",origin:"オリジン",
+  vel10:"ヴェル・ボレス",kuro:"黒き飛竜",raijin:"雷神ゴウライガン",
+  exitus:"ヴェル・エクシトゥス"};
 function abbrOf(m){return MON_ABBR[m.id]||m.name}
-function chainUnlocked(){return clearedMon("origin")}
+function chainUnlocked(){return clearedMon("vel")||chainBest()>0}
 function chainBest(){return (SAVE.chain&&SAVE.chain.best)||0}
-/* fully random from the whole roster, repeats allowed */
-function chainPick(){
-  return MONSTERS[Math.floor(Math.random()*MONSTERS.length)];
+var CHAIN_GOAL=25;
+var CHAIN_BOSSES={5:"vel10",10:"origin",15:"kuro",20:"raijin",25:"exitus"};
+function chainBossFor(idx){   /* idx is 0-based; head number is idx+1 */
+  var id=CHAIN_BOSSES[idx+1];
+  if(!id)return null;
+  return MONSTERS.filter(function(m){return m.id===id})[0]||null;
 }
-/* loop （周回） of a 0-based head index: heads 1-12 are loop 0 （1周目）,
-   13-24 loop 1 （2周目）, ... computeQ turns the loop into the internal
-   HP / attack multiplier; the label is all the UI ever shows, and
-   only from the second loop on, so the first loop reads as before. */
-function chainLoopLabel(idx){
-  var loop=Math.floor(idx/12);
-  return loop>0?(loop+1)+"周目":"";
+/* ================= マスタークエスト =================
+   A segment boss felled at its chain milestone can afterwards be
+   hunted freely, singly, from the マスター tab, at exactly its
+   chain spec (computeQ: rank "chain"/"high" already fights at
+   high-rank spec, and the per-segment multiplier only applies
+   inside a run), with normal loot and records. The unlock is
+   derived from the chain best: a best of N heads means every
+   milestone up to N was felled in the chain, so progress made
+   before this tab existed counts too and no extra save field is
+   needed. The tab itself appears once the first milestone
+   (5頭目) has fallen; later milestones show as ？？？ until
+   their turn. */
+var MASTER_ORDER=["vel10","origin","kuro","raijin","exitus"];
+var MASTER_HEAD={vel10:5,origin:10,kuro:15,raijin:20,exitus:25};
+function masterMonsters(){
+  return MASTER_ORDER.map(function(id){
+    return MONSTERS.filter(function(m){return m.id===id})[0];
+  }).filter(Boolean);
+}
+function masterUnlocked(m){
+  return !!(m&&MASTER_HEAD[m.id]&&chainBest()>=MASTER_HEAD[m.id]);
+}
+function masterTabUnlocked(){return chainBest()>=5}
+/* board text for a master quest: the cfg strings name the chain
+   milestone, so re-label them for the free hunt */
+function masterTarget(m){
+  return m.target.replace(/^◆ 連続狩猟\d+頭目 ― /,"◆ マスター ― ");
+}
+function masterPlace(m){
+  return m.place.replace(/（(連続狩猟|上位)）$/,"（マスター）");
+}
+function masterShort(m){
+  return (MON_SHORT[m.id]||m.desc)
+    .replace(/^連続狩猟(\d+)頭目。/,"節目$1頭目の強敵。");
+}
+function masterLockedTarget(m){
+  return "◆ 連続狩猟"+MASTER_HEAD[m.id]+"頭目の節目を攻略した者だけが挑める";
+}
+/* Segment bosses are fixed. Every other head is random from the
+   twelve board monsters, repeats allowed, with early restrictions:
+   heads 1-4 draw neither ヴェル・ボレス nor ヴェル・オリジン,
+   heads 6-9 may draw ヴェル・ボレス but not ヴェル・オリジン,
+   and from head 11 on the whole roster is in the pool. */
+function chainPickFor(idx){
+  var boss=chainBossFor(idx);
+  if(boss)return boss;
+  var head=idx+1;
+  var pool=MONSTERS.filter(function(m){
+    if(m.rank==="chain")return false;
+    if(head<5&&(m.id==="vel"||m.id==="origin"))return false;
+    if(head<10&&m.id==="origin")return false;
+    return true;
+  });
+  return pool[Math.floor(Math.random()*pool.length)];
 }
 function chainLine(){
-  var best=chainBest();
-  return "∞ 全12種ランダム・力尽きるまで連続討伐"+
+  var best=Math.min(chainBest(),CHAIN_GOAL);
+  return "5頭ごとに強敵・25頭目の討伐でクリア"+
     (best>0?"（最高 "+best+"頭）":"｜HP・回復引継ぎ");
 }
 function newChain(returnIdx){
-  return {idx:0,kills:[],cool:0,next:null,rewardTotal:0,
+  return {idx:0,kills:[],cool:0,next:null,rewardTotal:0,cleared:false,
     returnIdx:(returnIdx==null?cfgIdx:returnIdx),
     startedBest:chainBest(),newBest:false,recorded:false,result:null,
     split:{elapsed:0,parts:0,hits:0}};
@@ -7085,7 +7597,7 @@ function bankChainKill(){
     rank:rank,split:split,reward:Q.rewardNum});
   CHAIN.rewardTotal+=Q.rewardNum;
   CHAIN.split={elapsed:G.elapsed,parts:G.stats.parts,hits:G.stats.hitsTaken};
-  if(!SAVE.chain)SAVE.chain={best:0,last:0,runs:0};
+  if(!SAVE.chain)SAVE.chain={best:0,last:0,runs:0,clears:0,g:25};
   if(CHAIN.kills.length>SAVE.chain.best){
     SAVE.chain.best=CHAIN.kills.length;
     if(CHAIN.kills.length>CHAIN.startedBest)CHAIN.newBest=true;
@@ -7099,13 +7611,15 @@ function finalizeChainRecord(chain){
   if(!chain)return null;
   if(chain.recorded)return chain.result;
   chain.recorded=true;
-  if(!SAVE.chain)SAVE.chain={best:0,last:0,runs:0};
+  if(!SAVE.chain)SAVE.chain={best:0,last:0,runs:0,clears:0,g:25};
   SAVE.chain.runs++;
   SAVE.chain.last=chain.kills.length;
+  if(chain.cleared)SAVE.chain.clears=(SAVE.chain.clears||0)+1;
   if(chain.kills.length>SAVE.chain.best)
     SAVE.chain.best=chain.kills.length;
   chain.result={kills:chain.kills.length,best:SAVE.chain.best,
-    prevBest:chain.startedBest,
+    prevBest:chain.startedBest,cleared:!!chain.cleared,
+    clears:SAVE.chain.clears||0,
     newBest:chain.kills.length>chain.startedBest&&chain.kills.length>0};
   persist();
   return chain.result;
@@ -7115,7 +7629,7 @@ function finalizeChainRecord(chain){
    potions, flashes, gauge and the otomo exactly as they were. */
 function spawnNextChainHead(){
   CHAIN.idx++;
-  var nextMon=CHAIN.next||chainPick();
+  var nextMon=chainBossFor(CHAIN.idx)||CHAIN.next||chainPickFor(CHAIN.idx);
   CHAIN.next=null;CHAIN.cool=0;
   activateMonster(nextMon);
   computeQ();
@@ -7143,9 +7657,9 @@ function spawnNextChainHead(){
      on the next render; that stall is ours, not an app switch,
      so restart the frame-gap/blur guard like a fresh departure */
   fightSince=performance.now();
-  var spawnLoop=chainLoopLabel(CHAIN.idx);
   banner((CHAIN.idx+1)+"頭目",
-    cfg.name+(spawnLoop?" ― "+spawnLoop:""),2100);
+    cfg.name+((CHAIN.idx+1)%5===0?" ― 区切りの強敵じゃ"
+      :(CHAIN.idx+1)%5===1&&CHAIN.idx>0?" ― 区切りを越え、少し強くなった":""),2100);
   updateHUD();
 }
 /* Spend n materials from one pool, largest stacks first, so rare
@@ -7236,9 +7750,9 @@ function recordQuest(won,rank,elapsed){
       newBest?"★ NEW RECORD！最速タイム更新":
       rankUp?"★ 最高ランク更新！":"記録を保存した（討伐 "+r.wins+" 回目）";
     /* announce unlocks, or how close the next one is */
-    if(cfg.id==="origin"&&first)note="★★★★ 始原を討ち果たした！白焔龍ヴェル・オリジン討伐 ／ ★★★★ ∞ 連続狩猟解放！クエストボードの∞ボタンから、力尽きるまで連続討伐じゃ";
+    if(cfg.id==="origin"&&first)note="★★★★ 始原を討ち果たした！白焔龍ヴェル・オリジン討伐";
     else if(cfg.id==="vel"&&first&&!highWas)
-      note="★★★ 終焉を討ち果たした！／ ★★★ 上位クエスト解放ボタンが現れたぞい／ 工房でLv5→6上限突破もできる（ヴェル・ボレス素材を集めよ）";
+      note="★★★ 終焉を討ち果たした！／ ★★★★ 連続狩猟解放！クエストボードの連続狩猟タブから25頭討伐を目指すのじゃ／ ★★★ 上位クエスト解放ボタンが現れたぞい／ 工房でLv5→6上限突破もできる（ヴェル・ボレス素材を集めよ）";
     else if(!originWas&&originUnlocked())
       note+=" ／ ★★★★ 白焔龍ヴェル・オリジン解放！上位クエストボードで挑めるぞい";
     else if(cfg.rank==="high"&&!originUnlocked())
@@ -7272,36 +7786,38 @@ var OTOMO_FURS={
   gray:{fur:0xaebfd0,stripe:0x71879c,belly:0xf4f8fb,label:"グレー"}
 };
 /* Otomo types. Multipliers are against the original all-rounder cat
-   (slash 15, bomb 50-64, horn 40/55 on a 38s/16s cooldown, 100 HP):
+   (slash 15, bomb 50-64, 100 HP). The healing horn always restores
+   a flat 50 HP whatever the type; only its cooldown and trigger
+   threshold differ:
    attack = slash-led, no bombs, restrained horn;
    bomber = bomb-led, the 5% giant 300 bomb is its signature,
             and it NEVER heals (canHeal:false);
-   heal   = horn only: fast, strong horn, and it NEVER bombs or
+   heal   = horn only: fast horn, and it NEVER bombs or
             slashes (bomb:false, canSlash:false);
-   omni   = everything, HP x10, attack x2, horn twice as often and
-            1.5x as strong (so its giant bomb lands for 600). */
+   omni   = everything, HP x10, attack x2, horn twice as often
+            (so its giant bomb lands for 600). */
 var OTOMO_TYPES={
   attack:{label:"攻撃特化猫",canSlash:true,canHeal:true,
     hpMul:1,atkMul:1.8,slashCdMul:.62,bomb:false,bombCdMul:1,bombMul:0,giant:false,
-    healCdMul:1.65,healMul:.7,healAt:.38,moveMul:1.08,giantMul:0,
+    healCdMul:1.65,healAt:.38,moveMul:1.08,giantMul:0,
     scarf:0xd63a2e,blade:0xffd9c9,shield:0x5a4a52,accent:0xff8a66,
     swordScale:1.28,hornScale:.85,shieldScale:1.05,packBombs:0,scale:.54,
     startSay:"斬りまくるにゃ！まかせてにゃ！"},
   bomber:{label:"ボマー猫",canSlash:true,canHeal:false,
     hpMul:1,atkMul:.8,slashCdMul:1.45,bomb:true,bombCdMul:.45,bombMul:1.25,giant:true,
-    healCdMul:1,healMul:0,healAt:0,moveMul:1,giantMul:1,
+    healCdMul:1,healAt:0,moveMul:1,giantMul:1,
     scarf:0xe08a1e,blade:0xdfeaf2,shield:0xa8cbdc,accent:0xffb03a,
     swordScale:.92,hornScale:.92,shieldScale:1,packBombs:3,scale:.54,
     startSay:"爆弾まかせてにゃ！どっかーんにゃ！"},
   heal:{label:"回復猫",canSlash:false,canHeal:true,
     hpMul:1,atkMul:0,slashCdMul:1,bomb:false,bombCdMul:1,bombMul:0,giant:false,
-    healCdMul:.45,healMul:1.5,healAt:.65,moveMul:1.04,giantMul:0,
+    healCdMul:.45,healAt:.65,moveMul:1.04,giantMul:0,
     scarf:0x2e9a72,blade:0xd8f2e2,shield:0x9fd8bc,accent:0x7fe0a8,
     swordScale:.82,hornScale:1.3,shieldScale:1.08,packBombs:0,scale:.54,
     startSay:"回復まかせてにゃ♪すぐ吹くにゃ！"},
   omni:{label:"万能猫",canSlash:true,canHeal:true,
     hpMul:10,atkMul:2,slashCdMul:.6,bomb:true,bombCdMul:.5,bombMul:2,giant:true,
-    healCdMul:.5,healMul:1.5,healAt:.55,moveMul:1.1,giantMul:2,
+    healCdMul:.5,healAt:.55,moveMul:1.1,giantMul:2,
     scarf:0xfff3d6,blade:0xffe9a8,shield:0xf4c95d,accent:0xffe27a,
     swordScale:1.22,hornScale:1.22,shieldScale:1.12,packBombs:3,scale:.58,
     startSay:"全部まかせてにゃ！！いくにゃー！"}
@@ -7899,7 +8415,7 @@ function otomoDanger(){
   if(st==="charge"&&D.t>.25&&d<4.4*sc)dmg=28;
   else if((st==="bite"||st==="tail"||st==="backhop")&&D.t>.3&&d<6.8*sc)dmg=24;
   else if((st==="leap"||st==="asuka"||st==="dive")&&D.t>.4&&D.pos.y<1.6&&d<5*sc)dmg=26;
-  else if(st==="nova"&&d<9.5)dmg=45;
+  else if(st==="nova"&&d<(cfg.novaKind==="judgment"?13:9.5))dmg=45;
   else if(st==="breath"&&D.t>.55&&d<12*sc){
     var a=Math.atan2(dx,dz);
     if(Math.abs(angDiff(D.heading,a))<.55)dmg=32;
@@ -8016,7 +8532,7 @@ function updateOtomo(dt){
     }
     if(!OTO.healDone&&OTO.t>=(OTO.healUrgent?.68:.85)){
       OTO.healDone=true;
-      var healed=Math.min((OTO.healUrgent?55:40)*type.healMul,H.maxHp-H.hp);
+      var healed=Math.min(50,H.maxHp-H.hp);   /* horn heal is a flat 50, every type */
       if(healed>0&&!H.dead){
         H.hp+=healed;
         spawnDmgNum(H.pos.clone().add(new THREE.Vector3(0,2.4,0)),
@@ -8506,50 +9022,56 @@ function refreshMetaUI(){
   chip.title=chip.getAttribute("aria-label");
   chip.classList.toggle("lowDef",weapon==="bow");
   document.body.classList.toggle("highRank",boardRank==="high");
-  /* 連続狩猟 unlocks when ヴェル・オリジン falls; until then the ∞
-     toggle does not exist on the board at all (same rule as the 上位
-     tab before ヴェル・ボレス), and a stale on-state is dropped */
-  if(chainMode&&!chainUnlocked())chainMode=false;
+  /* 連続狩猟 unlocks when 下位 ヴェル・ボレス falls; before that
+     chainMode is the locked preview: the hero names the unlock
+     condition and every departure control stays disabled */
+  var chainLocked=chainMode&&!chainUnlocked();
   $("questTag").textContent=chainMode
-    ?"∞ 連続狩猟"
-    :(boardRank==="high"?"上位討伐クエスト":"討伐クエスト");
-  var chainBtn=$("btnChain");
-  if(chainBtn){
-    chainBtn.style.display=chainUnlocked()?"":"none";
-    chainBtn.classList.toggle("on",chainMode);
-    chainBtn.setAttribute("aria-pressed",String(chainMode));
-    chainBtn.setAttribute("aria-label",
-      "連続狩猟（力尽きるまで連続討伐）"+(chainMode?"・オン":"・オフ"));
-  }
+    ?"連続狩猟"
+    :(boardRank==="master"?"マスタークエスト"
+     :boardRank==="high"?"上位討伐クエスト":"討伐クエスト");
   /* 連続狩猟 ON swaps the whole centre of the board to the mode's
-     own display (big ∞ + best run) and dims the monster strip;
+     own display (big 25 + best run) and dims the monster strip;
      OFF brings the selected monster back exactly as it was */
   $("startOv").classList.toggle("chainMode",chainMode);
+  $("startOv").classList.toggle("chainLocked",chainLocked);
+  var bmCount=boardMonsters(),bmIdx=bmCount.indexOf(cfg);
   $("monCount").textContent=
-    ("0"+(MONSTERS.indexOf(cfg)+1)).slice(-2)+" / "+MONSTERS.length;
+    ("0"+(bmIdx>=0?bmIdx+1:1)).slice(-2)+" / "+bmCount.length;
   var opsStat=document.querySelector("#weaponOps .opsStat");
   if(opsStat)opsStat.textContent="LV."+weaponLv(weapon);
-  $("detailWrap").setAttribute("aria-label",chainMode
-    ?"連続狩猟。力尽きるまで連続討伐、全12種完全ランダム"
+  $("detailWrap").setAttribute("aria-label",chainLocked
+    ?"連続狩猟は未解放。下位のヴェル・ボレスを討伐すると解放される"
+    :chainMode
+    ?"連続狩猟。5頭ごとに強敵が現れ、25頭目の討伐でクリア"
     :"モンスター概要。左右スワイプで切り替え");
-  var chRec=SAVE.chain||{best:0,last:0,runs:0};
-  $("chainHeroBest").innerHTML=chRec.best>0
-    ?"自己ベスト <b>"+chRec.best+"頭</b>討伐"+
-      (chRec.runs>0?"・挑戦 "+chRec.runs+"回":"")
+  var chRec=SAVE.chain||{best:0,last:0,runs:0,clears:0};
+  $("chainHeroLine").textContent=chainLocked
+    ?"🔒 下位のヴェル・ボレス討伐で解放"
+    :"5頭ごとに強敵出現・25頭目の討伐でクリア";
+  $("chainHeroBest").innerHTML=chainLocked
+    ?"解放条件 ― 下位クエストの終焉の黒龍ヴェル・ボレスを討伐せよ"
+    :chRec.best>0
+    ?"自己ベスト <b>"+Math.min(chRec.best,CHAIN_GOAL)+"頭</b>討伐"+
+      (chRec.clears>0?"・クリア "+chRec.clears+"回"
+       :chRec.runs>0?"・挑戦 "+chRec.runs+"回":"")
     :"自己ベスト ― まだ挑戦しておらん";
   if(chainMode){
     /* the next monster is random, so the overview names the mode,
        not whichever monster happens to stand behind it */
-    $("qName").textContent="∞ 連続狩猟";
+    $("qName").textContent="連続狩猟";
     $("qDiff").textContent="★★★★★＋";
-    $("qTarget").textContent=chainLine();
+    $("qTarget").textContent=chainLocked
+      ?"◆ 🔒 下位のヴェル・ボレス討伐で解放":chainLine();
     $("qTarget").classList.add("chainLine");
   }else{
     /* restore the selected monster's overview after 連続狩猟 */
     if(bossLocked(cfg)){
       $("qName").textContent="？？？？？？";
       $("qDiff").textContent="★★★★★＋";
-      $("qTarget").textContent=cfg.id==="origin"
+      $("qTarget").textContent=boardRank==="master"
+        ?masterLockedTarget(cfg)
+        :cfg.id==="origin"
         ?"◆ 上位の全モンスターを討伐した者だけが挑める始原決戦"
         :"◆ 全モンスターを討伐した者だけが挑める最終決戦";
     }else{
@@ -8557,7 +9079,8 @@ function refreshMetaUI(){
       $("qDiff").textContent=
         "★★★★★".slice(0,cfg.diff)+"☆☆☆☆☆".slice(0,5-cfg.diff)+
         (cfg.finalBoss?"＋":"");
-      $("qTarget").textContent=cfg.target;
+      $("qTarget").textContent=boardRank==="master"
+        ?masterTarget(cfg):cfg.target;
     }
     $("qTarget").classList.remove("chainLine");
   }
@@ -8572,45 +9095,74 @@ function refreshMetaUI(){
     cards[i].classList.toggle("sel",!chainMode&&m===cfg);
     cards[i].setAttribute("aria-selected",String(!chainMode&&m===cfg));
     cards[i].disabled=chainMode;
-    cards[i].children[0].textContent=locked?(m.id==="origin"?"始原の気配":"終焉の気配"):m.epi;
+    cards[i].children[0].textContent=locked
+      ?(boardRank==="master"?MASTER_HEAD[m.id]+"頭目の気配"
+        :m.id==="origin"?"始原の気配":"終焉の気配")
+      :m.epi;
     cards[i].children[1].textContent=locked?"？？？？？？":m.name;
-    cards[i].children[2].textContent=(m.rank==="high"?"上位・危険度":"危険度")+
+    cards[i].children[2].textContent=
+      (boardRank==="master"?"マスター・危険度"
+       :m.rank==="high"?"上位・危険度":"危険度")+
       (m.finalBoss?"★★★★★＋":" "+"★★★★★".slice(0,m.diff));
     kind.textContent=locked
-      ?(m.id==="origin"
+      ?(boardRank==="master"
+        ?"🔒 連続狩猟"+MASTER_HEAD[m.id]+"頭目攻略で解放"
+        :m.id==="origin"
         ?"🔒 上位全"+highBaseMonsters().length+"種討伐で解放"
         :"🔒 全"+baseMonsters().length+"種討伐で解放")
       :m.kind+(r.wins>0
         ?"｜"+(r.rank||"")+" "+fmtTime(r.best)+"・討伐"+r.wins
         :r.hunts>0?"｜挑戦"+r.hunts+"回・未討伐":"｜未討伐");
   });
-  /* Rank row states: before ヴェル・ボレス falls there is no tab and
-     no button at all (下位 only). Once it falls, the 上位クエスト解放
-     button appears alone; pressing it (SAVE.hr) replaces it with the
-     下位/上位 tab for good. */
+  /* Rank row states: 下位 and 連続狩猟 (locked until ヴェル・ボレス
+     falls) are always on the board. Once it falls, the
+     上位クエスト解放 button joins the row; pressing it (SAVE.hr)
+     replaces it with the 上位 tab for good. */
   var hrBtn=$("btnHighRank"),hrShow=highUnlocked()&&!SAVE.hr;
   var showTabs=!!SAVE.hr&&highUnlocked();
   hrBtn.classList.toggle("show",hrShow);
   hrBtn.classList.toggle("unlock",hrShow);
-  $("rankTabs").hidden=!showTabs;
-  $("rankRow").style.display=(showTabs||hrShow)?"flex":"none";
-  $("tabLow").classList.toggle("on",boardRank!=="high");
-  $("tabHigh").classList.toggle("on",boardRank==="high");
-  $("tabLow").setAttribute("aria-selected",String(boardRank!=="high"));
-  $("tabHigh").setAttribute("aria-selected",String(boardRank==="high"));
-  /* rank choice is meaningless in 連続狩猟 (every head is random) */
-  $("tabLow").disabled=chainMode;
-  $("tabHigh").disabled=chainMode;
-  hrBtn.disabled=chainMode;
+  $("rankTabs").hidden=false;
+  $("rankRow").style.display="flex";
+  $("tabHigh").style.display=showTabs?"":"none";
+  var tabChain=$("tabChain");
+  if(tabChain){
+    tabChain.style.display="";
+    tabChain.classList.toggle("on",chainMode);
+    tabChain.classList.toggle("locked",!chainUnlocked());
+    tabChain.textContent=chainUnlocked()?"連続狩猟":"🔒連続狩猟";
+    tabChain.setAttribute("aria-label",chainUnlocked()
+      ?"連続狩猟"
+      :"連続狩猟（未解放：下位のヴェル・ボレス討伐で解放）");
+    tabChain.setAttribute("aria-selected",String(chainMode));
+  }
+  /* the マスター tab joins once the first segment boss (5頭目)
+     has fallen in the chain */
+  var tabMaster=$("tabMaster");
+  if(tabMaster){
+    tabMaster.style.display=masterTabUnlocked()?"":"none";
+    tabMaster.classList.toggle("on",!chainMode&&boardRank==="master");
+    tabMaster.setAttribute("aria-selected",
+      String(!chainMode&&boardRank==="master"));
+  }
+  /* four visible tabs (or tabs + the 上位解放 button) need the
+     tighter phone spacing (.many) */
+  var tabCount=1+(showTabs?1:0)+1+(masterTabUnlocked()?1:0);
+  $("rankTabs").classList.toggle("many",tabCount>=4||hrShow);
+  $("tabLow").classList.toggle("on",!chainMode&&boardRank==="low");
+  $("tabHigh").classList.toggle("on",!chainMode&&boardRank==="high");
+  $("tabLow").setAttribute("aria-selected",String(!chainMode&&boardRank==="low"));
+  $("tabHigh").setAttribute("aria-selected",String(!chainMode&&boardRank==="high"));
   refreshOtomoUI();
   var startBtn=$("btnStart");
   /* in 連続狩猟 the selected card is irrelevant (fully random), so a
-     locked selection never blocks departure */
-  var lockedSel=!chainMode&&bossLocked(cfg);
+     locked selection never blocks departure; the locked preview
+     itself does */
+  var lockedSel=chainMode?!chainUnlocked():bossLocked(cfg);
   startBtn.disabled=lockedSel;
   startBtn.classList.toggle("chainStart",chainMode&&!lockedSel);
   startBtn.textContent=lockedSel?"🔒 未解放":
-    chainMode?"∞ 連続狩猟へ出発":"出発する";
+    chainMode?"連続狩猟へ出発":"出発する";
   /* monster screen: 次へ and the direct departure with the previous
      weapon share the locked rule; the weapon screen head names the
      chosen prey (or the chain) as context */
@@ -8618,14 +9170,16 @@ function refreshMetaUI(){
   if(nextBtn)nextBtn.disabled=lockedSel;
   if(directBtn){
     directBtn.disabled=lockedSel;
-    var dKey=weapon+"|"+weaponLv(weapon)+"|"+chainMode+"|"+lockedSel;
+    var dKey=weapon+"|"+weaponLv(weapon)+"|"+chainMode+"|"+lockedSel+
+      "|"+chainLocked;
     if(directBtn.getAttribute("data-key")!==dKey){
       directBtn.setAttribute("data-key",dKey);
       directBtn.innerHTML=
         '<span class="directIcon" aria-hidden="true"><svg viewBox="0 0 24 24">'+
         WEAPON_ICON_PATHS[weapon]+'</svg></span>'+
         '<span class="directText"><small>'+
-        (chainMode?"∞ 連続狩猟へ直接出発":"前回の武器で直接出発")+'</small><b>'+
+        (chainLocked?"連続狩猟は未解放"
+         :chainMode?"連続狩猟へ直接出発":"前回の武器で直接出発")+'</small><b>'+
         (lockedSel?"🔒 未解放":
           WEAPONS[weapon].name+" LV."+weaponLv(weapon)+"で出発")+'</b></span>';
       directBtn.setAttribute("aria-label",lockedSel?"未解放":
@@ -8633,8 +9187,13 @@ function refreshMetaUI(){
     }
   }
   var wTarget=$("weaponTarget");
-  if(wTarget)wTarget.textContent=chainMode?"∞ 連続狩猟":
+  if(wTarget)wTarget.textContent=chainMode?"連続狩猟":
     lockedSel?"？？？？？？":cfg.name;
+  /* btnNext names the lock in the preview instead of offering a
+     weapon step that cannot be taken */
+  if(nextBtn)nextBtn.innerHTML=chainLocked
+    ?"🔒 未解放"
+    :'武器を選択する<span class="chev" aria-hidden="true">›</span>';
 }
 
 /* ---------- workshop UI ---------- */
@@ -8718,13 +9277,14 @@ function renderWorkshop(){
     b.textContent="×"+SAVE.mats[n];c.appendChild(b);ml.appendChild(c);
   });
   $("recordHead").textContent="記録 ― モンスター × 武器";
-  var cr=$("chainRecord"),ch=SAVE.chain||{best:0,last:0,runs:0};
+  var cr=$("chainRecord"),ch=SAVE.chain||{best:0,last:0,runs:0,clears:0};
   if(chainUnlocked()||ch.best>0||ch.runs>0){
-    cr.innerHTML="∞ 連続狩猟 ― 最高 <b>"+ch.best+"頭</b>"+
+    cr.innerHTML="連続狩猟 ― 最高 <b>"+Math.min(ch.best,CHAIN_GOAL)+"頭</b>"+
+      (ch.clears>0?"／クリア "+ch.clears+"回":"")+
       (ch.runs>0?"／直近 "+ch.last+"頭／挑戦 "+ch.runs+"回"
                 :"／まだ挑戦しておらん");
   }else{
-    cr.textContent="∞ 連続狩猟 ― 白焔龍ヴェル・オリジン討伐で解放";
+    cr.textContent="連続狩猟 ― 🔒 下位のヴェル・ボレス討伐で解放";
   }
   var rt=$("recordTable");rt.innerHTML="";
   var table=document.createElement("table");table.className="recTable";
@@ -8734,19 +9294,17 @@ function renderWorkshop(){
   });
   table.appendChild(head);
   var lastRank=null;
-  MONSTERS.forEach(function(m){
-    var rk=m.rank||"low";
-    if(rk!==lastRank){
-      lastRank=rk;
-      var gr=document.createElement("tr");
-      var gtd=document.createElement("td");
-      gtd.colSpan=5;gtd.className="mon";
-      gtd.textContent=rk==="high"?"◆ 上位クエスト":"◆ 下位クエスト";
-      gr.appendChild(gtd);table.appendChild(gr);
-    }
+  function recGroup(label){
+    var gr=document.createElement("tr");
+    var gtd=document.createElement("td");
+    gtd.colSpan=5;gtd.className="mon";
+    gtd.textContent=label;
+    gr.appendChild(gtd);table.appendChild(gr);
+  }
+  function recRow(m,locked){
     var tr=document.createElement("tr");
     var td=document.createElement("td");td.className="mon";
-    td.textContent=bossLocked(m)?"？？？？？？（未解放）":m.name;
+    td.textContent=locked?"？？？？？？（未解放）":m.name;
     tr.appendChild(td);
     WEAPON_IDS.forEach(function(wid){
       var r=recOf(m.id,wid),cell=document.createElement("td");
@@ -8764,7 +9322,23 @@ function renderWorkshop(){
       tr.appendChild(cell);
     });
     table.appendChild(tr);
+  }
+  MONSTERS.filter(function(m){return m.rank!=="chain"}).forEach(function(m){
+    var rk=m.rank||"low";
+    if(rk!==lastRank){
+      lastRank=rk;
+      recGroup(rk==="high"?"◆ 上位クエスト":"◆ 下位クエスト");
+    }
+    recRow(m,bossLocked(m,true));
   });
+  /* segment bosses freed for the マスター tab; the group appears
+     with the tab itself, and ヴェル・オリジン's record stays in the
+     上位 group above, shared with its master hunts */
+  if(masterTabUnlocked()){
+    recGroup("◆ マスタークエスト");
+    masterMonsters().filter(function(m){return m.rank==="chain"})
+      .forEach(function(m){recRow(m,!masterUnlocked(m))});
+  }
   rt.appendChild(table);
   $("saveNote").textContent=saveOK
     ?"記録・素材・強化は自動保存される（保存先："+saveStores.join("・")+
@@ -9293,8 +9867,16 @@ function damageDragon(dmg,part,pos,crit,opts){
     if(D.parts[part].hp<=0)breakPart(part,pos);
     refreshPartChips(part);
   }
-  /* poise -> stagger (bow arrows accumulate it at poiseMul rate) */
-  if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&D.state!=="dive"&&
+  /* poise breaks rotate flinch -> flinch -> down (bow arrows
+     accumulate poise at poiseMul rate), so a full down lands only
+     every third break; the threshold still grows x1.35 per break.
+     A flinch is a brief standing opening with no banner; only the
+     down announces itself. Segment bosses never go down -- every
+     break is their short standing flinch (see noDownMonster()).
+     Flash and rock-slam downs are earned separately and neither
+     advance nor reset this cycle. */
+  if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="flinch"&&D.state!=="land"&&
+     D.state!=="fly"&&D.state!=="dive"&&
      D.state!=="takeoff"&&D.state!=="nova"&&D.state!=="apoc"){
     D.poise+=isOtomo?(opts.poiseBase||20):
       ((opts&&opts.poiseBase!=null)?opts.poiseBase*opts.poiseMul:dmg)*
@@ -9304,8 +9886,17 @@ function damageDragon(dmg,part,pos,crit,opts){
     var poiseNeed=D.poiseMax*(weapon==="bow"?.8:1);
     if(D.poise>=poiseNeed&&D.hp>0){
       D.poise=0;D.poiseMax*=1.35;
-      setDragonState("stagger",3.6);
-      banner("ダウン！","今が攻め時じゃ",1500);
+      D.poiseCycle=(D.poiseCycle||0)+1;
+      if(noDownMonster()){
+        D.poiseCycle=0;
+        setDragonState("flinch",.85);
+      }else if(D.poiseCycle>=3){
+        D.poiseCycle=0;
+        setDragonState("stagger",3.6);
+        banner("ダウン！","今が攻め時じゃ",1500);
+      }else{
+        setDragonState("flinch",1.4);
+      }
       SFX.roar();
     }
   }
@@ -9318,7 +9909,8 @@ function damageDragon(dmg,part,pos,crit,opts){
     dRefs.eyeR.material.emissive.setHex(0xff2200);
     /* first nova comes a little into the rage, not on the roar */
     if(cfg.supernova)D.novaCd=Math.max(D.novaCd,13);
-    if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
+    if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="flinch"&&D.state!=="land"&&
+       D.state!=="fly"&&
        D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="nova"&&D.state!=="apoc")
       setDragonState("roar",1.5);
   }
@@ -9336,8 +9928,9 @@ function damageDragon(dmg,part,pos,crit,opts){
     dRefs.eyeR.material.emissive.setHex(0xff2200);
     G.shake=Math.max(G.shake,.6);buzz([60,40,60,40,120]);
     spawnParticles(D.pos.clone().add(new THREE.Vector3(0,3,0)),
-      cfg.id==="origin"?0xff5a6a:0xff6a26,42,7,.9,.15,-2,3);
-    if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="fly"&&
+      cfg.id==="origin"?0xff5a6a:cfg.id==="exitus"?0x9a5aff:0xff6a26,42,7,.9,.15,-2,3);
+    if(D.state!=="stagger"&&D.state!=="crash"&&D.state!=="flinch"&&D.state!=="land"&&
+       D.state!=="fly"&&
        D.state!=="dive"&&D.state!=="takeoff"&&D.state!=="apoc")
       setDragonState("roar",1.8);
   }
@@ -9359,16 +9952,23 @@ function damageDragon(dmg,part,pos,crit,opts){
       /* bank this head at once, then the 10-second breather: the next
          monster is already drawn (and named, so the hunter can plan
          the drink), stray projectiles / powder are cleared, and HP /
-         potions / flashes carry over exactly as they stand */
+         potions / flashes carry over exactly as they stand. The 25th
+         head is the finish line: no breather, straight to the ending. */
       bankChainKill();
-      CHAIN.next=chainPick();
-      CHAIN.cool=10;
       clearCombatFx();clearPowder();clearOtomoBombs();
       H.iframes=Math.max(H.iframes,3);
-      var nextLoopLbl=chainLoopLabel(CHAIN.idx+1);
-      banner("討伐 "+CHAIN.kills.length+"頭",
-        "次は "+CHAIN.next.name+(nextLoopLbl?"（"+nextLoopLbl+"）":"")+
-        " ― 10秒後に出現",2600);
+      if(CHAIN.kills.length>=CHAIN_GOAL){
+        CHAIN.cleared=true;CHAIN.next=null;CHAIN.cool=0;
+        banner("連続狩猟クリア！","25頭の狩りを制した",3200);
+        SFX.win();buzz([60,40,60,40,160]);
+        setTimeout(showResult,3400);
+      }else{
+        CHAIN.next=chainPickFor(CHAIN.idx+1);
+        CHAIN.cool=10;
+        banner("討伐 "+CHAIN.kills.length+"頭",
+          "次は "+(CHAIN.idx+2)+"頭目 "+CHAIN.next.name+
+          " ― 10秒後に出現",2600);
+      }
       updateHUD();
     }else{
       banner("討伐完了",cfg.epi+"は地に伏した",2600);
@@ -9465,12 +10065,15 @@ function hunterFlash(){
     D.flashCrash=true;
     hideNovaGlow();hideApocFx();
     dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
-    setDragonState("crash",4.2);
-    banner("撃墜！","閃光に目を焼かれ、墜ちた",1800);
+    setDragonState("crash",4.2); /* no-down bosses: land standing */
+    if(noDownMonster())banner("墜とした！","だがすぐに立ち直る",1600);
+    else banner("撃墜！","閃光に目を焼かれ、墜ちた",1800);
     SFX.roar();
-  }else if(facing&&distHD()<19&&D.state!=="stagger"&&D.state!=="crash"){
-    setDragonState("stagger",2.6);
-    banner("目くらまし","今のうちに斬り込め",1400);
+  }else if(facing&&distHD()<19&&D.state!=="stagger"&&D.state!=="crash"&&
+           D.state!=="flinch"&&D.state!=="land"){
+    setDragonState("stagger",2.6); /* no-down bosses: brief flinch */
+    if(noDownMonster())banner("目くらまし","一瞬怯んだだけじゃ",1300);
+    else banner("目くらまし","今のうちに斬り込め",1400);
   }else{
     banner("フラッシュボム","獲物はこちらを見ていなかった…",1300);
   }
@@ -9546,10 +10149,19 @@ function hurtHunter(dmg,fromPos,knock,force){
 
 /* ================= dragon AI ================= */
 function setDragonState(s,dur){
+  /* segment bosses never go down (noDownMonster): a stagger becomes
+     a brief standing flinch, a crash a landing on their feet. The
+     move is still interrupted -- flash keeps its counterplay -- but
+     there is no down pose, no long opening, no down damage bonus. */
+  if(noDownMonster()){
+    if(s==="stagger"){s="flinch";dur=Math.min(dur,.85)}
+    else if(s==="flinch"){dur=Math.min(dur,.85)}
+    else if(s==="crash"){s="land";dur=Math.min(dur,1.15)}
+  }
   D.state=s;D.t=0;D.dur=dur;D.didHit=false;D.shots=0;D.shotT=0;
   /* an interrupted charge (flash / stagger / death mid-pounce-chain
      or mid-breath) must not leave the mouth glow burning */
-  if(s==="stagger"||s==="crash"||s==="death"){
+  if(s==="stagger"||s==="crash"||s==="flinch"||s==="land"||s==="death"){
     dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
     hideApocFx();
   }
@@ -9569,7 +10181,7 @@ function setDragonState(s,dur){
     D.heading=Math.atan2(D.leapTo.x-D.pos.x,D.leapTo.z-D.pos.z);
   }
   if(s==="burrow")SFX.wing();
-  if(s==="breath"){D.breathBase=D.heading;D.breathAngle=D.heading;D.breathSfx=false;breathSpawnAcc=0}
+  if(s==="breath"){D.breathBase=D.heading;D.breathAngle=D.heading;D.breathSfx=false;breathSpawnAcc=0;D.breathSpotT=0}
   if(s==="powder"){
     /* ring of clouds around the emperor, plus two dropped on the
        hunter so backing off alone does not make it free */
@@ -9591,8 +10203,17 @@ function setDragonState(s,dur){
     });
   }
   if(s==="nova"){
-    D.novaCd=36;D.novaSfx=false;SFX.wing();
-    banner("粉塵が集まっていく","爆発範囲から離れろ！",1900);
+    D.novaCd=cfg.novaKind==="judgment"?42:36;D.novaSfx=false;SFX.wing();
+    if(cfg.novaKind==="judgment")
+      banner("空が黒く染まっていく","爆発範囲から離れろ！フラッシュでも止められる",2100);
+    else
+      banner("粉塵が集まっていく","爆発範囲から離れろ！",1900);
+    buzz([45,35,45]);
+  }
+  if(s==="discharge"){
+    /* cooldown spent up front, like the pounce chain */
+    D.dischargeCd=30;SFX.zapCharge(3);
+    banner("電力が集まっていく","放電範囲から離れろ！",1900);
     buzz([45,35,45]);
   }
   if(s==="apoc"){
@@ -9610,7 +10231,7 @@ function setDragonState(s,dur){
     D.apocPerch.set(dirx*(ARENA_R+10),11.5,dirz*(ARENA_R+10));
     D.apocLand.set(dirx*13,0,dirz*13);
     D.apocBase=Math.atan2(-dirx,-dirz);
-    D.apocFan=cfg.id==="origin"?.56:.47;
+    D.apocFan=cfg.apocFan||(cfg.id==="origin"?.56:.47);
     D.apocSign=Math.random()<.5?-1:1;
     D.breathBase=D.apocBase;
     D.breathAngle=D.apocBase+D.apocSign*D.apocFan;
@@ -9666,7 +10287,11 @@ function dragonDecide(){
   /* テオリア's signatures: enraged flight into the nova on a long
      cooldown, blast-powder scatter whenever the hunter camps close */
   if(cfg.supernova&&D.enraged&&D.novaCd<=0&&d<19&&r<.6){
-    setDragonState("nova",4.8);return;
+    setDragonState("nova",cfg.novaKind==="judgment"?5.8:4.8);return;
+  }
+  /* 雷神・ゴウライガン's signature: stored charge released all at once */
+  if(cfg.discharge&&D.dischargeCd<=0&&d<21&&r<.6){
+    setDragonState("discharge",2.7);return;
   }
   /* ゴウライガン's signature: the electrified pounce chain, from any
      range it can close in a few leaps */
@@ -9710,7 +10335,14 @@ var PROJ_KINDS={
   hellfire:{core:0xff5a26,inner:0xffe2a0,glow:0xff3a1a,light:0xff4a16,size:1.4,grav:1.6,dmg:36,radius:3.5,trail:0xff6a2e},
   spike:{core:0xd8dee8,inner:0xffffff,glow:0x9aa4b8,light:0xb8c4d8,size:.55,grav:1.2,dmg:28,radius:2.0,trail:0x8a93a8},
   blast:{core:0xffa028,inner:0xfff3c9,glow:0xff7a26,light:0xff8a30,size:1.25,grav:1.4,dmg:35,radius:3.4,trail:0xffa860},
-  origin:{core:0xff2a3a,inner:0xffffff,glow:0xff5a6a,light:0xff4a5a,size:1.45,grav:1.2,dmg:38,radius:3.7,trail:0xff8a9a}
+  origin:{core:0xff2a3a,inner:0xffffff,glow:0xff5a6a,light:0xff4a5a,size:1.45,grav:1.2,dmg:38,radius:3.7,trail:0xff8a9a},
+  /* 黒き飛竜 / ヴェル・エクシトゥス: the black breath does not burst
+     on impact -- it lands, smoulders for a beat inside its circle,
+     then explodes (delayed, handled in explodeFireball). For both,
+     the ball itself also carries a hit (ballDmg, direct contact in
+     updateProjectiles) on top of that delayed blast. */
+  black:{core:0x3a2456,inner:0xb46aff,glow:0x7a3aff,light:0x8a4aff,size:1.35,grav:1.8,dmg:34,ballDmg:26,radius:3.8,trail:0x6a3aff,delayed:1.05},
+  blackbolt:{core:0x241a3a,inner:0xd8b4ff,glow:0x8a3aff,light:0x9a5aff,size:1.45,grav:1.2,dmg:36,ballDmg:26,radius:3.9,trail:0xb46aff,delayed:1.0}
 };
 /* One shared projectile light, in the scene for the whole session
    and following the newest fireball. A PointLight per fireball
@@ -9741,6 +10373,14 @@ function spawnFireball(from,target,speed){
 }
 function explodeFireball(p,kind){
   kind=kind||PROJ_KINDS.fire;
+  if(kind.delayed){
+    /* black breath: plant the blast where it landed; the circle is
+       the warning and the fuse is the time to leave it */
+    spawnPowderCloud(p.x,p.z,kind.delayed,{r:kind.radius,dmg:kind.dmg,
+      cols:[0x3a2456,0x6a3aff,0x4a2a7a,0xd8b4ff,0x8a5aff]});
+    spawnParticles(p,kind.trail,14,4,.6,.13,-1,2);
+    return;
+  }
   SFX.boom();
   G.shake=Math.min(.7,G.shake+.32);
   spawnParticles(p,kind.core,30,8,.8,.15,5,4);
@@ -9763,6 +10403,15 @@ function updateProjectiles(dt){
     var p=pr.m.position;
     var hitGround=p.y<.4||(pr.age>.2&&!!pointHitsCollider(p.x,p.y,p.z,.3));
     var hitHunter=Math.hypot(H.pos.x-p.x,H.pos.z-p.z)<1.05&&p.y<2.3;
+    if(hitHunter&&pr.kind&&pr.kind.ballDmg){
+      /* 黒き飛竜 / ヴェル・エクシトゥス: the breath ball itself hits
+         on contact, before it plants its delayed blast where it
+         struck. Knockback runs along the ball's travel, not from
+         wherever it grazed. */
+      hurtHunter(pr.kind.ballDmg+(D.enraged?5:0),
+        p.clone().addScaledVector(pr.vel,-.1),12);
+      spawnParticles(p,pr.kind.inner,16,5,.55,.12,2,2.5);
+    }
     if(hitGround||hitHunter||pr.life<=0){
       explodeFireball(p.clone(),pr.kind);
       if(projectiles[i]===pr){scene.remove(pr.m);projectiles.splice(i,1)}
@@ -9781,41 +10430,45 @@ function updateProjectiles(dt){
    テオリア shakes powder off its mane: clouds hang where they fell,
    blink faster as the fuse burns down, then burst. The ground circle
    is the blast radius, so standing in the orange is a choice. */
-function spawnPowderCloud(x,z,fuse){
+function spawnPowderCloud(x,z,fuse,opts){
+  opts=opts||{};
+  var cols=opts.cols||[0xf25c12,0xff7a26,0xff7a26,0xfff3c9,0xffa860];
   var g=new THREE.Group();g.position.set(x,1.15,z);scene.add(g);
   var puffs=[];
   for(var i=0;i<4;i++){
     var spr=null;
     if(window.__glowTex){
       spr=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,
-        color:i%2?0xf25c12:0xff7a26,transparent:true,opacity:.62,depthWrite:false}));
+        color:i%2?cols[0]:cols[1],transparent:true,opacity:.62,depthWrite:false}));
       var sc=rand(2.3,3.6);spr.scale.set(sc,sc*.78,1);
       spr.position.set(rand(-.8,.8),rand(-.35,.45),rand(-.8,.8));
       g.add(spr);puffs.push(spr);
     }
   }
   var core=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),
-    new THREE.MeshBasicMaterial({color:0xff7a26,transparent:true,opacity:.88}));
+    new THREE.MeshBasicMaterial({color:cols[2],transparent:true,opacity:.88}));
   g.add(core);
   var inner=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),
-    new THREE.MeshBasicMaterial({color:0xfff3c9,transparent:true,opacity:.95}));
+    new THREE.MeshBasicMaterial({color:cols[3],transparent:true,opacity:.95}));
   g.add(inner);
-  powderClouds.push({g:g,puffs:puffs,core:core,inner:inner,
-    tele:makeTele(0xff7a26),x:x,z:z,t:0,fuse:fuse,r:3.7,seed:rand(0,6.28)});
-  spawnParticles(new THREE.Vector3(x,1.15,z),0xffa860,10,2.2,.6,.12,-1.2,1.2);
+  powderClouds.push({g:g,puffs:puffs,core:core,inner:inner,cols:cols,
+    dmg:opts.dmg==null?null:opts.dmg,
+    tele:makeTele(cols[1]),x:x,z:z,t:0,fuse:fuse,r:opts.r||3.7,seed:rand(0,6.28)});
+  spawnParticles(new THREE.Vector3(x,1.15,z),cols[4],10,2.2,.6,.12,-1.2,1.2);
 }
 function explodePowder(c){
   var p=new THREE.Vector3(c.x,1.1,c.z);
+  var cols=c.cols||[0xf25c12,0xff7a26,0xff7a26,0xfff3c9,0xffa860];
   SFX.boom();
   G.shake=Math.min(.75,G.shake+.34);
-  spawnParticles(p,0xff7a26,34,8.5,.85,.16,4,4.5);
-  spawnParticles(p,0xffc23a,22,6,.65,.13,2.5,3.5);
-  spawnParticles(p,0xfff3c9,12,4,.5,.11,1,2.5);
+  spawnParticles(p,cols[1],34,8.5,.85,.16,4,4.5);
+  spawnParticles(p,cols[4],22,6,.65,.13,2.5,3.5);
+  spawnParticles(p,cols[3],12,4,.5,.11,1,2.5);
   spawnParticles(p,0x554433,14,3.5,1.15,.18,-1.5,2.5);
   /* a cloud bursting after the hunt is decided is only scenery */
   if(G.mode==="fight"&&!D.dead&&H.pos.y<2.6&&
      Math.hypot(H.pos.x-c.x,H.pos.z-c.z)<c.r)
-    hurtHunter(D.enraged?36:30,p,13);
+    hurtHunter(c.dmg==null?(D.enraged?36:30):c.dmg,p,13);
 }
 function removePowderCloud(c){
   scene.remove(c.g);scene.remove(c.tele.g);
@@ -9838,17 +10491,109 @@ function updatePowder(dt){
     c.g.scale.setScalar(pulse);
     c.g.position.y=1.15+Math.sin(G.time*2.1+c.seed)*.16;
     c.g.rotation.y+=dt*(.7+urg*1.6);
+    var cols=c.cols||[0xf25c12,0xff7a26,0xff7a26,0xfff3c9,0xffa860];
     c.puffs.forEach(function(spr,j){
       spr.material.opacity=.62+urg*.33;
-      spr.material.color.setHex(urg>.78&&Math.floor(G.time*14+j)%2?0xfff3c9:
-        j%2?0xf25c12:0xff7a26);
+      spr.material.color.setHex(urg>.78&&Math.floor(G.time*14+j)%2?cols[3]:
+        j%2?cols[0]:cols[1]);
     });
-    c.core.material.color.setHex(urg>.78&&Math.floor(G.time*16)%2?0xffffff:0xff7a26);
+    c.core.material.color.setHex(urg>.78&&Math.floor(G.time*16)%2?0xffffff:cols[2]);
     if(Math.random()<.25+urg*.5)
       spawnParticles(new THREE.Vector3(c.x+rand(-1,1),rand(.5,1.8),c.z+rand(-1,1)),
-        urg>.7?0xffc23a:0xffa860,1,.7,.55,.1,-1.6,1.4);
+        cols[4],1,.7,.55,.1,-1.6,1.4);
     if(G.mode==="fight"&&!D.dead){setTele(c.tele,c.x,c.z,c.r,urg);c.tele.disc.material.opacity+=.13}
     else hideTele(c.tele);
+  }
+}
+
+/* ================= ground mines （地雷） =================
+   黒き飛竜 / ヴェル・エクシトゥス's sweeping breath sows mines where
+   the lane passed. A mine needs a short beat to arm (dim disc, the
+   crystal still rising), then stepping into its disc detonates it
+   on the spot. Untouched, it still explodes on its own 20 seconds
+   after it was laid, blinking faster over the last 3 seconds so the
+   timed blast can be read and avoided. Rolling through an armed
+   mine spends it on the i-frames. */
+var hazardZones=[];
+var MINE_R=3.3,MINE_ARM=.8,MINE_LIFE=20,MINE_DMG=28,MINE_CAP=24;
+var mineDiscGeo=new THREE.CircleGeometry(MINE_R,30);
+var mineRingGeo=new THREE.RingGeometry(MINE_R*.9,MINE_R,34);
+var mineCoreGeo=new THREE.OctahedronGeometry(.42);
+function spawnGroundMine(x,z){
+  var rr=Math.hypot(x,z);
+  if(rr>ARENA_R-1){x*=(ARENA_R-1)/rr;z*=(ARENA_R-1)/rr}
+  var g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  var disc=new THREE.Mesh(mineDiscGeo,
+    new THREE.MeshBasicMaterial({color:0x2c1450,transparent:true,opacity:.18,
+      depthWrite:false,side:THREE.DoubleSide}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=.06;disc.renderOrder=2;g.add(disc);
+  var ring=new THREE.Mesh(mineRingGeo,
+    new THREE.MeshBasicMaterial({color:0x9a5aff,transparent:true,opacity:.3,
+      depthWrite:false,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.08;ring.renderOrder=3;g.add(ring);
+  var core=new THREE.Mesh(mineCoreGeo,
+    new THREE.MeshBasicMaterial({color:0x6a4a9a,transparent:true,opacity:.9}));
+  core.position.y=.12;core.scale.setScalar(.5);core.renderOrder=3;g.add(core);
+  hazardZones.push({g:g,disc:disc,ring:ring,core:core,x:x,z:z,
+    t:0,armed:false,emitT:rand(0,.35),seed:rand(0,6.28)});
+  while(hazardZones.length>MINE_CAP)removeMine(hazardZones.shift());
+  spawnParticles(new THREE.Vector3(x,.3,z),0x7a3aff,6,2.2,.5,.12,3,2.4);
+}
+function removeMine(h){
+  scene.remove(h.g);
+  h.disc.material.dispose();h.ring.material.dispose();h.core.material.dispose();
+}
+function clearHazards(){
+  hazardZones.forEach(removeMine);
+  hazardZones.length=0;
+}
+function explodeMine(h){
+  var p=new THREE.Vector3(h.x,.8,h.z);
+  var live=G.mode==="fight"&&!D.dead;
+  if(live){SFX.boom();G.shake=Math.min(.75,G.shake+.34)}
+  spawnParticles(p,0x7a3aff,30,8,.8,.16,4,4.5);
+  spawnParticles(p,0xd8b4ff,18,5.5,.6,.13,2.5,3.5);
+  spawnParticles(p,0x2c1450,14,3.5,1.1,.18,-1,2.5);
+  /* a mine going off after the hunt is decided is only scenery */
+  if(live&&!H.dead&&H.pos.y<2.6&&
+     Math.hypot(H.pos.x-h.x,H.pos.z-h.z)<MINE_R)
+    hurtHunter(MINE_DMG,new THREE.Vector3(h.x,0,h.z),13);
+}
+function updateHazards(dt){
+  for(var i=hazardZones.length-1;i>=0;i--){
+    var h=hazardZones[i];h.t+=dt;
+    if(h.t>=MINE_LIFE){
+      explodeMine(h);removeMine(h);hazardZones.splice(i,1);continue;
+    }
+    var arming=h.t<MINE_ARM,remain=MINE_LIFE-h.t,urgent=remain<3;
+    if(!arming&&!h.armed){
+      h.armed=true;
+      spawnParticles(new THREE.Vector3(h.x,.45,h.z),0xd8b4ff,8,2.6,.45,.1,1,2);
+    }
+    var blink=urgent?
+      (Math.floor(G.time*(remain<1?16:9)+h.seed*4)%2?.25:1):1;
+    h.disc.material.opacity=arming?.16+.14*(h.t/MINE_ARM):
+      .36+.1*Math.sin(G.time*5+h.seed);
+    h.ring.material.opacity=(arming?.3:.85)*blink;
+    h.core.rotation.y+=dt*(arming?1.2:urgent?5:2.4);
+    h.core.position.y=(arming?lerp(.12,.45,h.t/MINE_ARM):.45)+
+      Math.sin(G.time*3+h.seed)*.06;
+    h.core.scale.setScalar(arming?lerp(.5,1,h.t/MINE_ARM):
+      1+.16*Math.sin(G.time*(urgent?18:6)+h.seed));
+    h.core.material.color.setHex(arming?0x6a4a9a:
+      urgent&&blink<1?0xffffff:0xb46aff);
+    h.emitT-=dt;
+    if(h.emitT<=0){
+      h.emitT=urgent?.12:.38;
+      spawnParticles(new THREE.Vector3(h.x+rand(-1.6,1.6),.25,
+        h.z+rand(-1.6,1.6)),
+        Math.random()<.4?0xd8b4ff:0x7a3aff,1,1,.6,.1,-2.2,1.8);
+    }
+    /* stepped on: detonate now, whatever the fuse says */
+    if(h.armed&&G.mode==="fight"&&!D.dead&&!H.dead&&H.pos.y<2.6&&
+       Math.hypot(H.pos.x-h.x,H.pos.z-h.z)<MINE_R){
+      explodeMine(h);removeMine(h);hazardZones.splice(i,1);
+    }
   }
 }
 
@@ -10110,11 +10855,12 @@ addEventListener("wheel",function(e){
 /* Fresh monster state for cfg/Q: shared by a quest start and by the
    next head of a 連続狩猟 (which must not touch the hunter). */
 function resetDragonState(){
-  D.pos.set(0,0,-12);D.heading=0;D.maxHp=Q.hp;D.hp=Q.hp;D.poise=0;D.poiseMax=Q.poise;
+  D.pos.set(0,0,-12);D.heading=0;D.maxHp=Q.hp;D.hp=Q.hp;D.poise=0;D.poiseMax=Q.poise;D.poiseCycle=0;
   dragon.scale.setScalar(Q.scale);
   D.enraged=!!cfg.alwaysEnraged;D.weak=false;D.dead=false;D.flashCrash=false;D.phase2=false;
   D.state="idle";D.t=0;D.decideT=1;D.wingFold=1;D.flinchT=0;D.stepIdx=0;
-  D.powderCd=5;D.novaCd=20;D.powderQueue.length=0;
+  D.powderCd=5;D.novaCd=cfg.novaKind==="judgment"?26:20;D.powderQueue.length=0;
+  D.dischargeCd=16;D.breathSpotT=0;
   D.asukaCd=8;D.asukaIdx=-1;D.asukaLock=false;D.asukaSlam=false;
   D.apocStage=0;D.apocPending=false;D.apocCd=0;D.apocSfx=0;D.apocSlam=false;
   clearPowder();hideNovaGlow();hideApocFx();
@@ -10143,6 +10889,7 @@ function resetDragonState(){
   $("bossMonName").textContent=cfg.name;
 }
 function clearCombatFx(){
+  clearHazards();
   projectiles.forEach(function(pr){if(pr&&pr.m)scene.remove(pr.m)});projectiles.length=0;
   projLight.intensity=0;
   arrows.forEach(function(a){if(a&&a.m)scene.remove(a.m)});arrows.length=0;
@@ -10175,11 +10922,15 @@ function selectMonster(idx){
   applyField(cfg.field||"forest");
   if(bossLocked(cfg)){
     $("qName").textContent="？？？？？？";
-    $("qTarget").textContent=cfg.id==="origin"
+    $("qTarget").textContent=boardRank==="master"
+      ?masterLockedTarget(cfg)
+      :cfg.id==="origin"
       ?"◆ 上位の全モンスターを討伐した者だけが挑める始原決戦"
       :"◆ 全モンスターを討伐した者だけが挑める最終決戦";
     $("qDesc").textContent=cfg.id==="origin"
       ?"焼け落ちた城跡の奥で、白い何かがこちらを見ておる。"
+      :boardRank==="master"
+      ?"節目の先で、何かがこちらを見ておる。"
       :"焼け落ちた城跡の奥で、何かがこちらを見ておる。";
     $("qPlace").textContent="目的地 ？？？";
     $("qDiff").textContent="★★★★★＋";
@@ -10187,9 +10938,12 @@ function selectMonster(idx){
     $("qTime").textContent="5分／S目安 ？？？";
   }else{
     $("qName").textContent=cfg.name;
-    $("qTarget").textContent=cfg.target;
-    $("qDesc").textContent=MON_SHORT[cfg.id]||cfg.desc;
-    $("qPlace").textContent=cfg.place;
+    $("qTarget").textContent=boardRank==="master"
+      ?masterTarget(cfg):cfg.target;
+    $("qDesc").textContent=boardRank==="master"
+      ?masterShort(cfg):(MON_SHORT[cfg.id]||cfg.desc);
+    $("qPlace").textContent=boardRank==="master"
+      ?masterPlace(cfg):cfg.place;
     $("qDiff").textContent=
       "★★★★★".slice(0,Q.diff)+"☆☆☆☆☆".slice(0,5-Q.diff)+
       (cfg.finalBoss?"＋":"");
@@ -10256,7 +11010,9 @@ function buildMonsterGrid(){
 }
 /* Switch between the 下位 and 上位 quest boards via the rank tab. */
 function switchBoard(rank){
-  boardRank=rank==="high"?"high":"low";
+  chainMode=false;
+  boardRank=rank==="high"?"high":
+    rank==="master"&&masterTabUnlocked()?"master":"low";
   buildMonsterGrid();
   var first=boardMonsters()[0];
   selectMonster(MONSTERS.indexOf(first));
@@ -10583,13 +11339,16 @@ function enterBoard(){
 $("btnEnterBoard").addEventListener("click",enterBoard);
 function startQuest(opts){
   opts=(opts&&typeof opts==="object"&&!(opts instanceof Event))?opts:{};
-  /* 連続狩猟: departure (and retry / restart from a chain run) draws
-     the first head fully at random from all twelve; there is no
-     line-up to replay. A run being replaced mid-flight still gets
-     its record closed out first. */
+  /* 連続狩猟: departure (and retry / restart from a chain run)
+     starts a fresh 25-head run; the first head is random, segment
+     bosses wait at every 5th head. A run being replaced mid-flight
+     still gets its record closed out first. */
   if(onTitle){resetTitleFlight();leaveTitleStaging();
     applyField(cfg.field||"forest");selectWeapon(weapon)}   /* drop title staging */
   var wantChain=!!((opts.retry&&CHAIN)||(chainMode&&chainUnlocked()));
+  /* the locked 連続狩猟 preview never departs -- not into the chain,
+     and not into whichever single hunt stands behind the hero */
+  if(chainMode&&!chainUnlocked()&&!opts.retry){refreshMetaUI();return}
   if(!wantChain&&bossLocked(cfg)){refreshMetaUI();return}
   setBoardStep("monster");   /* dragon back, hunter pose neutral */
   initAudio();
@@ -10598,7 +11357,7 @@ function startQuest(opts){
   if(CHAIN)finalizeChainRecord(CHAIN);
   if(wantChain){
     CHAIN=newChain(returnIdx);
-    activateMonster(chainPick());
+    activateMonster(chainPickFor(0));
     computeQ();   /* CHAIN set: high-rank spec for every monster */
     scene.fog.color.setHex(cfg.fog);
     applyField(cfg.field||"forest");
@@ -10620,10 +11379,12 @@ function startQuest(opts){
   G.mode="fight";autoPaused=false;fightSince=performance.now();
   setDragonState("roar",cfg.finalBoss?2.4:1.9);
   if(CHAIN)
-    banner("∞ 連続狩猟開始","1頭目 "+cfg.name+
-      (CHAIN.startedBest>0?"・最高 "+CHAIN.startedBest+"頭":""),2100);
+    banner("連続狩猟開始","1頭目 "+cfg.name+
+      (CHAIN.startedBest>0?"・最高 "+Math.min(CHAIN.startedBest,CHAIN_GOAL)+"頭":""),2100);
   else
-    banner(cfg.id==="origin"?"始原決戦":cfg.finalBoss?"最終決戦":
+    banner(cfg.id==="origin"?"始原決戦":
+      boardRank==="master"?"マスター狩猟開始":
+      cfg.finalBoss?"最終決戦":
       cfg.rank==="high"?"上位狩猟開始":"狩猟開始",
       cfg.name+" ― "+WEAPONS[weapon].name+"Lv"+weaponLv()+"・防御力"+defOf(weapon),2100);
   G.shake=.5;
@@ -10730,7 +11491,8 @@ function saveResumeSnapshot(){
     d:{hpFrac:D.maxHp>0?D.hp/D.maxHp:0,dead:!!D.dead,
        x:D.pos.x,z:D.pos.z,heading:D.heading,
        enraged:!!D.enraged,weak:!!D.weak,phase2:!!D.phase2,
-       poise:D.poise,poiseMax:D.poiseMax,apocStage:D.apocStage||0,
+       poise:D.poise,poiseMax:D.poiseMax,poiseCycle:D.poiseCycle||0,
+       apocStage:D.apocStage||0,
        novaCd:D.novaCd,powderCd:D.powderCd,
        parts:{}},
     oto:{hpFrac:OTO.maxHp>0?OTO.hp/OTO.maxHp:1,down:OTO.state==="down"},
@@ -10742,7 +11504,7 @@ function saveResumeSnapshot(){
       broken:!!D.parts[part].broken};
   });
   if(CHAIN){
-    snap.chain={idx:CHAIN.idx,kills:CHAIN.kills,cool:CHAIN.cool,
+    snap.chain={idx:CHAIN.idx,kills:CHAIN.kills,cool:CHAIN.cool,goal:CHAIN_GOAL,
       nextId:CHAIN.next?CHAIN.next.id:null,
       rewardTotal:CHAIN.rewardTotal,returnIdx:CHAIN.returnIdx,
       startedBest:CHAIN.startedBest,newBest:!!CHAIN.newBest,
@@ -10762,6 +11524,14 @@ function readResumeSnapshot(){
   if(!MONSTERS.some(function(m){return m.id===snap.monId}))return null;
   if(!WEAPONS[snap.weapon]||!snap.h||!(snap.h.hp>0))return null;
   if(!snap.chain&&!(snap.questTime>0))return null;
+  /* a hunt interrupted on the removed pre-release test board has
+     no board to return to; drop it rather than bank it as a quest */
+  if(snap.boardRank==="test")return null;
+  /* a snapshot from the old 50-head chain past head 25 has no place
+     in the shortened run; drop it rather than resume off the end */
+  if(snap.chain&&((snap.chain.idx||0)>=CHAIN_GOAL||
+     (Array.isArray(snap.chain.kills)&&snap.chain.kills.length>=CHAIN_GOAL)))
+    return null;
   if(snap.d&&snap.d.dead&&!(snap.chain&&snap.chain.cool>0))return null;
   return snap;
 }
@@ -10777,7 +11547,7 @@ function refreshResumeBar(){
   var when=new Date(snap.savedAt);
   var hh=("0"+when.getHours()).slice(-2),mm=("0"+when.getMinutes()).slice(-2);
   var detail=snap.chain
-    ?"∞ 連続狩猟・討伐"+(snap.chain.kills?snap.chain.kills.length:0)+"頭／"+
+    ?"連続狩猟・討伐"+(snap.chain.kills?snap.chain.kills.length:0)+"頭／"+
       (snap.chain.idx+1)+"頭目 "+mon.name
     :mon.name+"／残り "+fmtTime(snap.questTime);
   $("resumeText").innerHTML="中断した狩りがあるぞい（"+hh+":"+mm+"）<br><b>"+
@@ -10791,7 +11561,12 @@ function resumeQuest(){
   var mon=MONSTERS.filter(function(m){return m.id===snap.monId})[0];
   initAudio();
   if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)tryLandscape(false);
-  boardRank=snap.chain?(snap.boardRank==="high"?"high":"low"):(mon.rank||"low");
+  /* restore the board the hunt was departed from, マスター
+     included, so the result and the return to the board land on
+     the same tab */
+  boardRank=snap.boardRank==="master"&&masterTabUnlocked()?"master":
+    snap.chain?(snap.boardRank==="high"?"high":"low"):
+    (mon.rank==="high"?"high":"low");
   buildMonsterGrid();
   if(snap.chain){
     chainMode=true;
@@ -10801,9 +11576,11 @@ function resumeQuest(){
     CHAIN.cool=Math.max(0,snap.chain.cool||0);
     CHAIN.next=MONSTERS.filter(function(m){
       return m.id===snap.chain.nextId})[0]||null;
-    if(CHAIN.cool>0&&!CHAIN.next)CHAIN.next=chainPick();
+    if(CHAIN.cool>0)CHAIN.next=chainBossFor(CHAIN.idx+1)||CHAIN.next||chainPickFor(CHAIN.idx+1);
     CHAIN.rewardTotal=snap.chain.rewardTotal||0;
-    CHAIN.startedBest=snap.chain.startedBest||0;
+    CHAIN.startedBest=snap.chain.goal===CHAIN_GOAL
+      ?(snap.chain.startedBest||0)
+      :Math.floor((snap.chain.startedBest||0)/2);
     CHAIN.newBest=!!snap.chain.newBest;
     if(snap.chain.split)CHAIN.split=snap.chain.split;
   }else{
@@ -10841,6 +11618,7 @@ function resumeQuest(){
   D.heading=sd.heading||0;
   D.poise=sd.poise||0;
   if(sd.poiseMax>0)D.poiseMax=sd.poiseMax;
+  D.poiseCycle=clamp(sd.poiseCycle|0,0,2);
   D.apocStage=sd.apocStage||0;
   if(sd.novaCd!=null)D.novaCd=sd.novaCd;
   if(sd.powderCd!=null)D.powderCd=sd.powderCd;
@@ -10951,13 +11729,13 @@ function showResult(){
   if(G.mode==="won"||G.mode==="lost")return;
   /* a death/timeout timer can outlive quitting or restarting; only a
      quest that actually just ended may bank loot and write a record.
-     連続狩猟 has no clock and no finish line: it ends when the
-     hunter falls, and only then. */
+     連続狩猟 ends when the hunter falls, or in the ending when the
+     25th head falls. */
   if(G.mode!=="fight"&&G.mode!=="timeout")return;
   var chain=CHAIN;
-  if(chain){if(!H.dead)return}
+  if(chain){if(!H.dead&&!chain.cleared)return}
   else if(!D.dead&&!H.dead&&G.questTime>0)return;
-  var won=!chain&&(D.dead&&!H.dead&&G.questTime>0);
+  var won=chain?!!chain.cleared:(D.dead&&!H.dead&&G.questTime>0);
   G.mode=won?"won":"lost";
   clearResumeSnapshot();   /* the quest is over: nothing to resume */
   var failAdvice=H.dead?
@@ -10974,20 +11752,24 @@ function showResult(){
   if(chain){
     /* every head was banked as it fell (bankChainKill); here the run
        record closes, the head that stopped the run is recorded as a
-       failed hunt, and the haul is shown in total */
+       failed hunt (a cleared run's last head already banked its win),
+       and the haul is shown in total */
     var res=finalizeChainRecord(chain);
-    recordQuest(false,null,G.elapsed-chain.split.elapsed);
-    $("resultTitle").textContent="∞ 連続狩猟 ― "+res.kills+"頭討伐";
+    if(!res.cleared)recordQuest(false,null,G.elapsed-chain.split.elapsed);
+    $("resultTitle").textContent=res.cleared
+      ?"連続狩猟クリア！"
+      :"連続狩猟 ― "+res.kills+"頭討伐";
     $("rankBig").innerHTML=res.kills+
       '<span style="font-size:.36em">頭</span>';
     $("rankBig").style.color="#ffd76a";
     $("rankNote").textContent=WEAPONS[weapon].name+"Lv"+weaponLv()+
-      "・生存 "+fmtClock(G.elapsed)+
-      (res.newBest?"・★ 自己ベスト更新！"
-                  :"・自己ベスト "+res.best+"頭");
-    if(res.newBest){SFX.win();buzz([45,35,45,35,110])}
+      (res.cleared?"・討伐時間 ":"・生存 ")+fmtClock(G.elapsed)+
+      (res.cleared?"・クリア "+res.clears+"回目"
+       :res.newBest?"・★ 自己ベスト更新！"
+                  :"・自己ベスト "+Math.min(res.best,CHAIN_GOAL)+"頭");
+    if(res.cleared||res.newBest){SFX.win();buzz([45,35,45,35,110])}
     else buzz(120);
-    $("stTimeLabel").textContent="生存時間";
+    $("stTimeLabel").textContent=res.cleared?"討伐時間":"生存時間";
     $("stTime").textContent=fmtClock(G.elapsed);
     $("stDmg").textContent=G.stats.dmg.toLocaleString();
     $("stParts").textContent=G.stats.parts+" 回";
@@ -11009,16 +11791,31 @@ function showResult(){
         chain.kills.map(function(k){return k.abbr}).join(" → ")+
         "<br>"+order.map(function(n){
           return n+" ×"+agg[n]}).join("　／　")+
-        "<br>"+failAdvice;
+        "<br>"+(res.cleared
+          ?"漆黒の龍は地に伏し、城跡に朝が来る。25頭の狩りを制したハンターに、静かな祝杯を。――連続狩猟クリアじゃ！"
+          :failAdvice);
     }else $("lootBox").innerHTML=failAdvice;
-    $("recordNote").textContent=res.newBest
+    /* milestones felled for the first time in this run join the
+       マスター tab for free single hunts */
+    var masterNew=[5,10,15,20,25].filter(function(h){
+      return res.prevBest<h&&h<=res.kills});
+    $("recordNote").textContent=(res.cleared
+      ?"★ 連続狩猟クリア記録を保存した（クリア "+res.clears+"回）"
+      :res.newBest
       ?"★ 自己ベスト更新！ "+res.kills+"頭（これまでの最高 "+
-        res.prevBest+"頭）"
-      :"記録を保存した（最高 "+res.best+"頭／直近 "+res.kills+"頭）";
+        Math.min(res.prevBest,CHAIN_GOAL)+"頭）"
+      :"記録を保存した（最高 "+Math.min(res.best,CHAIN_GOAL)+
+        "頭／直近 "+res.kills+"頭）")+
+      (masterNew.length
+        ?" ／ ★★★★ マスター解放！節目"+masterNew.join("・")+
+         "頭目の強敵は、クエストボードのマスタータブで自由に狩れるぞい"
+        :"");
   }else{
     $("resultTitle").textContent=won
-      ?(cfg.id==="origin"?"始原討伐完了！":cfg.finalBoss?"終焉討伐完了！":
-        cfg.rank==="high"?"上位クエスト完了！":"クエスト完了！")
+      ?(cfg.id==="origin"?"始原討伐完了！"
+        :boardRank==="master"?"マスタークエスト完了！"
+        :cfg.finalBoss?"終焉討伐完了！"
+        :cfg.rank==="high"?"上位クエスト完了！":"クエスト完了！")
       :"クエスト失敗";
     var par=Q.par,rank="―";
     if(won){
@@ -11075,20 +11872,24 @@ $("btnNext").addEventListener("click",goWeaponStep);
 $("btnDirectStart").addEventListener("click",function(){startQuest()});
 $("btnWeaponBack").addEventListener("click",goMonsterStep);
 $("btnOtomoLink").addEventListener("click",function(){initAudio();SFX.meow();refreshOtomoUI();$("otomoOv").classList.remove("hidden")});
-$("btnChain").addEventListener("click",function(){
-  if(!chainUnlocked())return;
-  initAudio();chainMode=!chainMode;
-  if(chainMode)SFX.roar();else SFX.ping();
-  refreshMetaUI();
-});
 $("btnHighRank").addEventListener("click",pressHighRank);
 $("tabLow").addEventListener("click",function(){
-  if(boardRank==="low")return;
+  if(!chainMode&&boardRank==="low")return;
   initAudio();SFX.ping();switchBoard("low");
 });
 $("tabHigh").addEventListener("click",function(){
-  if(boardRank==="high"||!SAVE.hr)return;
+  if(!SAVE.hr||(!chainMode&&boardRank==="high"))return;
   initAudio();SFX.ping();switchBoard("high");
+});
+$("tabChain").addEventListener("click",function(){
+  if(chainMode)return;
+  initAudio();chainMode=true;
+  if(chainUnlocked())SFX.roar();else SFX.ping();
+  refreshMetaUI();
+});
+$("tabMaster").addEventListener("click",function(){
+  if(!masterTabUnlocked()||(!chainMode&&boardRank==="master"))return;
+  initAudio();SFX.ping();switchBoard("master");
 });
 /* keep the strip's end arrows in sync with its scroll position */
 $("monsterGrid").addEventListener("scroll",updateStripArrows,{passive:true});
@@ -11238,6 +12039,7 @@ $("btnImportSave").addEventListener("click",function(){
   clearResumeSnapshot();
   SAVE=restored;persist(false,true);
   if(boardRank==="high"&&!highUnlocked())boardRank="low";
+  if(boardRank==="master"&&!masterTabUnlocked())boardRank="low";
   buildMonsterGrid();
   selectMonster((cfg.rank||"low")===boardRank?cfgIdx:MONSTERS.indexOf(boardMonsters()[0]));
   selectWeapon(SAVE.lastWeapon||"sword");
@@ -11878,7 +12680,7 @@ function dragonTurnToward(targetAngle,rate,dt){
 }
 function updateDragon(dt){
   D.t+=dt;
-  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt;D.asukaCd-=dt;D.apocCd-=dt}
+  if(G.mode==="fight"&&!D.dead){D.powderCd-=dt;D.novaCd-=dt;D.asukaCd-=dt;D.apocCd-=dt;D.dischargeCd-=dt}
   /* 帯電 mane pulse lives only inside the pounce chain */
   if(D.state!=="asuka"&&dRefs.maneMat)dRefs.maneMat.emissiveIntensity=1;
   var t=G.time,d=distHD();
@@ -12109,8 +12911,21 @@ function updateDragon(dt){
           }
         }
         if(breathSpawnAcc>1)breathSpawnAcc=1;
+        if(cfg.breathDelayed||cfg.breathLinger){
+          /* the black sweep sows mines along the lane: about five a
+             pass, each live for 20 seconds (see ground mines) */
+          D.breathSpotT-=dt;
+          if(D.breathSpotT<=0){
+            D.breathSpotT=.3;
+            var spot=D.pos.clone().addScaledVector(bdir,rand(5.5,15.5));
+            spawnGroundMine(spot.x,spot.z);
+          }
+        }
+        /* the sweeping breath itself hits, black breath included --
+           the mines are on top of the lane, not instead of it */
         var toH2=Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z);
-        if(d<17.5&&Math.abs(angDiff(D.breathAngle,toH2))<.25&&H.pos.y<2.6)
+        if(d<17.5&&
+           Math.abs(angDiff(D.breathAngle,toH2))<.25&&H.pos.y<2.6)
           hurtHunter(D.phase2?34:30,D.pos,12);
       }else{
         neckPitch=lerp(.32,0,(brp-.78)/.22);jawOpen=.4;wingFlap=.2;
@@ -12175,21 +12990,26 @@ function updateDragon(dt){
         dRefs.mouthGlow.scale.setScalar(.3+ncp*1.15);
         dRefs.mouthLight.intensity=30+75*ncp;
         novaGlow.g.position.set(D.pos.x,D.pos.y+2.5,D.pos.z);
-        var ngs=4+ncp*9+Math.sin(t*(6+ncp*14))*(.3+ncp*.7);
+        var judge=cfg.novaKind==="judgment";
+        var ngs=(4+ncp*9+Math.sin(t*(6+ncp*14))*(.3+ncp*.7))*(judge?1.3:1);
         if(novaGlow.spr){
           novaGlow.spr.scale.set(ngs,ngs,1);
           novaGlow.spr.material.opacity=.5+.45*ncp;
-          novaGlow.spr.material.color.setHex(ncp>.8?0xffc23a:0xffa028);
+          novaGlow.spr.material.color.setHex(judge
+            ?(ncp>.8?0xb46aff:0x6a3aff):(ncp>.8?0xffc23a:0xffa028));
         }
         novaGlow.core.scale.setScalar(.7+ncp*2.4);
         novaGlow.core.material.opacity=.55+.45*ncp;
+        novaGlow.core.material.color.setHex(judge?0x2c1450:0xfff3c9);
+        novaGlow.light.color.setHex(judge?0x8a4aff:0xff8a30);
         novaGlow.light.intensity=45+175*ncp;
-        /* powder streams in from the whole blast circle */
+        /* powder (or black motes) streams in from the whole blast circle */
         for(var ni=0;ni<3;ni++){
-          var na=rand(0,Math.PI*2),nr=rand(5,11);
+          var na=rand(0,Math.PI*2),nr=rand(5,novaRadius()-.5);
           spawnParticles(new THREE.Vector3(
             D.pos.x+Math.cos(na)*nr,rand(.4,6.4),D.pos.z+Math.sin(na)*nr),
-            ni%2?0xffc23a:0xff7a26,2,1.1,.75,.15,-4.2,3);
+            judge?(ni%2?0xb46aff:0x6a3aff):(ni%2?0xffc23a:0xff7a26),
+            2,1.1,.75,.15,-4.2,3);
         }
         G.shake=Math.max(G.shake,.12+ncp*.3);
       }else{
@@ -12198,18 +13018,20 @@ function updateDragon(dt){
           G.shake=.95;buzz([70,40,130]);
           SFX.novaBoom();triggerRoarFx();
           var boomPos=D.pos.clone().add(new THREE.Vector3(0,2.6,0));
-          spawnParticles(boomPos,0xff7a26,72,13.5,1.15,.2,3,5);
-          spawnParticles(boomPos,0xffc23a,46,9.5,.95,.17,2,4);
-          spawnParticles(boomPos,0xfff3c9,28,6,.7,.14,0,3);
+          var judge2=cfg.novaKind==="judgment";
+          spawnParticles(boomPos,judge2?0x6a3aff:0xff7a26,72,13.5,1.15,.2,3,5);
+          spawnParticles(boomPos,judge2?0xb46aff:0xffc23a,46,9.5,.95,.17,2,4);
+          spawnParticles(boomPos,judge2?0x1c1030:0xfff3c9,28,6,.7,.14,0,3);
           spawnParticles(boomPos,0x554433,32,7.5,1.6,.2,-1.2,3);
           for(var gi=0;gi<26;gi++){
-            var ga2=gi/26*Math.PI*2,gr=rand(4,11.2);
+            var ga2=gi/26*Math.PI*2,gr=rand(4,novaRadius()-.3);
             spawnParticles(new THREE.Vector3(
               D.pos.x+Math.cos(ga2)*gr,.45,D.pos.z+Math.sin(ga2)*gr),
-              gi%2?0xff7a26:0xffc23a,3,5,.9,.16,5,5.5);
+              judge2?(gi%2?0x6a3aff:0xb46aff):(gi%2?0xff7a26:0xffc23a),
+              3,5,.9,.16,5,5.5);
           }
           /* one-hit kill: 9999 swamps every damage reduction in hurtHunter */
-          if(distHD()<11.5&&H.pos.y<2.6)hurtHunter(9999,D.pos,20);
+          if(distHD()<novaRadius()&&H.pos.y<2.6)hurtHunter(9999,D.pos,20);
         }
         var ndp=(np-.72)/.28;
         D.pos.y=lerp(6.4,0,ndp*ndp*(3-2*ndp));
@@ -12443,6 +13265,58 @@ function updateDragon(dt){
       }
       break;
     }
+    case "discharge": {
+      /* 雷神・ゴウライガン gathers its stored charge, then releases
+         it all at once in a radial blast. The circle is the blast
+         radius; a flash or a stagger during the gather stops it. */
+      var dsp=D.t/D.dur;
+      dragonTurnToward(Math.atan2(H.pos.x-D.pos.x,H.pos.z-D.pos.z),
+        dsp<.63?1.2:0,dt);
+      if(dsp<.63){
+        var dcp=dsp/.63;
+        bodyY=-Math.sin(dcp*Math.PI)*.3;
+        neckPitch=-.5*dcp;jawOpen=.3+.65*dcp;wingFlap=.5*dcp;
+        if(dRefs.maneMat)
+          dRefs.maneMat.emissiveIntensity=1.6+dcp*1.6+Math.sin(t*36)*.5;
+        dRefs.mouthGlow.scale.setScalar(.3+dcp*1.0);
+        dRefs.mouthLight.intensity=34+86*dcp;
+        /* sparks stream in from the whole blast circle */
+        for(var di=0;di<3;di++){
+          var da=rand(0,Math.PI*2),dr2=rand(4,10.5)*(1-dcp*.55);
+          spawnParticles(new THREE.Vector3(
+            D.pos.x+Math.cos(da)*dr2,rand(.3,3.4),D.pos.z+Math.sin(da)*dr2),
+            di%2?0xffffff:0xffe95c,2,1.2,.55,.11,-2.6,2);
+        }
+        G.shake=Math.max(G.shake,.08+dcp*.22);
+      }else{
+        if(!D.didHit){
+          D.didHit=true;
+          G.shake=.95;buzz([70,40,130]);
+          SFX.zapSlam(true);SFX.novaBoom();triggerRoarFx();
+          var dPos=D.pos.clone().add(new THREE.Vector3(0,1.6,0));
+          spawnParticles(dPos,0xffe95c,64,13,.9,.16,2,4.5);
+          spawnParticles(dPos,0xffffff,36,9,.6,.12,1,3.5);
+          spawnParticles(dPos,0xffc21f,40,10.5,.8,.14,3,4);
+          for(var dgi=0;dgi<26;dgi++){
+            var dga=dgi/26*Math.PI*2;
+            spawnParticles(new THREE.Vector3(
+              D.pos.x+Math.cos(dga)*10.5,.4,D.pos.z+Math.sin(dga)*10.5),
+              dgi%2?0xffe95c:0xffffff,3,4.5,.7,.13,4,4.5);
+          }
+          if(distHD()<10.5&&H.pos.y<2.6)hurtHunter(46,D.pos,18);
+        }
+        var ddp=(dsp-.63)/.37;
+        bodyY=-.26*(1-ddp);neckPitch=.42;jawOpen=.62;wingFlap=.18;
+        dRefs.mouthGlow.scale.multiplyScalar(Math.pow(.02,dt));
+        dRefs.mouthLight.intensity*=Math.pow(.02,dt);
+        if(dRefs.maneMat)dRefs.maneMat.emissiveIntensity=1.7-ddp*.7;
+      }
+      if(dsp>=1){
+        dRefs.mouthGlow.scale.setScalar(.001);dRefs.mouthLight.intensity=0;
+        D.decideT=rand(.7,1.1);setDragonState("stalk",1);
+      }
+      break;
+    }
     case "apoc": {
       /* event breath: fly out beyond the boundary, charge, rake the
          fan there and back, then return and pant -- the opening */
@@ -12639,11 +13513,47 @@ function updateDragon(dt){
       if(sp2>=1){D.decideT=rand(.25,.6);setDragonState("stalk",1)}
       break;
     }
+    case "flinch": {
+      /* the standing flinch (怯み): a hard head-shake and a crouch,
+         never a down. Ordinary monsters hold it 1.4s on the first
+         two poise breaks of a cycle; segment bosses only .85s. */
+      var fp3=D.t/D.dur;
+      var shake3=Math.sin(clamp(fp3*2.6,0,1)*Math.PI);
+      bodyRoll=shake3*.16;bodyY=-shake3*.22;
+      headShake=Math.sin(t*26)*.09*(1-fp3);
+      neckPitch=shake3*.3;jawOpen=.5*shake3;wingFlap=-shake3*.25;
+      D.pos.y=lerp(D.pos.y,0,dt*7);
+      if(fp3>=1){D.decideT=rand(.25,.55);setDragonState("stalk",1)}
+      break;
+    }
+    case "land": {
+      /* segment bosses flashed out of the sky: they fall, land on
+         their feet and shake it off -- the move is cancelled, the
+         down is not granted */
+      var lp3=D.t/D.dur;
+      if(D.pos.y>.05){
+        D.pos.y=Math.max(0,D.pos.y-dt*17);
+        bodyRoll=lerp(bodyRoll,.18,dt*6);
+        wingFlap=Math.sin(t*16)*.6;
+        if(D.pos.y<=.05){
+          G.shake=.7;SFX.land(d);buzz(80);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,.6,0)),0xb09a72,36,8,1,.16,8,5);
+          spawnParticles(D.pos.clone().add(new THREE.Vector3(0,1,0)),0xffd76a,12,6,.7,.12,7,3);
+        }
+      }else{
+        bodyRoll=.14*(1-lp3);bodyY=-.18*(1-lp3);
+        headShake=Math.sin(t*24)*.06*(1-lp3);
+        jawOpen=.5*(1-lp3);wingFlap=-.2*(1-lp3);
+      }
+      if(lp3>=1){D.flashCrash=false;D.decideT=rand(.28,.6);setDragonState("stalk",1)}
+      break;
+    }
   }
   /* arena clamp + rock / pillar / prop collision */
   var dr=Math.hypot(D.pos.x,D.pos.z);
   if(dr>ARENA_R&&D.state!=="apoc"&&!D.dead){D.pos.x*=ARENA_R/dr;D.pos.z*=ARENA_R/dr}
-  if(!D.dead&&D.pos.y<2.5&&D.state!=="burrow"&&D.state!=="crash"&&D.state!=="stagger"&&D.state!=="apoc"){
+  if(!D.dead&&D.pos.y<2.5&&D.state!=="burrow"&&D.state!=="crash"&&D.state!=="stagger"&&
+     D.state!=="flinch"&&D.state!=="land"&&D.state!=="apoc"){
     var colHit=resolveCollisions(D.pos,2.05);
     if(colHit&&D.state==="charge"){
       var cpNow=D.dur?D.t/D.dur:0;
@@ -12655,9 +13565,10 @@ function updateDragon(dt){
         spawnParticles(impactPos,0xffd76a,14,5.5,.6,.11,7,3);
         G.shake=Math.max(G.shake,.7);SFX.boom();buzz([60,40,90]);
         D.poise+=260*WEAPONS[weapon].poiseMul;
-        banner("岩に激突！","突進を岩で止めた。今が攻め時じゃ",1700);
+        if(noDownMonster())banner("岩に激突！","突進は止めたが、倒れはしない",1600);
+        else banner("岩に激突！","突進を岩で止めた。今が攻め時じゃ",1700);
         D.decideT=rand(.35,.7);
-        setDragonState("stagger",2.6);
+        setDragonState("stagger",2.6); /* no-down bosses: brief flinch */
       }
     }
   }
@@ -12700,7 +13611,8 @@ function updateDragon(dt){
   dRefs.tail.rotation.y=Math.sin(t*tailSwayFreq)*tailSway+Math.sin(D.walkPhase)*tailWalk;
   dRefs.tail.rotation.x=-tailLift+Math.sin(t*2.3)*tailBobAmp+(flying?.16:0);
   /* wind / blast-powder aura pushes the hunter back */
-  if(cfg.aura&&!D.dead&&G.mode==="fight"&&D.pos.y<2.5&&d<7.5&&D.state!=="stagger"&&D.state!=="crash"){
+  if(cfg.aura&&!D.dead&&G.mode==="fight"&&D.pos.y<2.5&&d<7.5&&
+     D.state!=="stagger"&&D.state!=="crash"&&D.state!=="flinch"&&D.state!=="land"){
     var push=1-d/7.5;
     H.pos.x+=(H.pos.x-D.pos.x)/(d||1)*push*dt*5.2;
     H.pos.z+=(H.pos.z-D.pos.z)/(d||1)*push*dt*5.2;
@@ -12713,12 +13625,19 @@ function updateDragon(dt){
     var hp=dragonHeadWorld();
     var ec=cfg.proj==="thunder"?0xffe95c:cfg.proj==="wind"?0xbfe8ff:
       cfg.proj==="spike"?0xff5a4a:cfg.proj==="blast"?0xffa860:
+      cfg.proj==="black"||cfg.proj==="blackbolt"?0x9a5aff:
       cfg.id==="dia"?0xd8b47e:cfg.id==="joe"?0xd83a4a:
       cfg.id==="origin"?0xff5a6a:cfg.finalBoss?0xff5a26:0xff8a50;
     spawnParticles(hp,ec,2,1.4,.7,.12,-2.2,1.6);
   }
   if(D.weak&&!D.enraged&&Math.random()<.12){
     spawnParticles(dragonHeadWorld(),0xbfd8e8,1,.7,.9,.1,-1.4,1);
+  }
+  /* ヴェル・エクシトゥス wears its black lightning at all times */
+  if(cfg.blackBolt&&!D.dead&&G.mode==="fight"&&Math.random()<.55){
+    spawnParticles(D.pos.clone().add(new THREE.Vector3(
+      rand(-2.2,2.2),rand(.4,4.6),rand(-2.2,2.2))),
+      Math.random()<.35?0xd8b4ff:0x7a3aff,2,1.6,.4,.09,-.8,1);
   }
 }
 
@@ -12864,7 +13783,7 @@ function loop(now){
     if(G.mode==="fight"){
       G.elapsed+=dt;
       if(CHAIN){
-        /* endless: no quest clock. The breather between heads runs
+        /* chain: no quest clock. The breather between heads runs
            in real time (slow-mo must not stretch it) and freezes
            while paused, since this whole block is skipped then. */
         if(CHAIN.cool>0&&!H.dead){
@@ -12886,6 +13805,7 @@ function loop(now){
       updateOtomoBombs(dt);
       updateProjectiles(dt);
       updatePowder(dt);
+      updateHazards(dt);
       updateArrows(dt);
       updateTelegraphs(dt);
       updateHUD();
@@ -13024,6 +13944,7 @@ function loop(now){
       updateOtomoBombs(dt);
       updateProjectiles(dt);
       updatePowder(dt);
+      updateHazards(dt);
       updateArrows(dt);
       updateTelegraphs(dt);
     }
@@ -13043,19 +13964,31 @@ function loop(now){
         pos[i*3+2]+=Math.cos(G.time*1.3+i)*dt*.4;
         if(pos[i*3+1]<.15){pos[i*3+1]=12.5;pos[i*3]=rand(-52,42)}
         if(pos[i*3]>54)pos[i*3]=-54;
-      }else if(currentField==="desert"){
+      }else if(currentField==="desert"||currentField==="wasteland"){
         pos[i*3]+=dt*(6.5+(i%4)*1.3);
         pos[i*3+1]+=Math.sin(G.time*2.4+i)*dt*.8;
         if(pos[i*3+1]<.2)pos[i*3+1]=.2;
         if(pos[i*3+1]>7)pos[i*3+1]=7;
         if(pos[i*3]>54){pos[i*3]=-54;pos[i*3+1]=rand(.3,6)}
       }else{
-        var rise=currentField==="castle"?1.5:.55;
+        var rise=currentField==="castle"?1.5:currentField==="ruin"?1.15:.55;
         pos[i*3+1]+=dt*rise;pos[i*3]+=Math.sin(G.time*1.3+i)*dt*.35;
         if(pos[i*3+1]>12)pos[i*3+1]=.3;
       }
     }
     emberGeo.attributes.position.needsUpdate=true;
+    /* violet braziers gutter and banners stir in the 黒焔の廃墟 */
+    if(currentField==="ruin"&&ENV.ruinFlames){
+      ENV.ruinFlames.forEach(function(b){
+        var fl2=.86+Math.sin(G.time*11+b.phase)*.09+Math.sin(G.time*23+b.phase*2)*.06;
+        b.flame.scale.set(.62*fl2,1.35*(2-fl2)*.92,.62*fl2);
+        b.core.scale.set(.34*fl2,.9*(2-fl2)*.92,.34*fl2);
+        b.light.intensity=15*fl2;
+      });
+      ENV.ruinBanners.forEach(function(b){
+        b.m.rotation.y=b.ry+Math.sin(G.time*1.6+b.phase)*.13;
+      });
+    }
     /* brazier flames gutter and banners stir in the ruined castle */
     if(currentField==="castle"&&ENV.castleFlames){
       ENV.castleFlames.forEach(function(b){
