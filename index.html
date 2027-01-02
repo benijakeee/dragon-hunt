@@ -106,6 +106,11 @@
   .actBtn:active,.actBtn.pressed{filter:brightness(1.5);transform:scale(.94)}
   .actBtn small{display:block;font-size:9px;letter-spacing:.14em;color:#e8c584;font-weight:700}
   #btnAtk{right:22px;bottom:calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:92px;height:92px;font-size:21px;border-color:rgba(255,176,58,.8);background:radial-gradient(circle at 35% 30%,rgba(150,52,22,.95),rgba(64,18,6,.96))}
+  /* 竜穿ち window: the attack button lights up for the tap */
+  #btnAtk.dragonReady{border-color:#fff3c9;filter:brightness(1.35);
+    box-shadow:0 0 18px rgba(255,215,106,.95),0 0 42px rgba(255,140,40,.65);
+    animation:gaugePulse .18s infinite alternate}
+  #btnAtk.dragonReady small{color:#fff3c9}
   #btnDodge{right:126px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:70px;height:70px;font-size:15px}
   #btnPotion{right:36px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:62px;height:62px;font-size:14px}
   #btnFlash{right:112px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:62px;height:62px;font-size:10px;letter-spacing:-.04em;white-space:nowrap}
@@ -2097,7 +2102,7 @@
           <span class="wIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15.4 1.8C19.6 6.4 19.6 17.6 15.4 22.2l-2.4-.4c3.6-4.4 3.6-15.2 0-19.6z"/><path d="M13.5 2.6h1.1v18.8h-1.1z"/><path d="M2.2 11.2h17.8v1.6H2.2z"/><path d="M19.8 9.6 23 12l-3.2 2.4z"/><path d="M2.2 11.2 5.6 8.5v3.4z"/><path d="M2.2 12.8l3.4 2.7v-3.4z"/></svg></span>
           <span class="wName">弓</span>
           <span class="wInfo"><span class="wStat low" id="wStatBow">Lv1・防60（低）</span>
-          <span class="wDesc">遠距離・移動やや速い。溜め射ちが強力</span></span>
+          <span class="wDesc">遠距離・溜め射ちMAX→竜穿ち</span></span>
         </button>
       </div>
       <div id="weaponOps" aria-live="polite" aria-label="選択中の武器の操作概要"></div>
@@ -2268,6 +2273,10 @@
         <section class="chgSec">
           <h3 class="chgDate">2027年1月2日<span class="chgLatest">最新</span></h3>
           <ul class="chgList">
+            <li>弓「竜穿ち」の操作変更：MAX斉射の直後はワンタップで竜穿ち、長押しで次の溜め射ちに移行</li>
+            <li>太刀：抜刀ゲージMAX時のカウンターが全消費で五連斬に（演出を軽量化）</li>
+            <li>弓に「竜穿ち」追加（MAX溜め斉射の直後にワンタップ）。弓の溜め中のスタミナ消費を軽減</li>
+            <li>弓「竜穿ち」の威力・怯み蓄積を少し下げた。打ち終えるまで回避でキャンセル不可</li>
             <li>2人協力プレイ（β版）追加。部屋コードで参加でき、ロビーで切れても自動でつなぎ直す</li>
             <li>節目ボスも怯み・ダウンするようになった</li>
             <li>大剣・弓の溜め攻撃の怯み蓄積アップ</li>
@@ -2738,6 +2747,18 @@ var SFX={
     if(lvl>.12)thump(.26+lvl*.3,.01,125,.26);
     if(lvl>=.85)nz({type:"highpass",f0:3200,f1:6800,dur:.42,v:.13,d:.02,a:.07,rev:.4});
   },
+  dragonDraw:function(){ /* 竜穿ち: bow and string creaking under a huge draw */
+    scrape(.3,0,.42,1500,4200);
+    grains(6,.3,.02,1200,3800,.1);
+    tn({type:"triangle",f0:180,f1:90,dur:.3,v:.18});
+  },
+  dragonShoot:function(){ /* the thick shaft loosed: deep snap, long wind */
+    crack(.62,0,1500);
+    tn({type:"triangle",f0:300,f1:55,dur:.34,v:.42});
+    whoosh(.5,3400,380,.62,.3,.01);
+    thump(.55,.01,88,.4);
+    nz({type:"highpass",f0:2800,f1:7200,dur:.55,v:.16,d:.02,a:.06,rev:.45});
+  },
   /* ---- the hit: flesh, scale or hard shell by part.
      Blade weapons （大剣・太刀・双剣） always cut: a tearing slash whose
      weight and sharpness carry the difference — a clean hit (orange
@@ -2796,6 +2817,11 @@ var SFX={
     scrape(n>=3?.34:.22,.02,n>=3?.44:.27,3400,6200); /* rising, never falls */
     grains(5,.09,.03,2400,6200,.2);
     if(n>=3)thump(.5,.03,88,.4);
+    if(n>=5){ /* MAX counter's fifth cut lands heaviest */
+      scrape(.42,.02,.55,2800,6800);
+      thump(.68,.02,72,.5);
+      nz({type:"highpass",f0:3600,f1:7400,dur:.5,v:.15,d:.02,a:.05,rev:.45});
+    }
   },
   breakPart:function(){ /* バキッ — snap, crunch, debris */
     crack(.75,0,1650);crack(.55,.045,920);
@@ -6660,18 +6686,126 @@ function spawnParticles(pos,color,count,speed,life,size,grav,upBias){
     p.m.rotation.set(rand(0,3),rand(0,3),rand(0,3));
   }
 }
+/* slash afterimages （残像）: a small pool of fading torus arcs, used by
+   the MAX-gauge counter's five cuts. Character/monster-centred only --
+   no screen flash, per the counter cue policy. */
+var slashGhosts=[];
+(function(){
+  /* shared geometry, segments trimmed (6x26 -> 5x18, ~40% fewer
+     triangles per arc; additive and fading, the facets don't read) */
+  var geo=new THREE.TorusGeometry(1.85,.1,5,18,2.1);
+  for(var i=0;i<10;i++){
+    var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xe4c88e,
+      transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,
+      blending:THREE.AdditiveBlending}));
+    m.visible=false;scene.add(m);
+    slashGhosts.push({m:m,life:0,maxLife:.34,spin:0});
+  }
+})();
+var sgIdx=0;
+function spawnSlashGhost(pos,scale,color,tilt){
+  var g=slashGhosts[sgIdx];sgIdx=(sgIdx+1)%slashGhosts.length;
+  g.m.visible=true;g.m.position.copy(pos);
+  g.m.material.color.setHex(color||0xe4c88e);
+  g.m.scale.setScalar(scale||1.6);
+  g.m.rotation.set(Math.PI/2.25+(tilt||0),rand(-.5,.5),rand(0,Math.PI*2));
+  g.life=g.maxLife=.34;g.spin=rand(5,9)*(Math.random()<.5?-1:1);
+  g.m.material.opacity=.85;
+}
+/* 残光： the MAX-gauge counter leaves the blade's own path behind as a
+   ribbon of light. Each frame of the draw slash samples the blade's
+   base and tip in world space; the strip between successive samples
+   is drawn additive (gold at the tip, teal at the base) and fades
+   over ~.38s. Character-centred only, no screen flash. Samples live
+   in a preallocated ring buffer -- no per-frame object allocation,
+   shift() or splice() while the five cuts are landing. */
+var bladeTrail=(function(){
+  var MAX=48;
+  var geo=new THREE.BufferGeometry();
+  var pos=new Float32Array(MAX*2*3),col=new Float32Array(MAX*2*3);
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  var idx=[];
+  for(var i=0;i<MAX-1;i++){
+    var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);
+  }
+  geo.setIndex(idx);
+  var mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,
+    transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,
+    blending:THREE.AdditiveBlending}));
+  mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
+  var samples=[];
+  for(var s=0;s<MAX;s++)samples.push({bx:0,by:0,bz:0,tx:0,ty:0,tz:0,t:0});
+  return {mesh:mesh,pos:pos,col:col,samples:samples,max:MAX,
+    head:0,count:0,time:0};
+})();
+var _btBase=new THREE.Vector3(),_btTip=new THREE.Vector3();
+function updateBladeTrail(dt){
+  var bt=bladeTrail;
+  var active=typeof H!=="undefined"&&weapon==="tachi"&&H.action==="attack"&&
+    H.isCounter>2&&H.actionT<.62&&hRefs.tachi&&hRefs.tachi.visible;
+  if(!active&&bt.count===0){bt.mesh.visible=false;return}
+  bt.time+=dt;
+  if(active){
+    hRefs.tachi.updateWorldMatrix(true,false);
+    _btBase.set(0,.24,0);hRefs.tachi.localToWorld(_btBase);
+    _btTip.set(-.14,1.72,0);hRefs.tachi.localToWorld(_btTip);
+    var sm=bt.samples[bt.head];
+    sm.bx=_btBase.x;sm.by=_btBase.y;sm.bz=_btBase.z;
+    sm.tx=_btTip.x;sm.ty=_btTip.y;sm.tz=_btTip.z;sm.t=bt.time;
+    bt.head=(bt.head+1)%bt.max;
+    if(bt.count<bt.max)bt.count++;
+  }
+  /* expire from the oldest end of the ring */
+  while(bt.count>0){
+    var oi=(bt.head-bt.count+bt.max)%bt.max;
+    if(bt.time-bt.samples[oi].t<=.38)break;
+    bt.count--;
+  }
+  var n=bt.count;
+  bt.mesh.visible=n>1;
+  if(n<2)return;
+  var start=(bt.head-n+bt.max)%bt.max;
+  for(var j=0;j<n;j++){
+    var s2=bt.samples[(start+j)%bt.max];
+    var fade=clamp(1-(bt.time-s2.t)/.38,0,1);
+    var head=j/(n-1); /* newest sample brightest */
+    var a=fade*(.25+.75*head);
+    bt.pos[j*6]=s2.bx;bt.pos[j*6+1]=s2.by;bt.pos[j*6+2]=s2.bz;
+    bt.pos[j*6+3]=s2.tx;bt.pos[j*6+4]=s2.ty;bt.pos[j*6+5]=s2.tz;
+    /* teal at the base of the blade, gold at the tip */
+    bt.col[j*6]=.3*a;bt.col[j*6+1]=.85*a;bt.col[j*6+2]=.72*a;
+    bt.col[j*6+3]=1.0*a;bt.col[j*6+4]=.84*a;bt.col[j*6+5]=.42*a;
+  }
+  bt.mesh.geometry.setDrawRange(0,(n-1)*6);
+  bt.mesh.geometry.attributes.position.needsUpdate=true;
+  bt.mesh.geometry.attributes.color.needsUpdate=true;
+}
+function updateSlashGhosts(dt){
+  updateBladeTrail(dt);
+  for(var i=0;i<slashGhosts.length;i++){
+    var g=slashGhosts[i];
+    if(g.life<=0)continue;
+    g.life-=dt;
+    if(g.life<=0){g.m.visible=false;g.m.material.opacity=0;continue}
+    g.m.rotation.z+=g.spin*dt;
+    g.m.scale.multiplyScalar(1+dt*1.6);
+    g.m.material.opacity=.85*clamp(g.life/g.maxLife,0,1);
+  }
+}
 function updateParticles(dt){
-  particles.forEach(function(p){
-    if(p.life<=0)return;
+  for(var i=0;i<particles.length;i++){
+    var p=particles[i];
+    if(p.life<=0)continue;
     p.life-=dt;
-    if(p.life<=0){p.m.visible=false;p.m.material.opacity=0;return}
+    if(p.life<=0){p.m.visible=false;p.m.material.opacity=0;continue}
     p.vel.y-=p.grav*dt;
     p.m.position.addScaledVector(p.vel,dt);
     if(p.m.position.y<.06){p.m.position.y=.06;p.vel.y*=-.35;p.vel.x*=.7;p.vel.z*=.7}
     p.m.rotation.x+=p.spin*dt;p.m.rotation.y+=p.spin*.7*dt;
     p.m.material.opacity=clamp(p.life/p.maxLife*1.4,0,1);
     p.m.scale.setScalar(p.size*(0.5+0.5*p.life/p.maxLife));
-  });
+  }
 }
 
 
@@ -7007,7 +7141,7 @@ var G={
 var H={pos:new THREE.Vector3(0,0,16),heading:Math.PI,hp:150,maxHp:150,st:100,
   potions:6,flashes:3,action:null,actionT:0,combo:-1,charge:0,charging:false,
   iframes:0,hurtT:0,vel:new THREE.Vector3(),rollDir:new THREE.Vector3(),dead:false,
-  attackHitDone:false,attackHit2Done:false,rollHitStage:0,rollHitNextT:0,rollBuff:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,
+  attackHitDone:false,attackHit2Done:false,rollHitStage:0,rollHitNextT:0,rollBuff:false,drinkDone:false,dodgeBuf:0,stDelay:0,walkPhase:0,moving:0,atkHeld:false,comboT:0,gauge:0,gaugeBuff:false,gaugeIdle:0,trueChargeReady:false,trueChargeT:0,isTrueCharge:false,dragonWin:0,dragonFired:false,dragonPending:false,dragonPressAt:0,
   sheath:false,counterWindow:0,counterPending:null,counterSlow:false,isDraw:false,isCounter:0,chain:0,chainT:0,
   counterReleaseBuf:0,chargeBuf:0,chargeBufAt:0,counterDelay:0,counterDelayPower:0,counterHitQueue:[],
   bladeSheathed:false,resheathDone:false,resheathOff:0,resheathStepDone:false,resheathSlideDone:false,
@@ -7073,7 +7207,8 @@ function updateHUD(){
     }else{
       $("dualGaugeWrap").classList.toggle("buff",H.counterWindow>0||H.gauge>=40);
       $("dualGaugeLabel").textContent=
-        H.sheath?"納 刀 構 え":H.gauge>=40?"抜刀ゲージ・強化可":"抜刀ゲージ";
+        H.sheath?"納 刀 構 え":H.gauge>=100?"抜刀ゲージMAX・五連斬":
+        H.gauge>=40?"抜刀ゲージ・強化可":"抜刀ゲージ";
     }
   }
   var cc=$("chainChip");
@@ -7193,6 +7328,20 @@ var weapon="sword";
    tiers (partial / mid / the >=.85 three-arrow volley). Applied in
    damageDragon on top of the usual poise, and carried over the wire
    for a multiplayer guest's charged hits. */
+/* 竜穿ち (bow): right after a MAX volley (charge >= .99) the attack
+   button lights up for a short window. Pressing inside it is judged
+   on release: let go within .25s (a tap) and one thick piercing
+   arrow is drawn instead of a normal shot; keep holding past .25s
+   and the press rolls straight into the next charge shot, timed
+   from the original press so the draw feels continuous. No cooldown -- the gate is stamina (32 a shot; a brief
+   x1.5 raise to 48 was reverted) plus the draw/recovery lock: once it
+   starts, dodge cannot cancel it until the shot is fully finished
+   (.45s draw + .55s recovery). Base 224 (x0.8 from 280) against the
+   MAX volley's 119 + 59.5 + 59.5 = 238 if all three land; poise x2.5
+   (x3.0 -> x2.0 -> x2.5) against the volley's x2.15. It pierces: a
+   second distinct part takes half. The multiplayer host clamp reads
+   this same poise value, so guest hits keep the full x2.5. */
+var DRAGON_ARROW={win:.55,tap:.25,draw:.45,recover:.55,cost:32,base:224,poise:2.5};
 function chargePoiseMul(weaponId,lvl){
   if(!(lvl>.12))return 1;
   if(weaponId==="sword")
@@ -7971,6 +8120,7 @@ function spawnNextChainHead(){
   clearCombatFx();
   H.pos.set(0,0,16);H.heading=Math.PI;H.vel.set(0,0,0);
   H.action=null;H.atkHeld=false;H.charging=false;H.combo=-1;
+  setDragonWin(0);H.dragonPending=false;H.dragonFired=false;
   clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;
   H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;
   H.counterHitQueue=[];H.chain=0;H.chainT=0;setSheathTag(null);
@@ -9706,14 +9856,14 @@ function closeWorkshop(){
 var WEAPON_OPS={
   sword:"「斬る」タップで斬撃／長押しして離すと溜め斬り（MAXで次は真・溜め斬り）／「回避」でローリング",
   dual:"「連斬」押しっぱなしで連撃／ゲージMAXで鬼人化（攻撃・移動アップ）／「回避」は回転斬りで連撃が続く",
-  bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／「回避」でローリング、距離を保つ",
-  tachi:"「斬る」タップ連斬でゲージ上昇／長押しで納刀構え。敵の攻撃が当たる瞬間に指を離すとカウンター。／「回避」でローリング"
+  bow:"「射る」タップで通常射ち／長押しして離すと溜め射ち（MAXで3本同時）／MAX斉射の直後はワンタップで「竜穿ち」（貫通、打ち終えるまで回避不可）、長押しで次の溜め射ちへ／「回避」でローリング、距離を保つ",
+  tachi:"「斬る」タップ連斬でゲージ上昇／長押しで納刀構え。敵の攻撃が当たる瞬間に指を離すとカウンター（ゲージ40以上で三連斬、MAXなら全消費で五連斬）。／「回避」でローリング"
 };
 var WEAPON_SHORT={
   sword:"長押し溜め斬り→真・溜め斬り",
   tachi:"連斬でゲージ／納刀カウンター",
   dual:"連撃でゲージMAX→鬼人化",
-  bow:"遠距離・移動やや速い。溜め射ちが強力"
+  bow:"遠距離・溜め射ちMAX→竜穿ち"
 };
 /* one-line character of each weapon, shown under the silhouettes
    on the weapon screen (full controls stay behind ⓘ) */
@@ -9756,7 +9906,7 @@ function selectWeapon(id){
   hRefs.bow.rotation.set(.3,0,0);
   hRefs.tachi.rotation.set(0,0,0);
   H.atkHeld=false;H.combo=-1;H.gauge=0;H.gaugeBuff=false;H.gaugeIdle=0;
-  H.isTrueCharge=false;setTrueChargeReady(false);
+  H.isTrueCharge=false;setTrueChargeReady(false);setDragonWin(0);H.dragonPending=false;
   clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];
   H.bladeSheathed=false;H.resheathDone=false;hRefs.tachi.rotation.z=0;
   H.chain=0;H.chainT=0;setSheathTag(null);
@@ -9795,6 +9945,50 @@ function partAnchors(){
   ];
 }
 var arrows=[];
+/* 竜穿ち window display: attack button glows, sub-label names the tap */
+function setDragonWin(t){
+  H.dragonWin=t||0;
+  var b=$("btnAtk");if(b)b.classList.toggle("dragonReady",H.dragonWin>0);
+  var sub=$("atkSub");
+  if(sub&&weapon==="bow")sub.textContent=H.dragonWin>0?"竜穿ち！":"BOW SHOT";
+}
+/* One tap inside the window: plant the feet, draw big for .45s, loose
+   the piercing shaft, then .55s of recovery. Stamina is the only gate
+   (no cooldown); a tap short of the cost flashes the bar and leaves
+   the window running so a beat of recovery can still save it. Once it
+   starts the hunter is committed -- dodge cannot cancel it (tryDodge),
+   and any dodge buffered before the tap is dropped here. */
+function startDragonArrow(){
+  if(H.st<DRAGON_ARROW.cost){flashStamina();return false}
+  H.st-=DRAGON_ARROW.cost;H.stDelay=0;H.dodgeBuf=0;
+  setDragonWin(0);
+  if(distHD()<36&&!D.dead)H.heading=angLerp(H.heading,angleToDragon(),.95);
+  H.action="dragon";H.actionT=0;H.charge=1;H.combo=0;H.dragonFired=false;
+  H.vel.multiplyScalar(.15);
+  SFX.dragonDraw();buzz(20);
+  var pp=H.pos.clone().add(new THREE.Vector3(0,1.6,0));
+  spawnParticles(pp,0xffd76a,20,3,.5,.09,-1,1.6);
+  spawnParticles(pp,0xdff6ff,12,2.2,.45,.08,-1,1.2);
+  updateHUD();
+  return true;
+}
+function fireDragonArrow(){
+  var fwd=new THREE.Vector3(Math.sin(H.heading),0,Math.cos(H.heading));
+  var origin=H.pos.clone().add(new THREE.Vector3(0,1.55,0)).addScaledVector(fwd,.55);
+  var target;
+  if(!D.dead&&distHD()<38)target=D.pos.clone().add(new THREE.Vector3(0,2.45,0));
+  else{target=origin.clone().addScaledVector(fwd,30);target.y=1.4}
+  spawnArrow(origin,target,0,DRAGON_ARROW.base,1,false,true);
+  if(typeof MP!=="undefined"&&MP.inQuest)
+    mpSend({t:"arrows",ox:origin.x,oy:origin.y,oz:origin.z,
+      tx:target.x,ty:target.y,tz:target.z,lvl:1,dragon:true});
+  spawnParticles(origin,0xfff3c9,34,4.6,.55,.12,1,1.6);
+  spawnParticles(origin,0xdff6ff,22,3.4,.5,.1,0,1.2);
+  spawnParticles(origin,0xff7a2e,20,5.2,.5,.1,2,.9);
+  G.shake=Math.min(.65,G.shake+.24);buzz([30,20,55]);
+  SFX.dragonShoot();
+  H.vel.addScaledVector(fwd,-2.1); /* recoil */
+}
 function fireArrows(lvl){
   var fwd=new THREE.Vector3(Math.sin(H.heading),0,Math.cos(H.heading));
   var origin=H.pos.clone().add(new THREE.Vector3(0,1.55,0)).addScaledVector(fwd,.55);
@@ -9827,20 +10021,24 @@ function fireArrows(lvl){
     spawnParticles(origin,0xffd76a,6,2.2,.35,.07,1,1);
   }
 }
-function spawnArrow(origin,target,yawOff,base,lvl,ghost){
+function spawnArrow(origin,target,yawOff,base,lvl,ghost,dragon){
   var g=new THREE.Group();
-  var shaft=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.05,6),M(0xc9a876,.7));
+  var shaft=new THREE.Mesh(new THREE.CylinderGeometry(dragon?.055:.02,dragon?.055:.02,dragon?1.8:1.05,6),
+    M(dragon?0x8a5a30:0xc9a876,.7));
   shaft.rotation.x=Math.PI/2;g.add(shaft);
   var tip=new THREE.Mesh(CONE,M(0xd7dee8,.25,{metalness:.85}));
-  tip.scale.set(.055,.2,.055);tip.rotation.x=Math.PI/2;tip.position.z=.62;g.add(tip);
-  var fl=new THREE.Mesh(new THREE.BoxGeometry(.015,.17,.24),M(0xa8321f,.85));
-  fl.position.set(0,.06,-.44);g.add(fl);
-  var fl2=new THREE.Mesh(new THREE.BoxGeometry(.17,.015,.24),M(0xa8321f,.85));
-  fl2.position.z=-.44;g.add(fl2);
+  tip.scale.set(dragon?.13:.055,dragon?.42:.2,dragon?.13:.055);
+  tip.rotation.x=Math.PI/2;tip.position.z=dragon?1.08:.62;g.add(tip);
+  var fl=new THREE.Mesh(new THREE.BoxGeometry(.015,dragon?.34:.17,dragon?.44:.24),
+    M(dragon?0xd8e4e2:0xa8321f,.85));
+  fl.position.set(0,dragon?.1:.06,dragon?-.78:-.44);g.add(fl);
+  var fl2=new THREE.Mesh(new THREE.BoxGeometry(dragon?.34:.17,.015,dragon?.44:.24),
+    M(dragon?0xd8e4e2:0xa8321f,.85));
+  fl2.position.z=dragon?-.78:-.44;g.add(fl2);
   if(lvl>.12&&window.__glowTex){
-    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,color:lvl>=.85?0xfff3c9:0xffd76a,transparent:true,opacity:.9,depthWrite:false}));
-    var gs=.7+lvl*1.15;glow.scale.set(gs,gs,1);glow.position.z=.45;g.add(glow);
-    g.scale.setScalar(1+lvl*.4);
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__glowTex,color:dragon?0xdff6ff:lvl>=.85?0xfff3c9:0xffd76a,transparent:true,opacity:.95,depthWrite:false}));
+    var gs=dragon?2.6:.7+lvl*1.15;glow.scale.set(gs,gs,1);glow.position.z=dragon?.8:.45;g.add(glow);
+    g.scale.setScalar(dragon?1.25:1+lvl*.4);
   }
   g.position.copy(origin);scene.add(g);
   var dir=target.clone().sub(origin);
@@ -9850,11 +10048,12 @@ function spawnArrow(origin,target,yawOff,base,lvl,ghost){
     var nx=dir.x*cos+dir.z*sin,nz=-dir.x*sin+dir.z*cos;
     dir.x=nx;dir.z=nz;
   }
-  var speed=44;
+  var speed=dragon?60:44;
   var vel=dir.multiplyScalar(speed);
   vel.y+=.5*3.6*(dist/speed);
   g.lookAt(origin.clone().add(vel));
-  arrows.push({m:g,vel:vel,life:1.15,base:base,trail:0,lvl:lvl||0,ghost:!!ghost});
+  arrows.push({m:g,vel:vel,life:dragon?1.05:1.15,base:base,trail:0,lvl:lvl||0,
+    ghost:!!ghost,dragon:!!dragon,hitParts:{},hitCount:0});
 }
 function updateArrows(dt){
   for(var i=arrows.length-1;i>=0;i--){
@@ -9866,28 +10065,40 @@ function updateArrows(dt){
     a.m.position.addScaledVector(a.vel,dt);
     a.m.lookAt(a.m.position.clone().add(a.vel));
     if(a.trail<=0){
-      a.trail=a.lvl>=.85?.016:a.lvl>.12?.024:.035;
-      spawnParticles(a.m.position,a.lvl>=.85?0xfff3c9:0xffe2a0,a.lvl>=.85?3:a.lvl>.12?2:1,.3,.34+a.lvl*.22,.055+a.lvl*.06,0,0);
-      if(a.lvl>=.85)spawnParticles(a.m.position,0xff9a3a,2,.55,.3,.08,0,0);
+      a.trail=a.dragon?.012:a.lvl>=.85?.016:a.lvl>.12?.024:.035;
+      /* 竜穿ち trail is gold (main grains + pale-gold accent) */
+      spawnParticles(a.m.position,a.dragon?0xffd76a:a.lvl>=.85?0xfff3c9:0xffe2a0,
+        a.dragon?4:a.lvl>=.85?3:a.lvl>.12?2:1,.3,.34+a.lvl*.22,
+        a.dragon?.1:.055+a.lvl*.06,0,0);
+      if(a.lvl>=.85)spawnParticles(a.m.position,
+        a.dragon?0xfff3c9:0xff9a3a,2,.55,.3,.08,0,0);
     }
     var p=a.m.position,hit=false;
     if(!a.ghost&&!D.dead&&G.mode==="fight"){
       var anchors=partAnchors();
       for(var j=0;j<anchors.length;j++){
         var an=anchors[j];
-        if(p.distanceTo(an.pos)<an.rad*.92){
+        /* 竜穿ち pierces: up to two distinct parts, the second at
+           half strength, and the shaft flies on through */
+        if(a.dragon&&(a.hitCount>=2||a.hitParts[an.name]))continue;
+        if(p.distanceTo(an.pos)<an.rad*(a.dragon?1.0:.92)){
           var crit=Math.random()<.13;
           var dmg=a.base*an.mult*rand(.92,1.08)*(crit?1.5:1);
+          if(a.dragon&&a.hitCount>0)dmg*=.5;
           if(D.state==="stagger"||D.state==="crash")dmg*=1.5;
           if(an.name==="tail"&&D.parts.tail.broken)dmg*=.75;
           if(a.lvl>.12){
             spawnParticles(an.pos,0xffd76a,Math.round(8+a.lvl*20),5+a.lvl*3,.55,.1,6,2.4);
             spawnParticles(an.pos,0xffffff,Math.round(4+a.lvl*10),3.6,.42,.085,3,2);
             if(a.lvl>=.85)spawnParticles(an.pos,0xff7a2e,16,6.5,.6,.11,7,2.8);
+            if(a.dragon)spawnParticles(an.pos,0xdff6ff,24,7.5,.65,.12,6,2.6);
           }
           damageDragon(Math.round(dmg),an.name,an.pos,crit,
-            {chargePoiseMul:chargePoiseMul("bow",a.lvl)});
-          hit=true;break;
+            a.dragon?{chargePoiseMul:DRAGON_ARROW.poise,dragonArrow:true}
+                    :{chargePoiseMul:chargePoiseMul("bow",a.lvl)});
+          if(a.dragon){a.hitParts[an.name]=true;a.hitCount++}
+          else hit=true;
+          break;
         }
       }
     }
@@ -9945,6 +10156,7 @@ function clearCounterPending(){
   if(H.counterSlow){H.counterSlow=false;if(G.slowmo===.38)G.slowmo=1}
 }
 function counterPowerFromGauge(){
+  if(H.gauge>=100){H.gauge=0;return 3}    /* MAX: all of it, five cuts */
   if(H.gauge>=40){H.gauge-=40;return 2}   /* empowered: spends the gauge */
   return 1;                               /* plain counter, gauge refills on hit */
 }
@@ -9986,6 +10198,11 @@ var COUNTER_DASH_TIME=.42,COUNTER_DASH_DIST=5.95,COUNTER_DASH_SIDE=1.89;
    Gauge refund stays 6 in total (2 per cut). */
 var COUNTER_TRIPLE_AT=.44,COUNTER_TRIPLE_GAP=.12;
 var COUNTER_TRIPLE_BASE=[70,79,88];
+/* MAX gauge (100 spent, power 3): five cuts, the triple's bases then
+   two heavier finishers. x.6 each: 42 / 47.4 / 52.8 / 61.2 / 76.8,
+   totalling 280.2 against the triple's 142.2 -- about double, for
+   2.5x the gauge. Poise multiplier 1.6 (triple 1.35, plain 1.1). */
+var COUNTER_MAX_BASE=[70,79,88,102,128];
 function startCounter(){
   H.counterDelay=COUNTER_DELAY;
   H.counterDelayPower=counterPowerFromGauge();
@@ -9996,10 +10213,20 @@ function startCounter(){
 }
 function counterFx(power){
   var tp=H.pos.clone().add(new THREE.Vector3(0,1.5,0));
-  spawnParticles(tp,0x57d8b8,power>1?36:24,7,.6,.1,-1,2.4);
-  spawnParticles(tp,0xffffff,18,5.5,.45,.085,0,2);
-  if(power>1)spawnParticles(tp,0xffd76a,26,6,.65,.1,1,2.2);
-  G.shake=Math.min(.65,G.shake+.25);
+  /* particle counts trimmed (each particle is its own draw call; the
+     MAX burst alone was 150) with slightly larger grains so the burst
+     reads as dense as before */
+  spawnParticles(tp,0x57d8b8,power>1?26:24,7,.6,.115,-1,2.4);
+  spawnParticles(tp,0xffffff,14,5.5,.45,.1,0,2);
+  if(power>1)spawnParticles(tp,0xffd76a,18,6,.65,.115,1,2.2);
+  if(power>2){
+    /* MAX counter: afterimage arcs burst off the hunter himself */
+    spawnParticles(tp,0xe4c88e,24,8.5,.75,.14,-1,2.6);
+    spawnParticles(tp,0x8fc4b2,18,7,.7,.13,-1,2.2);
+    for(var i=0;i<3;i++)
+      spawnSlashGhost(tp,1.5+i*.45,i===1?0x8fc4b2:0xe4c88e,(i-1)*.5);
+  }
+  G.shake=Math.min(.7,G.shake+(power>2?.38:.25));
 }
 function hunterAtkDur(){
   if(weapon==="dual")return H.combo===5?.25:.15;
@@ -10009,7 +10236,7 @@ function hunterAtkDur(){
 function hunterAttack(chargeLvl,opts){
   opts=opts||{};
   if(G.mode!=="fight"||H.dead)return;
-  if(H.action==="roll"||H.action==="drink"||H.action==="hurt")return;
+  if(H.action==="roll"||H.action==="drink"||H.action==="hurt"||H.action==="dragon")return;
   /* empowered counter: no tap-cancel until the first of the three cuts
      has landed (it comes after the dash, later than the usual cancel
      point) -- cancelling there would spend the gauge for nothing */
@@ -10020,6 +10247,8 @@ function hunterAttack(chargeLvl,opts){
     H.action="shoot";H.actionT=0;H.charge=chargeLvl||0;H.combo=0;
     fireArrows(H.charge);
     SFX.shoot(H.charge);
+    /* MAX volley opens the 竜穿ち tap window; anything less closes it */
+    setDragonWin(H.charge>=.99?DRAGON_ARROW.win:0);
     var bf=new THREE.Vector3(Math.sin(H.heading),0,Math.cos(H.heading));
     H.vel.addScaledVector(bf,-.7-H.charge*1.1);
     return;
@@ -10065,8 +10294,11 @@ function hunterAttack(chargeLvl,opts){
        with a chain primed it is the second slash, handled above */
   }
   if(dual)SFX.slashDual();
-  else if(H.isCounter){SFX.counter();buzz([25,25,60]);counterFx(H.isCounter);
-    banner(H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
+  else if(H.isCounter){SFX.counter();
+    buzz(H.isCounter>2?[25,20,40,20,80]:[25,25,60]);counterFx(H.isCounter);
+    banner(H.isCounter>2?"抜刀カウンター・MAX！":
+      H.isCounter>1?"抜刀カウンター・強化！":"抜刀カウンター！",
+      H.isCounter>2?"ゲージ全消費 ― 五連斬":
       H.isCounter>1?"ゲージ40消費 ― 三連斬":"一閃",1100);
     H.iframes=Math.max(H.iframes,.65)}
   else if(H.isDraw){SFX.drawSlash();buzz(16)}
@@ -10080,15 +10312,17 @@ function hunterAttack(chargeLvl,opts){
   H.vel.addScaledVector(f,dual?1.7:H.isCounter?0:H.isDraw?3.6:tachi?2.4:
     H.isTrueCharge?3.1:H.charge>.12?2.2:3.4);
 }
-function resolveHunterHit(rollHit,counterHit){
-  /* counterHit 1-3: one cut of the empowered counter's triple. Cut 1
-     takes the usual counter reach check; cuts 2-3 only exist because
-     cut 1 connected, so they always land (the hunter may already have
-     cancelled the resheath and moved on) unless the monster is dead. */
+function resolveHunterHit(rollHit,counterHit,counterPow){
+  /* counterHit 1-3 (triple) or 1-5 (MAX gauge): one cut of the
+     empowered counter. Cut 1 takes the usual counter reach check;
+     later cuts only exist because cut 1 connected, so they always
+     land (the hunter may already have cancelled the resheath and
+     moved on) unless the monster is dead. Queued cuts carry their
+     power with them, since H.isCounter may already be reset. */
   if(D.dead)return false;
   var d=distHD();
   var dual=weapon==="dual",tachi=weapon==="tachi";
-  var counterPower=counterHit?2:H.isCounter;
+  var counterPower=counterHit?(counterPow||H.isCounter||2):H.isCounter;
   /* greatsword reach 7.04 = 6.4 x1.1 (longer blade, hits from a step
      further out); dual/tachi/counter reaches unchanged */
   var reach=counterHit>1?999:D.pos.y>3.5?0:dual?5.9:counterPower?8.6:tachi?6.9:7.04;
@@ -10112,7 +10346,7 @@ function resolveHunterHit(rollHit,counterHit){
      of the old single 26x1.45=37.7, totalling exactly 56.55 = 150%) */
   var base=rollHit?(typeof rollHit==="number"?rollHit:26*(H.gaugeBuff?1.45:1)):
     dual?[18,18,20,20,24,34][H.combo]*(H.gaugeBuff?1.45:1):
-    tachi?(counterHit?COUNTER_TRIPLE_BASE[counterHit-1]*.6:H.isCounter?132*.6:H.isDraw?64:[31,35,40,52][H.combo]):
+    tachi?(counterHit?(counterPower>2?COUNTER_MAX_BASE:COUNTER_TRIPLE_BASE)[counterHit-1]*.6:H.isCounter?132*.6:H.isDraw?64:[31,35,40,52][H.combo]):
     /* greatsword attack +3% (normal combo and charged slash alike;
        true charge x1.2 still applies on top) */
     (H.charge>.12?85+H.charge*150:[48,54,72][H.combo])*1.03;
@@ -10135,10 +10369,22 @@ function resolveHunterHit(rollHit,counterHit){
   damageDragon(dmg,best.name,best.pos,crit,
     trueMul>1?{trueCharge:true,poiseBase:poiseBase,poiseMul:truePoiseMul,
       chargePoiseMul:chargePoise}:
-    counterPower?{counter:counterPower,counterHit:counterHit||0,poiseBase:poiseBase,poiseMul:counterPower>1?1.35:1.1}:
+    counterPower?{counter:counterPower,counterHit:counterHit||0,poiseBase:poiseBase,poiseMul:counterPower>2?1.6:counterPower>1?1.35:1.1}:
     H.isDraw?{draw:true}:
     chargePoise>1?{chargePoiseMul:chargePoise}:null);
   return true;
+}
+/* MAX-gauge counter, per cut: afterimage arcs + streak particles on
+   the monster, growing with each cut. No screen flash. Counts are
+   ~40% down from the first version (300 spawns over five cuts, each
+   a separate mesh draw call, saturated the 260-particle pool and
+   dropped frames on phones); grains are a touch larger to compensate. */
+function counterCutFx(pos,n){
+  spawnSlashGhost(pos,1.3+n*.32,n%2?0xe4c88e:0x8fc4b2,(n-3)*.35);
+  if(n>=4)spawnSlashGhost(pos,1.1+n*.3,0xffffff,(3-n)*.4);
+  spawnParticles(pos,0xe4c88e,7+n*3,6+n,.5,.12,5,2);
+  spawnParticles(pos,0x8fc4b2,5+n*2,5.5+n,.45,.11,4,1.8);
+  spawnParticles(pos,0xffffff,4+n*2,4.5+n,.4,.1,3,1.6);
 }
 function damageDragon(dmg,part,pos,crit,opts){
   if(D.dead)return;
@@ -10179,15 +10425,17 @@ function damageDragon(dmg,part,pos,crit,opts){
       }
     }
     var gTrue=!!(opts&&opts.trueCharge),gCounter=!!(opts&&opts.counter);
+    var gDragon=!!(opts&&opts.dragonArrow);
     var gCut=(opts&&opts.counterHit)||0;
     if(gCut)SFX.counterCut(gCut);
-    else SFX.hit(dmg>110,weapon,part,crit||gTrue||gCounter);
-    G.hitstop=gCut?(gCut>=3?.12:.045):gTrue||gCounter?.12:dmg>130?.08:dmg<40?.01:.035;
-    G.shake=Math.min(.6,G.shake+(gCut?(gCut>=3?.38:.16):
-      gTrue||gCounter?.38:dmg>110?.24:dmg<40?.035:.09));
-    spawnParticles(pos,0xe4c88e,crit||gTrue?12:6,4,.42,.08,7,1.8);
+    else SFX.hit(dmg>110,weapon,part,crit||gTrue||gCounter||gDragon);
+    G.hitstop=gCut?(gCut>=5?.17:gCut>=3?.12:.045):gTrue||gCounter||gDragon?.12:dmg>130?.08:dmg<40?.01:.035;
+    G.shake=Math.min(.7,G.shake+(gCut?(gCut>=5?.5:gCut>=3?.38:.16):
+      gTrue||gCounter||gDragon?.38:dmg>110?.24:dmg<40?.035:.09));
+    if(gCut&&gCounter>2)counterCutFx(pos,gCut);
+    spawnParticles(pos,0xe4c88e,crit||gTrue||gDragon?12:6,4,.42,.08,7,1.8);
     spawnParticles(pos,0x9c3416,5,2.6,.5,.09,8,.9);
-    spawnDmgNum(pos,dmg,(crit||gTrue||gCounter)?"crit":
+    spawnDmgNum(pos,dmg,(crit||gTrue||gCounter||gDragon)?"crit":
       (weapon==="dual"?"small":"")+(part==="head"?" weak":""));
     refreshPartChips(part);
     mpSend({t:"hit",dmg:dmg,part:part,crit:!!crit,
@@ -10195,7 +10443,7 @@ function damageDragon(dmg,part,pos,crit,opts){
       poiseBase:(opts&&opts.poiseBase!=null)?opts.poiseBase:null,
       poiseMul:(opts&&opts.poiseMul)||1,
       chargePoiseMul:(opts&&opts.chargePoiseMul)||1,
-      trueCharge:gTrue,counter:(opts&&opts.counter)||0,
+      trueCharge:gTrue,dragonArrow:gDragon,counter:(opts&&opts.counter)||0,
       counterHit:gCut,draw:!!(opts&&opts.draw)});
     updateHUD();
     return;
@@ -10222,21 +10470,22 @@ function damageDragon(dmg,part,pos,crit,opts){
     }
   }
   var isTrue=!!(opts&&opts.trueCharge);
+  var isDragon=!!(opts&&opts.dragonArrow);
   var isCounterHit=!!(opts&&opts.counter);
   var counterCut=(opts&&opts.counterHit)||0; /* 1-3: empowered triple */
   if(counterCut)SFX.counterCut(counterCut);
-  else if(!isOtomo)SFX.hit(dmg>110,remote?remote.weapon:weapon,part,crit||isTrue||isCounterHit);
+  else if(!isOtomo)SFX.hit(dmg>110,remote?remote.weapon:weapon,part,crit||isTrue||isCounterHit||isDragon);
   /* triple cuts: light hitstop/shake on ダ・ダ, the full counter weight
      on the last ダ！ */
-  G.hitstop=isOtomo?.01:counterCut?(counterCut>=3?.12:.045):
-    isTrue||isCounterHit?.12:dmg>130?.08:dmg<40?.01:.035;
+  G.hitstop=isOtomo?.01:counterCut?(counterCut>=5?.17:counterCut>=3?.12:.045):
+    isTrue||isCounterHit||isDragon?.12:dmg>130?.08:dmg<40?.01:.035;
   if(!isOtomo)
-    G.shake=Math.min(.6,G.shake+(counterCut?(counterCut>=3?.38:.16):
-      isTrue||isCounterHit?.38:dmg>110?.24:dmg<40?.035:.09));
+    G.shake=Math.min(.7,G.shake+(counterCut?(counterCut>=5?.5:counterCut>=3?.38:.16):
+      isTrue||isCounterHit||isDragon?.38:dmg>110?.24:dmg<40?.035:.09));
   /* a small directional flinch: the body gives away from the blow,
      the head snaps when the head is what was hit. Purely visual —
      position, poise and timing are untouched. */
-  var flinchAmp=isTrue||isCounterHit||crit?.06:dmg>110?.045:dmg<40?.018:.03;
+  var flinchAmp=isTrue||isCounterHit||isDragon||crit?.06:dmg>110?.045:dmg<40?.018:.03;
   var relSide=Math.sin(Math.atan2(pos.x-D.pos.x,pos.z-D.pos.z)-D.heading);
   D.flinchT=.2;D.flinchAmp=flinchAmp;
   D.flinchDir=relSide>=0?-1:1;
@@ -10244,9 +10493,14 @@ function damageDragon(dmg,part,pos,crit,opts){
   spawnParticles(pos,0xe4c88e,crit||isTrue?12:6,4,.42,.08,7,1.8);
   spawnParticles(pos,0x9c3416,5,2.6,.5,.09,8,.9);
   if(counterCut){
-    spawnParticles(pos,0x8fc4b2,7+counterCut*3,5,.38,.08,4,1.8);
-    spawnParticles(pos,0xe4c88e,4+counterCut*2,4,.42,.08,5,1.6);
-    buzz(counterCut>=3?[30,20,70]:16);
+    spawnParticles(pos,0x8fc4b2,4+counterCut*2,5,.38,.1,4,1.8);
+    spawnParticles(pos,0xe4c88e,3+counterCut,4,.42,.1,5,1.6);
+    buzz(counterCut>=5?[35,20,90]:counterCut>=3?[30,20,70]:16);
+    if((opts&&opts.counter)>2)counterCutFx(pos,counterCut);
+    /* partner sees the MAX counter's arcs too (host cuts are not
+       otherwise sent; guest cuts already arrive as hit events) */
+    if(!remote&&(opts&&opts.counter)>2&&typeof MP!=="undefined"&&MP.inQuest)
+      mpSend({t:"slashFx",x:pos.x,y:pos.y,z:pos.z,n:counterCut});
   }
   if(isTrue){
     spawnParticles(pos,0xe6eeee,20,6.5,.6,.11,5,2.6);
@@ -10254,7 +10508,7 @@ function damageDragon(dmg,part,pos,crit,opts){
     spawnParticles(pos,0xe4c88e,10,4.5,.42,.08,2,1.8);
     buzz([25,25,60]);
   }
-  spawnDmgNum(pos,dmg,isOtomo?((opts&&opts.giant)?"crit giant oto":"small oto"):(crit||isTrue||isCounterHit)?"crit":(((remote?remote.weapon:weapon)==="dual")?"small":"")+(part==="head"?" weak":""));
+  spawnDmgNum(pos,dmg,isOtomo?((opts&&opts.giant)?"crit giant oto":"small oto"):(crit||isTrue||isCounterHit||isDragon)?"crit":(((remote?remote.weapon:weapon)==="dual")?"small":"")+(part==="head"?" weak":""));
   /* part damage */
   if(D.parts[part]&&!D.parts[part].broken){
     D.parts[part].hp-=dmg;
@@ -10393,11 +10647,17 @@ function flashStamina(){
 function tryDodge(){
   if(G.mode!=="fight"||H.dead||H.counterDelay>0)return false;
   if(H.action==="roll"||H.action==="hurt")return false;
+  /* 竜穿ち commitment: no dodge-cancel from the tap until the shot is
+     fully finished (.45s draw + .55s recovery). A dodge tapped in the
+     last .4s still buffers (hunterDodge) and rolls the moment the
+     action ends, like other recoveries; an earlier tap expires.
+     Getting hit still interrupts it (hurtHunter), as before. */
+  if(H.action==="dragon")return false;
   /* empowered counter: the roll waits (buffered by hunterDodge) until
      the first triple cut lands; cuts 2-3 then follow through the roll */
   if(weapon==="tachi"&&H.isCounter>1&&H.action==="attack"&&!H.attackHitDone)return false;
   if(H.st<rollCost())return false;
-  H.dodgeBuf=0;
+  H.dodgeBuf=0;setDragonWin(0);
   clearCounterPending(); /* rolling out of the 見切り window evades the pending hit */
   cancelCharge(); /* rolling out of a held charge cancels it, no shot on release */
   H.st-=rollCost();H.stDelay=.7;
@@ -10436,7 +10696,7 @@ function hunterDodge(){
 function hunterDrink(){
   if(G.mode!=="fight"||H.dead||H.action||H.counterDelay>0)return;
   if(H.potions<=0||H.hp>=H.maxHp)return;
-  cancelCharge(); /* sheathing hands go to the potion instead */
+  cancelCharge();setDragonWin(0); /* sheathing hands go to the potion instead */
   H.action="drink";H.actionT=0;H.drinkDone=false;SFX.potion();
   if(weapon==="sword")setTrueChargeReady(false);
 }
@@ -10524,7 +10784,7 @@ function hurtHunter(dmg,fromPos,knock,force){
     (D.parts.wing.broken&&(cfg.id==="rai"||cfg.id==="gou"||cfg.id==="narga")?.82:1)*
     (D.parts.head.broken&&(cfg.id==="dia"||cfg.id==="joe"||cfg.id==="teo")?.85:1));
   H.hp-=dmg;G.stats.hitsTaken++;H.atkHeld=false;
-  clearCounterPending();cancelCharge();H.chain=0;H.chainT=0;
+  clearCounterPending();cancelCharge();setDragonWin(0);H.chain=0;H.chainT=0;
   if(weapon==="sword")setTrueChargeReady(false);
   H.iframes=.78;H.hurtT=.4;
   if(H.action==="drink")H.action=null;
@@ -11109,6 +11369,17 @@ function chargeLevel(held){
 }
 function startCharge(pressAt){
   if(G.mode!=="fight"||H.dead||H.charging||H.counterDelay>0)return;
+  /* 竜穿ち window: the press alone decides nothing yet. Releasing
+     within DRAGON_ARROW.tap fires 竜穿ち (releaseCharge); holding
+     past it converts to the next charge shot (updateHunter /
+     dragonHoldToCharge). The window timer freezes while the press
+     is pending, so a press that started inside the window keeps
+     its judgement even if the release lands just after it. */
+  if(weapon==="bow"&&H.dragonWin>0&&H.action!=="roll"&&
+     H.action!=="drink"&&H.action!=="hurt"&&H.action!=="dragon"){
+    H.dragonPending=true;H.dragonPressAt=performance.now();H.dodgeBuf=0;
+    return;
+  }
   H.dodgeBuf=0;H.counterReleaseBuf=0; /* a fresh press supersedes it */
   if(weapon==="dual"){
     /* no charging: pressing slashes at once, holding keeps the combo going */
@@ -11132,15 +11403,39 @@ function startCharge(pressAt){
   $("chargeWrap").style.opacity=weapon==="tachi"?0:1;
   $("chargeWrap").classList.toggle("true",weapon==="sword"&&H.trueChargeReady);
 }
+/* Held past the tap threshold inside the 竜穿ち window: this press
+   was the next charge shot all along. Clear the window (glow off,
+   charge bar on) and start charging timed from the original press. */
+function dragonHoldToCharge(){
+  var pressAt=H.dragonPressAt;H.dragonPending=false;
+  setDragonWin(0);
+  /* the volley's shoot recovery would otherwise swallow a release
+     landing a hair past the tap threshold (hunterAttack's .26s
+     guard); the charge pose takes over from here anyway */
+  if(H.action==="shoot")H.action=null;
+  startCharge(pressAt);
+}
 function cancelCharge(){
-  /* dodging / drinking / getting hit also drops any buffered press
-     and any early-release counter buffer */
-  H.chargeBuf=0;H.counterReleaseBuf=0;
+  /* dodging / drinking / getting hit also drops any buffered press,
+     any early-release counter buffer and a pending 竜穿ち judgement */
+  H.chargeBuf=0;H.counterReleaseBuf=0;H.dragonPending=false;
   if(!H.charging)return;
   H.charging=false;H.sheath=false;setSheathTag(null);
   $("chargeWrap").style.opacity=0;$("chargeWrap").classList.remove("full");$("chargeWrap").classList.remove("true");$("chargeFill").style.width="0";
 }
 function releaseCharge(auto){
+  if(H.dragonPending){
+    var heldD=(performance.now()-H.dragonPressAt)/1000;
+    if(heldD<DRAGON_ARROW.tap){
+      /* tap: 竜穿ち. Short of the stamina cost startDragonArrow only
+         flashes the bar and the window keeps its remaining time, so
+         the next press can still long-press into a charge instead. */
+      H.dragonPending=false;
+      startDragonArrow();
+      return;
+    }
+    dragonHoldToCharge(); /* held: fall through and loose this charge */
+  }
   if(weapon==="dual"){H.atkHeld=false;return}
   if(!H.charging){H.chargeBuf=0;return} /* let go before a buffered press fired */
   if(weapon==="tachi"){
@@ -11187,7 +11482,7 @@ function resetHeldInput(){
   if(resetJoystick)resetJoystick();
   if(resetCamDrag)resetCamDrag();
   for(var k in keys)keys[k]=false;
-  H.atkHeld=false;H.chargeBuf=0;
+  H.atkHeld=false;H.chargeBuf=0;H.dragonPending=false;
   cancelCharge();
   /* the release that answers a 見切り window is gone with the
      press, so the pending hit must not land unanswerable */
@@ -11240,7 +11535,7 @@ function bindHold(el,down,up,onCancel){
   });
 }
 bindHold($("btnAtk"),startCharge,releaseCharge,function(){
-  H.atkHeld=false;cancelCharge();
+  H.atkHeld=false;H.dragonPending=false;cancelCharge();
 });
 bindHold($("btnDodge"),hunterDodge);
 bindHold($("btnPotion"),hunterDrink);
@@ -11340,7 +11635,7 @@ function resetGame(){
   clearCounterPending();H.sheath=false;H.isDraw=false;H.isCounter=0;H.counterReleaseBuf=0;H.chargeBuf=0;H.counterDelay=0;H.counterDelayPower=0;H.counterHitQueue=[];H.chain=0;H.chainT=0;setSheathTag(null);
   H.bladeSheathed=false;H.resheathDone=false;hRefs.tachi.rotation.z=0;
   hRefs.tachi.visible=weapon==="tachi";hRefs.scabbard.visible=weapon==="tachi";
-  H.isTrueCharge=false;setTrueChargeReady(false);
+  H.isTrueCharge=false;setTrueChargeReady(false);setDragonWin(0);H.dragonPending=false;
   H.vel.set(0,0,0);H.charging=false;
   resetDragonState();
   clearCombatFx();
@@ -12721,25 +13016,29 @@ function updateHunter(dt){
       updateHUD();
     }
   }
-  /* empowered counter cuts 2-3: real-time timers so the ダダダ spacing
+  /* empowered counter cuts 2-3 (2-5 at MAX gauge): real-time timers
+     so the ダダダ spacing
      holds through hitstop; they land whatever the hunter does next */
   if(H.counterHitQueue.length&&G.mode==="fight"){
     for(var qi=H.counterHitQueue.length-1;qi>=0;qi--){
       var qq=H.counterHitQueue[qi];qq.t-=(G.rawDt||dt);
       if(qq.t<=0){
         H.counterHitQueue.splice(qi,1);
-        if(!H.dead&&!D.dead)resolveHunterHit(false,qq.n);
+        if(!H.dead&&!D.dead)resolveHunterHit(false,qq.n,qq.p);
       }
     }
   }
-  /* bow: drawing drains stamina (13/s x 0.9 = 11.7/s); recovery only
-     starts once the shot is loosed (button released, action "shoot"),
-     then runs at 28/s ignoring the usual post-spend delay. Other
-     weapons wait out stDelay and don't recover while charging. */
+  /* bow: drawing drains stamina (13/s x 0.9 x 0.7 = 8.19/s, eased so
+     the MAX -> 竜穿ち cycle is sustainable); recovery only starts
+     once the shot is loosed (button released, action "shoot", or the
+     dragon arrow is away), then runs at 28/s ignoring the usual
+     post-spend delay. Other weapons wait out stDelay and don't
+     recover while charging. */
   if(weapon==="bow"&&H.charging&&!H.dead&&G.mode==="fight"){
-    H.st=clamp(H.st-dt*13*.9,0,100);H.stDelay=0;
+    H.st=clamp(H.st-dt*13*.9*.7,0,100);H.stDelay=0;
     if(H.st<=0)releaseCharge(); /* empty bar looses the shot at once */
-  }else if(weapon==="bow"&&H.action==="shoot"&&!H.dead&&G.mode==="fight"){
+  }else if(weapon==="bow"&&(H.action==="shoot"||
+      (H.action==="dragon"&&H.dragonFired))&&!H.dead&&G.mode==="fight"){
     H.st=clamp(H.st+dt*28,0,100);H.stDelay=0;
   }else if(H.stDelay>0)H.stDelay-=dt;
   else if(!H.charging&&!H.atkHeld)H.st=clamp(H.st+dt*44,0,100);
@@ -12748,6 +13047,17 @@ function updateHunter(dt){
   if(H.trueChargeReady&&!H.charging&&G.mode==="fight"){
     H.trueChargeT-=dt;
     if(H.trueChargeT<=0)setTrueChargeReady(false);
+  }
+  /* 竜穿ち window: .55s from the MAX volley, then the glow dies.
+     While a press inside it is pending the timer freezes and the
+     hold threshold is watched instead: still down at .25s means
+     the next charge shot, not 竜穿ち. */
+  if(H.dragonPending&&G.mode==="fight"){
+    if((performance.now()-H.dragonPressAt)/1000>=DRAGON_ARROW.tap)
+      dragonHoldToCharge();
+  }else if(H.dragonWin>0&&G.mode==="fight"){
+    H.dragonWin-=dt;
+    if(H.dragonWin<=0)setDragonWin(0);
   }
   /* combo gauge: drains during 鬼人化 (hits top it up a little), and fades
      away if the hunter stops landing hits for a while */
@@ -12811,7 +13121,7 @@ function updateHunter(dt){
         if(mv.lengthSq()>.003){H.moving=.6;H.walkPhase+=dt*8}
       }
     }else if(weapon==="bow"){
-      /* drawing the bow drains stamina (13/s x 0.9, at the top of
+      /* drawing the bow drains stamina (13/s x 0.9 x 0.7, at the top of
          updateHunter); recovery starts only once the shot is loosed.
          The hunter can keep walking (strafe / backpedal) while
          charging, bow kept aimed at the dragon. */
@@ -12884,9 +13194,10 @@ function updateHunter(dt){
       if(!H.attackHitDone&&H.actionT>=hitAt){
         H.attackHitDone=true;
         if(empoweredCounter){
-          if(resolveHunterHit(false,1)){
-            H.counterHitQueue.push({t:COUNTER_TRIPLE_GAP,n:2});
-            H.counterHitQueue.push({t:COUNTER_TRIPLE_GAP*2,n:3});
+          if(resolveHunterHit(false,1,H.isCounter)){
+            var cuts=H.isCounter>2?5:3;
+            for(var cn=2;cn<=cuts;cn++)
+              H.counterHitQueue.push({t:COUNTER_TRIPLE_GAP*(cn-1),n:cn,p:H.isCounter});
           }
         }else resolveHunterHit();
       }
@@ -12910,6 +13221,25 @@ function updateHunter(dt){
       if(H.actionT>=dur){H.action=null;H.charge=0;H.isTrueCharge=false;H.isDraw=false;H.isCounter=0}
     }else if(H.action==="shoot"){
       if(H.actionT>=.38){H.action=null;H.charge=0}
+    }else if(H.action==="dragon"){
+      /* 竜穿ち: .45s drawing big (aim keeps tracking), loose, then
+         .55s planted recovery. Dodge cannot cancel any of it
+         (tryDodge); getting hit still interrupts it mid-draw or in
+         recovery (hurtHunter), and the stamina stays spent. */
+      if(!H.dragonFired){
+        if(distHD()<36&&!D.dead)
+          H.heading=angLerp(H.heading,angleToDragon(),dt*7);
+        if(Math.random()<.7)
+          spawnParticles(H.pos.clone().add(new THREE.Vector3(
+            rand(-.4,.4),rand(1.2,2.1),rand(-.4,.4))),
+            Math.random()<.5?0xffd76a:0xdff6ff,2,1.4,.4,.08,-1,1.1);
+        if(H.actionT>=DRAGON_ARROW.draw){
+          H.dragonFired=true;fireDragonArrow();
+        }
+      }
+      if(H.actionT>=DRAGON_ARROW.draw+DRAGON_ARROW.recover){
+        H.action=null;H.charge=0;H.dragonFired=false;
+      }
     }else if(H.action==="roll"){
       H.pos.addScaledVector(H.rollDir,dt*10.5*(1-H.actionT/.48*.45));
       /* dual-blade dodge slash, checked through the roll so rolling
@@ -13039,6 +13369,20 @@ function updateHunter(dt){
     }else{
       armR.rotation.set(-2.4,0,-.3);
     }
+  }else if(H.action==="dragon"){
+    /* 竜穿ち: deep side-on draw, body wound up, then the loose and
+       a planted follow-through through the recovery */
+    var dp=H.dragonFired?clamp((H.actionT-DRAGON_ARROW.draw)/DRAGON_ARROW.recover,0,1):0;
+    var ddraw=H.dragonFired?1:clamp(H.actionT/DRAGON_ARROW.draw,0,1);
+    hRefs.armL.rotation.set(-1.52,0,.12);
+    armR.rotation.set(H.dragonFired?lerp(-1.15,.55,Math.pow(dp,.5))
+                                   :lerp(-.5,-1.15,ddraw),
+      0,H.dragonFired?lerp(-1.25,-.45,dp):lerp(-.9,-1.25,ddraw));
+    hBody.rotation.y=H.dragonFired?lerp(.5,.08,dp):lerp(.34,.5,ddraw);
+    hBody.rotation.x=H.dragonFired?lerp(-.1,.14,dp):lerp(0,-.1,ddraw);
+    hBody.position.y=-.08*ddraw*(H.dragonFired?1-dp:1);
+    hRefs.legR.rotation.x=.5*ddraw;hRefs.legL.rotation.x=-.5*ddraw;
+    hRefs.arc.material.opacity=0;
   }else if(H.action==="shoot"){
     var sp3=clamp(H.actionT/.38,0,1);
     hRefs.armL.rotation.set(-1.52,0,.12);
@@ -13159,11 +13503,11 @@ function updateHunter(dt){
         hBody.rotation.y=lerp(.7,-.7,swingLight(tap2));
       }
       hRefs.tachi.rotation.x=lerp(.9,-.2,tap2);
-      hRefs.arc.material.opacity=Math.sin(tap2*Math.PI)*(H.isCounter?.8:.5);
+      hRefs.arc.material.opacity=Math.sin(tap2*Math.PI)*(H.isCounter>2?.95:H.isCounter?.8:.5);
       hRefs.arc.rotation.z=lerp(2.6,-.5,tap2);
-      hRefs.arc.scale.setScalar(H.isCounter?2.25:H.isDraw?1.5:1.15);
+      hRefs.arc.scale.setScalar(H.isCounter>2?3.1:H.isCounter?2.25:H.isDraw?1.5:1.15);
       hRefs.arc.material.color.setHex(H.isCounter>1?0xe4c88e:H.isCounter||H.isDraw?0x8fc4b2:0xd4e6dc);
-      hRefs.tachiEdgeMat.emissiveIntensity=H.isCounter?1.9:H.isDraw?1.3:.8;
+      hRefs.tachiEdgeMat.emissiveIntensity=H.isCounter>2?2.6:H.isCounter?1.9:H.isDraw?1.3:.8;
     }
   }else if(H.action==="attack"){
     var dur2=hunterAtkDur(),ap=clamp(H.actionT/dur2,0,1);
@@ -13291,13 +13635,17 @@ function updateHunter(dt){
   }
   /* bow orientation + string draw */
   if(weapon==="bow"){
-    var aiming=H.charging||H.action==="shoot";
+    var aiming=H.charging||H.action==="shoot"||H.action==="dragon";
     hRefs.bow.rotation.x=aiming?Math.PI/2:.3;
     var draw=0;
     if(H.charging)draw=.25+.75*clamp(((performance.now()-chargeStart)/1000-.08)/.68,0,1);
+    else if(H.action==="dragon")
+      draw=H.dragonFired?Math.max(0,1-(H.actionT-DRAGON_ARROW.draw)*7)
+                        :.35+.65*clamp(H.actionT/DRAGON_ARROW.draw,0,1);
     else if(H.action==="shoot")draw=Math.max(0,1-H.actionT*7)*(.3+.7*H.charge);
     hRefs.setDraw(draw);
-    hRefs.nock.visible=H.charging||(H.action==="shoot"&&H.actionT<.05);
+    hRefs.nock.visible=H.charging||H.action==="dragon"&&!H.dragonFired||
+      (H.action==="shoot"&&H.actionT<.05);
     if(!aiming&&H.action!=="roll"&&H.action!=="drink"&&!H.dead)
       hRefs.armL.rotation.x=-.25+swing*.3;
   }
@@ -15020,6 +15368,13 @@ function mpAnimateRemote(dt){
       refs.armR.rotation.set(lerp(-3.1,.75,sw),0,-.15);
       refs.body.rotation.x=lerp(-.24,.3,sw);
     }
+  }else if(r.action==="dragon"){
+    var rdp=clamp(((r.actionT||0)-.45)/.55,0,1);
+    var rdd=clamp((r.actionT||0)/.45,0,1);
+    refs.armL.rotation.set(-1.52,0,.12);
+    refs.armR.rotation.set((r.actionT||0)>=.45?lerp(-1.15,.55,rdp):lerp(-.5,-1.15,rdd),
+      0,(r.actionT||0)>=.45?lerp(-1.25,-.45,rdp):lerp(-.9,-1.25,rdd));
+    refs.body.rotation.y=(r.actionT||0)>=.45?lerp(.5,.08,rdp):lerp(.34,.5,rdd);
   }else if(r.action==="shoot"){
     refs.armL.rotation.set(-1.52,0,.12);
     refs.armR.rotation.set(lerp(-.5,.55,p),0,lerp(-.9,-.45,p));
@@ -15410,8 +15765,12 @@ function mpOnMessage(m){
         new THREE.Vector3(m.x||D.pos.x,m.y||2,m.z||D.pos.z),
         !!m.crit,{remote:{weapon:WEAPONS[m.weapon]?m.weapon:"sword"},
           poiseBase:m.poiseBase,poiseMul:clamp(+m.poiseMul||1,1,1.6),
-          chargePoiseMul:clamp(+m.chargePoiseMul||1,1,3.375),
-          trueCharge:!!m.trueCharge,counter:m.counter||0,
+          /* per-weapon ceiling: 竜穿ち x2.5 (DRAGON_ARROW.poise),
+             bow volley x2.15, greatsword MAX x3.375, else x1 */
+          chargePoiseMul:clamp(+m.chargePoiseMul||1,1,
+            m.dragonArrow?DRAGON_ARROW.poise:
+            m.weapon==="bow"?2.15:m.weapon==="sword"?3.375:1),
+          trueCharge:!!m.trueCharge,dragonArrow:!!m.dragonArrow,counter:m.counter||0,
           counterHit:m.counterHit||0,draw:!!m.draw});
       MP.remoteHit=false;
       break;
@@ -15431,6 +15790,10 @@ function mpOnMessage(m){
       break;
     }
     case "banner":banner(m.main,m.sub,1500);break;
+    case "slashFx":
+      if(MP.inQuest)counterCutFx(new THREE.Vector3(m.x||0,m.y||2,m.z||0),
+        clamp(m.n||1,1,5));
+      break;
     case "fireball":
       if(MP.role==="guest"&&MP.inQuest){
         MP.applying=true;
@@ -15457,7 +15820,8 @@ function mpOnMessage(m){
       if(!MP.inQuest)break;
       var origin=new THREE.Vector3(m.ox,m.oy,m.oz);
       var target=new THREE.Vector3(m.tx,m.ty,m.tz);
-      (m.lvl>=.85?[-1,0,1]:[0]).forEach(function(off){
+      if(m.dragon)spawnArrow(origin,target,0,0,1,true,true);
+      else (m.lvl>=.85?[-1,0,1]:[0]).forEach(function(off){
         spawnArrow(origin,target,off*.05,0,m.lvl,true);
       });
       break;
@@ -15842,7 +16206,7 @@ function loop(now){
       updateTelegraphs(dt);
     }
     mpTick(dt,rawDt);
-    updateParticles(dt);
+    updateParticles(dt);updateSlashGhosts(dt);
     updateDmgNums(rawDt);
     /* ambient particles per field: pollen rises, snow falls, sand blows */
     var pos=emberGeo.attributes.position.array;
